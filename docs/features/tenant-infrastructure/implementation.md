@@ -8,6 +8,7 @@ This is the approved, simplified plan for the [tenant infrastructure feature](RE
 - The developer manually implements the current milestone, runs its immediate checks, and pastes the diff and verification results for ChatGPT Work to review.
 - Resolve review findings and missing verification before generating the next numbered file. Reinspect the repository before each step; existing scaffolding is not proof that the behavior works.
 - During generation, create only the requested step file. During review, describe corrections without editing application files. Do not batch-generate steps or apply their code.
+- Each step file must provide complete, copy-ready working code, exact paste locations, and every required command, with no omitted implementation or undocumented follow-up work. Keep explanations minimal and necessary, following the complete-code requirements in the development workflow.
 - Add services only when their milestone requires them.
 - The developer runs focused tests after each relevant change and Laravel Pint after PHP changes.
 - Preserve existing tests, dependency lockfiles, local data, and unrelated changes.

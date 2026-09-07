@@ -80,7 +80,7 @@ Identify existing behavior, affected files, installed package versions, dependen
 
 ### B. Generate One Implementation File
 
-Write the current step's file in `implementations/{feature-name}/`. Include enough explanation, code, and commands for the developer to perform the work manually.
+Write the current step's file in `implementations/{feature-name}/`. Include complete, copy-ready working code and every command needed to finish and verify that step. Specify exactly where each code block belongs. Keep explanations minimal and include only what is necessary to apply the changes correctly.
 
 Then stop and wait for the developer's implementation. Do not execute the instructions, modify other files, or generate the next step.
 
@@ -114,14 +114,23 @@ Each file must stand alone and contain:
 
 1. **Step and objective:** its number, purpose, and link to the approved feature milestone.
 2. **Prerequisites and current behavior:** what already exists and which previous results it depends on.
-3. **Affected files:** exact locations and whether the developer should create or edit each file.
-4. **Manual implementation:** ordered instructions, code, and commands following existing conventions.
+3. **Affected files:** exact paths and whether to create the file, replace its entire contents, or replace a precisely identified block.
+4. **Manual implementation:** complete, copy-ready code and all required commands in execution order, following existing conventions.
 5. **Expected output:** observable behavior when the step works.
 6. **Immediate verification:** focused tests, manual checks, and expected results.
 7. **Failure handling:** relevant pitfalls, cleanup, and any destructive commands clearly identified.
 8. **Completion criteria and review handoff:** what diff and verification evidence the developer should provide before advancing.
 
-Provide code only for the current step. Avoid unrelated refactoring, speculative abstractions, dependency changes outside the approved scope, and instructions that assume future steps already exist.
+### Complete Code, Minimal Explanation
+
+- Include all working code added or changed in this step: imports, namespaces, registration, configuration, supporting files, and tests where required. Do not use pseudocode, TODOs, omitted sections, or instructions such as "implement the remaining logic" or "repeat for the other files".
+- Give the complete contents of every new file. For existing files, prefer the complete final file when practical; otherwise provide an exact existing block to locate and its complete replacement, or a unique insertion anchor with an explicit before/after instruction. Never make the developer guess where to paste code or merge disconnected fragments. Do not use a diff as the only copy-ready implementation.
+- Include every setup, generation, migration, build, formatting, and verification command needed for the step, with the working directory or container and expected result. Clearly distinguish commands from file contents and explain how generated files relate to the supplied code.
+- The developer must be able to complete the step by following the document in order, without inventing missing code, discovering undocumented setup, or depending on a future step. Previously verified steps may be listed as prerequisites rather than repeated.
+- Resolve missing information that affects correctness before generating the file. For secrets or environment-specific inputs, provide a concrete generation or configuration instruction; never invent credentials or present unresolved placeholders as working code.
+- Keep prose short and limited to necessary prerequisites, paste locations, execution order, non-obvious decisions, and relevant failure handling. Omit tutorials, repeated summaries, and explanations of obvious code. Brevity must not remove required code or verification instructions.
+
+Provide code only for the current step. Avoid unrelated refactoring, speculative abstractions, dependency changes outside the approved scope, and instructions that assume future steps already exist. Complete code is a requirement for the proposed implementation, not a claim that it has already been executed or verified.
 
 The repository takes precedence if it differs from the generated file. Adapt the next proposal to the implementation the developer actually chose, provided it satisfies the agreed requirements.
 
