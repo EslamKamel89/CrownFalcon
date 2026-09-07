@@ -2,7 +2,9 @@
 
 This roadmap defines the order of major development tasks. Each item will be planned and implemented in a separate task later. No implementation is included now.
 
-1. **Tenant infrastructure** — Platform and tenant databases, tenant identification, routing, and isolation.
+Start with [Current feature](CURRENT_FEATURE.md) for the active priority and step. Feature documents remain under `docs/features/` throughout planning, implementation, and completion.
+
+1. **[Tenant infrastructure](features/tenant-infrastructure/README.md)** — Platform and tenant databases, tenant identification, routing, and isolation.
 2. **Core module and access management** — Platform accounts, tenant users, authentication, roles, permissions, and basic settings.
 3. **Module management** — Discovery, dependencies, tenant-specific activation, deactivation, migrations, and access enforcement.
 4. **Automated tenant provisioning** — Background tenant setup, Core initialization, module activation, owner creation, and recovery from failures.
