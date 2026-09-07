@@ -15,6 +15,14 @@ A developer must be able to create a tenant with one command and immediately acc
 
 The [implementation plan](implementation.md) contains the work, immediate checks, and expected output for each milestone. Complete and verify one milestone before proceeding to the next.
 
+## Implementation Workflow
+
+ChatGPT Work generates one implementation Markdown file at a time in `implementations/tenant-infrastructure/`, using `step-NN-short-description.md`. The first file will be `step-01-run-laravel-with-postgresql-in-docker.md`; it has not been generated yet.
+
+The developer reads the file, implements it manually, runs its checks, and pastes the diff and verification results into the ChatGPT Work discussion. ChatGPT Work reviews the actual changes and advances only after findings are resolved and the required checks pass.
+
+During generation, only that step's implementation file is created. During review, no files are edited. Updates to this plan, progress, or the current-feature pointer require a documentation request. See the [development workflow](../../my%20ai%20assisted%20workflow.md) for the full flow.
+
 ## Agreed Approach
 
 Use the existing Laravel and Stancl Tenancy setup. Keep one local Docker Compose stack, one shared PHP image, and straightforward configuration. Add services only when their milestone needs them.

@@ -4,13 +4,15 @@
 
 This is the approved, simplified plan for the [tenant infrastructure feature](README.md).
 
-- Implement one milestone at a time and verify its output before proceeding.
-- Inspect the current repository before implementing each milestone; existing scaffolding is not proof that the behavior works.
+- ChatGPT Work inspects the current repository and generates one implementation Markdown file at a time in `implementations/tenant-infrastructure/step-NN-short-description.md`. This document remains the overall approved plan.
+- The developer manually implements the current milestone, runs its immediate checks, and pastes the diff and verification results for ChatGPT Work to review.
+- Resolve review findings and missing verification before generating the next numbered file. Reinspect the repository before each step; existing scaffolding is not proof that the behavior works.
+- During generation, create only the requested step file. During review, describe corrections without editing application files. Do not batch-generate steps or apply their code.
 - Add services only when their milestone requires them.
-- Run focused tests after each relevant change and Laravel Pint after PHP changes.
+- The developer runs focused tests after each relevant change and Laravel Pint after PHP changes.
 - Preserve existing tests, dependency lockfiles, local data, and unrelated changes.
 - Follow the project's [development workflow](../../my%20ai%20assisted%20workflow.md). Approval of this plan does not itself authorize autonomous source-code implementation.
-- Record actual verification evidence in the progress table. Do not mark a milestone complete merely because its configuration or code exists.
+- Update this progress table and the current-step pointer when documentation updates are requested and supported by review and verification evidence. Otherwise report the status in the discussion; generation and review do not authorize tracking-file edits.
 
 ## Progress and Verification
 
@@ -233,7 +235,7 @@ Background jobs respect tenant isolation.
 - Document startup, migrations, tenant creation, focused tests, asset builds, and shutdown.
 - Keep normal shutdown non-destructive.
 - Document volume deletion separately as a destructive reset.
-- Record verification evidence and update the current-step pointer only after checks pass.
+- Provide verification evidence for review. Update the feature progress and current-step pointer when a documentation update is requested, only after review and checks pass.
 
 ### Verify Immediately
 
