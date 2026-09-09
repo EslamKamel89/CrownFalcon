@@ -1,6 +1,6 @@
 # CrownFalcon Development Roadmap
 
-This roadmap defines the order of major development tasks. Each item will be planned and implemented in a separate task later. No implementation is included now.
+This roadmap defines the order of major development tasks. Each feature is planned and implemented separately; its feature documentation records actual progress.
 
 Start with [Current feature](CURRENT_FEATURE.md) for the active priority and step. Feature documents remain under `docs/features/` throughout planning, implementation, and completion.
 
@@ -18,5 +18,7 @@ Start with [Current feature](CURRENT_FEATURE.md) for the active priority and ste
 12. **MVP validation and release preparation** — Complete customer journey, business workflow, security, recovery, and operational readiness.
 
 **Planning decisions:** Establish tenancy before module management; complete SaaS onboarding before the business workflow; validate each feature within its own task.
+
+**After tenant infrastructure:** Complete the [dedicated automated testing environment](features/tenant-infrastructure/implementation.md#deferred--automated-testing-environment) as a separate follow-up task. It has been removed from the tenant infrastructure milestones; immediate verification remains part of each infrastructure step.
 
 This sequence is the proposed replacement for the SSOT’s existing milestone order. The specification remains unchanged until a separate documentation update.

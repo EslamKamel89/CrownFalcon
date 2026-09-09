@@ -1,9 +1,9 @@
 # Current Feature
 
 - **Active feature:** [Tenant infrastructure](features/tenant-infrastructure/README.md)
-- **Current step:** [Step 1 — Run Laravel with PostgreSQL in Docker](features/tenant-infrastructure/implementation.md#step-1--run-laravel-with-postgresql-in-docker)
-- **Immediate objective:** ChatGPT Work will generate only the Step 1 implementation Markdown in `implementations/tenant-infrastructure/` when requested. The developer will implement it manually and provide a diff and verification results for review before Step 2. No step file has been generated yet.
-- **Blockers:** None recorded. Runtime verification is pending.
+- **Current step:** [Step 2 — Nginx and wildcard subdomains](features/tenant-infrastructure/implementation.md#step-2--nginx-and-wildcard-subdomains) — not started.
+- **Immediate objective:** Reinspect the repository and generate only the Step 2 implementation Markdown when requested. No Step 2 file has been generated.
+- **Previous step:** Step 1 completed at the developer's request on 2026-09-09, with remaining runtime checks assumed passing. See the [completion record and outstanding review notes](features/tenant-infrastructure/implementation.md#step-1-completion-record).
 
 Read this entry point first when starting feature work. Keep detailed scope, progress, decisions, and verification in the feature folder. An explicit user request to work on another feature takes precedence.
 

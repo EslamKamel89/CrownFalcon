@@ -2,22 +2,22 @@
 
 ## Objective
 
-Build a reproducible Docker development environment and implement tenant infrastructure in eight small, independently verifiable milestones.
+Build a reproducible Docker development environment and implement tenant infrastructure in seven small, independently verifiable milestones.
 
 A developer must be able to create a tenant with one command and immediately access its subdomain without changing DNS or Nginx configuration. Each tenant must have an isolated PostgreSQL database and restricted login, with isolation extending to sessions, cache, private files, and queued jobs.
 
 ## Status
 
 - **Plan:** Approved.
-- **Implementation:** Not started under this plan; existing scaffolding is not verified completion.
-- **Next milestone:** [Step 1 — Run Laravel with PostgreSQL in Docker](implementation.md#step-1--run-laravel-with-postgresql-in-docker).
-- **Verification:** Pending for all eight milestones.
+- **Implementation:** Step 1 completed on 2026-09-09 at the developer's request. Steps 2–7 are not started.
+- **Next milestone:** [Step 2 — Nginx and wildcard subdomains](implementation.md#step-2--nginx-and-wildcard-subdomains).
+- **Verification:** Seeding and Filament login were reported successful; remaining Step 1 runtime checks are assumed passing by explicit developer instruction, not independently observed. See the [completion record](implementation.md#step-1-completion-record) for evidence and outstanding review notes.
 
 The [implementation plan](implementation.md) contains the work, immediate checks, and expected output for each milestone. Complete and verify one milestone before proceeding to the next.
 
 ## Implementation Workflow
 
-ChatGPT Work generates one implementation Markdown file at a time in `implementations/tenant-infrastructure/`, using `step-NN-short-description.md`. The first file will be `step-01-run-laravel-with-postgresql-in-docker.md`; it has not been generated yet.
+ChatGPT Work generates one implementation Markdown file at a time in `implementations/tenant-infrastructure/`, using `step-NN-short-description.md`. The [Step 1 implementation file](../../../implementations/tenant-infrastructure/step-01-run-laravel-with-postgresql-in-docker.md) was generated and manually implemented with the accepted changes recorded below. Its earlier instructions are superseded where they differ from this record. No Step 2 file has been generated.
 
 The developer reads the file, implements it manually, runs its checks, and pastes the diff and verification results into the ChatGPT Work discussion. ChatGPT Work reviews the actual changes and advances only after findings are resolved and the required checks pass.
 
@@ -42,9 +42,19 @@ Use the existing Laravel and Stancl Tenancy setup. Keep one local Docker Compose
 | Shared state | Redis for cache, sessions, and queues, with explicit connection boundaries |
 | Frontend tooling | Node.js 24 and Vite |
 | Development tenant creation | A local/test-only Artisan command |
-| Testing | Focused tests against separate PostgreSQL and Redis services |
+| Verification | Immediate checks in every step; dedicated PostgreSQL/Redis testing environment and Pest configuration deferred until after tenant infrastructure |
 
-Pin container image versions and preserve existing dependency lockfiles. Keep database administration credentials outside the application source mount and available only to explicit management operations.
+Pin container image versions and preserve existing dependency lockfiles. For local development, PostgreSQL administration uses `POSTGRES_PASSWORD` from `.env`; the separate secret-file approach was removed. Laravel connects using a separate restricted application role. The source-mounted `.env` is accessible inside the app container, so role separation does not imply that administration credentials are inaccessible there. Production credential handling remains part of later deployment work.
+
+### Implemented in Step 1
+
+- `docker-compose.yaml` starts PostgreSQL/pgvector, PHP-FPM, and basic Nginx browser access on port 8000. PostgreSQL and PHP-FPM have no published host ports.
+- The app entrypoint installs and validates dependencies, clears configuration cache, and applies pending central migrations before starting PHP-FPM. Seeding remains manual.
+- PostgreSQL initialization creates the platform database, restricted role, and vector extension on fresh storage; a named volume preserves data.
+- Administration credentials use `.env`. No secret file, host `start.sh`, or `LOCAL_UID`/`LOCAL_GID` configuration is required; Compose user matching is currently omitted.
+- Cache, sessions, and queues currently use the database. Redis remains planned for Step 5.
+
+The domain, tenant isolation, Redis, and frontend decisions in the table describe later milestones. Wildcard DNS, dynamic tenant subdomains, and platform/tenant routing are Step 2; a separate load balancer remains deferred.
 
 Dynamic subdomain support has no fixed list of tenants in DNS or Nginx. The two tenants used in verification are examples for proving isolation, not a tenant limit.
 
@@ -57,7 +67,7 @@ This feature includes:
 - An explicit development command that creates a tenant database, restricted login, and subdomain registration.
 - Subdomain identification, database switching, and central-context restoration.
 - Isolation of tenant databases, sessions, cache, private files, and queued jobs.
-- Automated tests and a documented setup that works from a fresh checkout.
+- Immediate verification of each milestone and a documented setup that works from a fresh checkout.
 
 Keep the existing user model, admin panel, and platform tables explicitly central. Do not introduce a business module just to demonstrate tenancy.
 
@@ -65,6 +75,7 @@ Keep the existing user model, admin panel, and platform tables explicitly centra
 
 The following remain separate tasks:
 
+- A dedicated PostgreSQL/Redis testing environment and Pest configuration, scheduled after tenant infrastructure. See the [deferred testing scope](implementation.md#deferred--automated-testing-environment).
 - Production deployment files and production image packaging.
 - HTTPS, a load-balancer VPS, multiple application instances, and private networking between VPSs.
 - Production backup and restore verification.
@@ -83,8 +94,8 @@ The feature is complete when:
 - Every tenant has a separate PostgreSQL database and restricted login.
 - pgvector works in the platform and tenant databases.
 - Requests, sessions, cache, private files, and jobs remain isolated.
-- Tests run against separate PostgreSQL and Redis services.
-- Every milestone has passing verification evidence.
+- Each step's immediate checks demonstrate its behavior; dedicated automated testing infrastructure is a follow-up task, not a completion prerequisite.
+- Every milestone has passing verification evidence. Step 1 currently uses the developer-authorized assumption recorded above; this is not independently observed runtime evidence.
 
 ## Project Context
 
@@ -93,4 +104,4 @@ The feature is complete when:
 - [Business Operating System specification](../../Business%20Operating%20System%20Spec.md)
 - [Development roadmap](../../CrownFalcon%20Development%20Roadmap.md)
 
-The repository remains the implementation source of truth. This document and the implementation plan describe approved intent; they do not establish that a capability is already implemented.
+The repository remains the implementation source of truth. Completed work is identified explicitly above; remaining scope describes approved intent, not implemented capabilities.

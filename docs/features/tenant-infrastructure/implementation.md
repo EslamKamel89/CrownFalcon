@@ -10,37 +10,37 @@ This is the approved, simplified plan for the [tenant infrastructure feature](RE
 - During generation, create only the requested step file. During review, describe corrections without editing application files. Do not batch-generate steps or apply their code.
 - Each step file must provide complete, copy-ready working code, exact paste locations, and every required command, with no omitted implementation or undocumented follow-up work. Keep explanations minimal and necessary, following the complete-code requirements in the development workflow.
 - Add services only when their milestone requires them.
-- The developer runs focused tests after each relevant change and Laravel Pint after PHP changes.
+- The developer verifies each step immediately with concrete browser, command, or database checks and runs existing focused tests where safely supported. Dedicated testing infrastructure is deferred; no check may reset or clean up unrelated development data. Run Laravel Pint after PHP changes.
 - Preserve existing tests, dependency lockfiles, local data, and unrelated changes.
 - Follow the project's [development workflow](../../my%20ai%20assisted%20workflow.md). Approval of this plan does not itself authorize autonomous source-code implementation.
 - Update this progress table and the current-step pointer when documentation updates are requested and supported by review and verification evidence. Otherwise report the status in the discussion; generation and review do not authorize tracking-file edits.
 
 ## Progress and Verification
 
-| Step | Milestone | Status | Verification evidence |
-| --- | --- | --- | --- |
-| 1 | Laravel and PostgreSQL in Docker | Not started | Pending |
-| 2 | Safe automated testing | Not started | Pending |
-| 3 | Nginx and wildcard subdomains | Not started | Pending |
-| 4 | Tenant database and login creation | Not started | Pending |
-| 5 | Subdomain resolution and database isolation | Not started | Pending |
-| 6 | Cache, session, and file isolation | Not started | Pending |
-| 7 | Tenant-aware background jobs | Not started | Pending |
-| 8 | Fresh-setup verification | Not started | Pending |
+| Step | Milestone                                   | Status                 | Verification evidence                                                              |
+| ---- | ------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------- |
+| 1    | Laravel and PostgreSQL in Docker            | Completed — 2026-09-09 | [Reported results and developer-authorized assumptions](#step-1-completion-record) |
+| 2    | Nginx and wildcard subdomains               | Not started            | Pending                                                                            |
+| 3    | Tenant database and login creation          | Not started            | Pending                                                                            |
+| 4    | Subdomain resolution and database isolation | Not started            | Pending                                                                            |
+| 5    | Cache, session, and file isolation          | Not started            | Pending                                                                            |
+| 6    | Tenant-aware background jobs                | Not started            | Pending                                                                            |
+| 7    | Fresh-setup verification                    | Not started            | Pending                                                                            |
 
 ## Step 1 — Run Laravel with PostgreSQL in Docker
 
 ### Build
 
-- Add PHP-FPM and PostgreSQL with pgvector to Compose.
+- Add PHP-FPM, PostgreSQL with pgvector, and basic Nginx browser access to `docker-compose.yaml`.
 - Use PHP 8.4 and PostgreSQL 18 with pinned image versions.
 - Install the PHP extensions required by the existing lockfile, including PostgreSQL and Redis support.
 - Configure Laravel's default connection as an explicitly named `central` PostgreSQL connection.
 - Create the platform database and its restricted login.
 - Enable pgvector in the platform database.
 - Use persistent development storage.
-- Keep database administration credentials available only to explicit management operations, outside the application source mount.
-- Run migrations explicitly; never automatically reset or migrate databases during normal startup.
+- Use `POSTGRES_PASSWORD` from `.env` for local database administration, with separate restricted credentials for Laravel. Do not require a secret file.
+- Initialize the application inside its container entrypoint and automatically apply pending central migrations before PHP-FPM starts. Stop startup if initialization fails; never reset development data automatically.
+- Keep seeding manual. Do not require a host `start.sh` or UID/GID variables while Compose user matching is omitted.
 
 ### Verify Immediately
 
@@ -49,38 +49,51 @@ This is the approved, simplified plan for the [tenant infrastructure feature](RE
 - A vector-distance query returns the expected result.
 - The platform login cannot create databases or roles.
 - Data survives restarting the containers.
+- Manual seeding and admin login work through Nginx.
 
 ### Finished Result
 
-Laravel and PostgreSQL work together inside Docker.
+Laravel and PostgreSQL work together inside Docker, with basic browser access through Nginx.
 
-## Step 2 — Make Automated Testing Safe and Easy
+### Step 1 Completion Record
+
+**Completed on 2026-09-09 at the developer's request.** The developer manually implemented the step and supplied the implementation diff. Completion relies on the explicit instruction to assume the remaining runtime checks pass; it does not represent independent execution of those checks by ChatGPT Work.
+
+| Evidence                                                                            | Result and source                                                       |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Manual seeding and Filament admin login through Nginx                               | Reported successful by the developer                                    |
+| Laravel boot, `central` connection, and automatic migrations                        | Assumed passing by developer instruction                                |
+| pgvector enabled and vector query succeeds                                          | Assumed passing by developer instruction                                |
+| Application role cannot create databases or roles                                   | Assumed passing by developer instruction                                |
+| Data persists across container restarts without deleting the volume                 | Assumed passing by developer instruction                                |
+| Shell syntax, changed PHP syntax, Compose configuration, and diff whitespace checks | Passed during review; these are static checks, not runtime verification |
+
+The [generated Step 1 file](../../../implementations/tenant-infrastructure/step-01-run-laravel-with-postgresql-in-docker.md) remains a historical implementation proposal. The actual repository and accepted decisions here supersede its secret-file approach, UID/GID matching, manual-migration requirement, and deferred Nginx setup. This documentation update does not revise that file or generate Step 2.
+
+#### Accepted Startup and Database Behavior
+
+- Normal startup uses `docker compose up`. Use `docker compose up --build` after changing the image or its copied entrypoint. Preserve the existing `APP_KEY`.
+- PostgreSQL must become healthy before the app starts. For a command beginning with `php-fpm`, the app entrypoint runs Composer install without scripts, clears Laravel configuration cache, runs Composer's `post-autoload-dump` scripts, checks platform requirements, validates PHP-FPM configuration, and runs central migrations before delegating to the original PHP entrypoint with `exec`.
+- Initialization runs on every app start; migrations apply only pending changes. Other commands passed through `docker compose run` skip this initialization block. `docker compose exec` does not rerun the entrypoint.
+- PostgreSQL initialization creates the restricted application role and platform database, restricts PUBLIC permissions, and enables vector. The executable `10-create-platform.sh` runs only against fresh storage; its prefix controls initialization order.
+- Changing `.env` credentials does not rotate passwords stored in an existing PostgreSQL volume. Persistence verification must retain that volume.
+- Laravel uses the `central` connection through Docker hostname `postgres`. Compose supplies an empty `DB_URL` so individual database settings are used.
+- Cache, sessions, and queues use the database for now. Redis, tenant provisioning, and tenant isolation remain later milestones.
+
+#### Outstanding Review Notes
+
+- Nginx currently publishes `8000:80`, which binds on all host interfaces. The recommendation to use `127.0.0.1:8000:80` for local-only access remains open; completion at the developer's request does not mean this change was applied.
+- Nginx starts after the app container starts, but does not wait for app initialization to finish. Brief startup 502 responses are possible.
+- The manual seeder creates a fixed-email user and is not idempotent; repeating it may fail on the unique email constraint.
+- The pasted PHP formatting should be normalized using the project's Pint command. Formatting was not applied during review.
+
+Step 2 remains unstarted. Reinspect the repository and these notes before generating its implementation file when requested.
+
+## Step 2 — Nginx and Wildcard Subdomains
 
 ### Build
 
-- Add a separate test Compose configuration using the same PHP and PostgreSQL images.
-- Give tests their own database service, network, credentials, and disposable storage.
-- Configure feature tests to use PostgreSQL instead of SQLite.
-- Keep existing tests and write new tests in Pest.
-- Allow a single test file to run without Nginx, DNS, or frontend services.
-- Provide a small test helper for creating and cleaning up temporary tenant databases. Do not wrap database creation in transactions.
-
-### Verify Immediately
-
-- A PostgreSQL-backed feature test passes twice consecutively.
-- Cleanup leaves no test data behind.
-- Development data remains unchanged.
-- Invalid test configuration fails instead of falling back to the development database.
-
-### Finished Result
-
-Every remaining milestone can add focused tests immediately.
-
-## Step 3 — Open the Application Through Nginx and Wildcard Subdomains
-
-### Build
-
-- Add Nginx, forwarding PHP requests to PHP-FPM over Docker's internal network.
+- Extend the basic Nginx configuration introduced in Step 1 for platform and wildcard tenant domains, retaining PHP-FPM forwarding over Docker's internal network.
 - Use `crownfalcon.test` for the platform.
 - Configure local dnsmasq and the Mac's domain-specific resolver so arbitrary subdomains resolve locally.
 - Accept the platform domain and single-level tenant subdomains.
@@ -103,7 +116,7 @@ Every remaining milestone can add focused tests immediately.
 
 A usable development environment with dynamic subdomain routing. No actual tenant needs to exist yet.
 
-## Step 4 — Create a Tenant with Its Own Database and Login
+## Step 3 — Create a Tenant with Its Own Database and Login
 
 ### Build
 
@@ -147,7 +160,7 @@ A repeated command for an existing healthy tenant preserves its data. Failed set
 
 Developers can create arbitrary tenants with one command.
 
-## Step 5 — Connect Tenant Subdomains to the Correct Database
+## Step 4 — Connect Tenant Subdomains to the Correct Database
 
 ### Build
 
@@ -159,7 +172,7 @@ Developers can create arbitrary tenants with one command.
 - Keep the existing user model, admin panel, and platform tables explicitly central.
 - Provide a minimal tenant landing page showing the resolved tenant identity.
 
-Use test-only records and routes to prove data isolation. Do not add a business module just for testing.
+Use disposable verification records and local-only verification routes to prove data isolation, with exact setup and cleanup instructions in the implementation file. Do not expose verification routes in production or add a business module just for testing.
 
 ### Verify Immediately
 
@@ -176,11 +189,11 @@ Use test-only records and routes to prove data isolation. Do not add a business 
 
 Tenant subdomains reliably select isolated databases.
 
-## Step 6 — Isolate Cache, Sessions, and Files
+## Step 5 — Isolate Cache, Sessions, and Files
 
 ### Build
 
-- Add Redis to development and separate Redis storage to the test environment.
+- Add Redis to development. Separate Redis test storage belongs to the deferred testing environment.
 - Configure distinct Redis connections for cache, sessions, and queue transport.
 - Use Stancl's cache, Redis session, and filesystem bootstrappers.
 - Apply session isolation before Laravel starts the session.
@@ -200,7 +213,7 @@ Tenant subdomains reliably select isolated databases.
 
 Tenant isolation covers application state as well as database records.
 
-## Step 7 — Run Tenant-Aware Background Jobs
+## Step 6 — Run Tenant-Aware Background Jobs
 
 ### Build
 
@@ -215,7 +228,7 @@ Tenant isolation covers application state as well as database records.
 
 ### Verify Immediately
 
-Use real Redis and a bounded worker process for these tests.
+Use real Redis, disposable verification tenants, and a bounded worker process for these checks.
 
 - A tenant job writes only to its tenant database.
 - A worker processes A followed by B without leaking context.
@@ -228,12 +241,12 @@ Use real Redis and a bounded worker process for these tests.
 
 Background jobs respect tenant isolation.
 
-## Step 8 — Verify the Complete Setup from Scratch
+## Step 7 — Verify the Complete Setup from Scratch
 
 ### Build
 
 - Finish the development setup instructions in the tenant feature documentation.
-- Document startup, migrations, tenant creation, focused tests, asset builds, and shutdown.
+- Document startup, migrations, tenant creation, immediate verification checks, asset builds, and shutdown.
 - Keep normal shutdown non-destructive.
 - Document volume deletion separately as a destructive reset.
 - Provide verification evidence for review. Update the feature progress and current-step pointer when a documentation update is requested, only after review and checks pass.
@@ -243,15 +256,15 @@ Background jobs respect tenant isolation.
 Using a disposable Compose project and fresh volumes:
 
 1. Build and start the environment.
-2. Run platform migrations.
+2. Confirm app startup applies pending platform migrations.
 3. Create two tenants.
 4. Open the platform and tenant pages.
-5. Run the database and shared-state isolation tests.
+5. Repeat the database and shared-state isolation checks from Steps 3–5.
 6. Process tenant and platform jobs.
 7. Restart services and confirm data remains.
 8. Build frontend assets and verify pages without Vite.
 
-Run focused tests after each relevant change and `vendor/bin/pint --dirty --format agent` after PHP changes. Request the complete application test suite with `php artisan test --compact` as the final regression check.
+Run existing focused tests where safely supported and `vendor/bin/pint --dirty --format agent` after PHP changes. Record manual verification results explicitly. The dedicated automated regression suite will be configured and run in the follow-up testing task.
 
 ### Finished Result
 
@@ -259,6 +272,19 @@ Another developer can reproduce the working environment without relying on exist
 
 ## Completion and Later Work
 
-Use the [definition of done](README.md#definition-of-done) to determine whether the feature is complete. All milestones remain pending until their checks have actually passed.
+Use the [definition of done](README.md#definition-of-done) to determine whether the feature is complete. Step 1 is complete on the documented basis above, including the developer-authorized runtime assumptions. Steps 2–7 remain pending until implemented, reviewed, and verified. Assumed results must not be described as independently observed evidence.
+
+### Deferred — Automated Testing Environment
+
+At the developer's request, the former Step 2 is removed from this feature's numbered milestones and scheduled as a separate task after tenant infrastructure is finished. It is not a prerequisite for Steps 2–7. Immediate verification remains required in every step.
+
+Retain this scope for that follow-up task:
+
+- Add a separate test Compose configuration using the same PHP and PostgreSQL images, with its own database service, network, credentials, and disposable storage; add separate Redis test storage.
+- Configure PostgreSQL-backed Pest tests without SQLite fallback. Preserve existing tests and cover the completed tenant database, routing, shared-state, and queue boundaries.
+- Allow a focused test file to run without Nginx, DNS, or frontend services.
+- Provide helpers for creating and cleaning up temporary tenant databases without wrapping database creation in transactions.
+- Verify consecutive successful runs, cleanup, unchanged development data, and failure on invalid test configuration rather than fallback to the development database.
+- Run the complete application suite once the isolated environment is ready.
 
 Production packaging, HTTPS, the load-balancer VPS, private networking between VPSs, and backup/restore verification remain later steps. They will build on these service boundaries without expanding this initial implementation.
