@@ -21,7 +21,7 @@ This is the approved, simplified plan for the [tenant infrastructure feature](RE
 | ---- | ------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------- |
 | 1    | Laravel and PostgreSQL in Docker            | Completed — 2026-09-09 | [Reported results and developer-authorized assumptions](#step-1-completion-record) |
 | 2    | Nginx and wildcard subdomains               | Completed — 2026-09-14 | [Reviewed diff and developer verification](#step-2-completion-record) |
-| 3    | Tenant database and login creation          | Not started            | Pending                                                                            |
+| 3    | Tenant database and login creation          | Completed — 2026-09-14 | [Reviewed diff and developer-confirmed checks](#step-3-completion-record) |
 | 4    | Subdomain resolution and database isolation | Not started            | Pending                                                                            |
 | 5    | Cache, session, and file isolation          | Not started            | Pending                                                                            |
 | 6    | Tenant-aware background jobs                | Not started            | Pending                                                                            |
@@ -137,7 +137,7 @@ The existing `npm run build` workflow remains unchanged. No DNS service, Node co
 
 Formatting follow-up: Pint was requested, but its execution was not confirmed. Do not treat syntax or whitespace checks as proof that Pint ran. The commented-out tenant demo code can also be removed as cleanup when that file is next edited.
 
-Step 3 is next and remains unstarted. Generate its implementation file only when requested.
+Step 3 has since been implemented and reviewed; its completion record follows.
 
 ## Step 3 — Create a Tenant with Its Own Database and Login
 
@@ -145,8 +145,8 @@ Step 3 is next and remains unstarted. Generate its implementation file only when
 
 - Add an application tenant model using Stancl's database and domain support.
 - Reuse the existing tenant and domain tables.
-- Add explicit connection metadata columns; encrypt stored credentials and hide them from serialization.
-- Connect this metadata to Stancl's supported database configuration so it uses the tenant's database name, username, and decrypted password. Preserve `APP_KEY`.
+- Add explicit connection metadata columns and hide credentials from serialization. Store credentials as plaintext for this development step by explicit developer decision; encryption is deferred.
+- Connect this metadata to Stancl's supported database configuration so it uses the tenant's database name, username, and stored password. Preserve `APP_KEY`.
 - Store subdomain labels such as `acme`, rather than complete domain names.
 - Remove automatic database creation/deletion from tenant model events.
 - Use a separate administrator connection with the existing `POSTGRES_PASSWORD` and Docker hostname `postgres`. Keep the normal `central` connection on its restricted application role.
@@ -193,6 +193,29 @@ Keep Step 2's `EnsurePlatformHost` guard and platform routes unchanged. Register
 
 Developers can prepare a tenant database, restricted login, and subdomain registration with one command in the existing app container. Browser access follows in Step 4.
 
+### Step 3 Completion Record
+
+**Completed on 2026-09-14.** The developer manually implemented the step, supplied the diff and console results, and subsequently confirmed all applicable verification steps passed.
+
+| Evidence | Result and source |
+| --- | --- |
+| Creation of `acme` and `beta`; healthy repeated creation | Successful console output supplied by the developer |
+| Vector query, restricted login, tenant-only migration repository, absence of platform tables | Initial console output showed these checks passing for the first tenant; developer subsequently confirmed the complete verification passed |
+| Invalid labels, injected migration failure, cleanup, central-context restoration, inconsistent existing tenant refusal, and production refusal | Successful console output supplied by the developer |
+| Hidden serialization, cross-database connection denial, record preservation, concurrency, browser regression, and restart | Developer confirmed all applicable checks passed; these results were not independently executed during review |
+| Encryption at rest | Initial assertion failed as expected for plaintext storage; explicitly removed from the current requirements by the developer |
+| PostgreSQL host binding | Repository now uses `127.0.0.1:5432:5432`, resolving the review finding about all-interface exposure |
+
+**Accepted change:** Tenant usernames and passwords remain plaintext in the central registry for current development. They remain hidden from model serialization. Encryption is deferred; do not reintroduce encryption or its verification assertion as an implicit prerequisite for Step 4.
+
+The [generated Step 3 file](../../../implementations/tenant-infrastructure/step-03-create-tenant-database-and-login.md) remains historical instructions. Its encrypted casts and encryption assertion are superseded by this decision. This documentation update does not modify that implementation file.
+
+Provisioning uses the existing app container and a separate administrator connection. Registry writes remain central; tenant migrations use the restricted tenant login. The developer refactored the command into smaller methods. Automatic database creation/deletion jobs are disabled, and only the database tenancy bootstrapper is active.
+
+Step 2's platform-only request guard remains in place: even registered tenant pages return 404 until Step 4. The existing shared asset workflow is unchanged.
+
+Step 4 is next; no implementation file has been generated.
+
 ## Step 4 — Connect Tenant Subdomains to the Correct Database
 
 ### Build
@@ -200,7 +223,7 @@ Developers can prepare a tenant database, restricted login, and subdomain regist
 - Use Stancl's subdomain identification middleware.
 - Replace Step 2's temporary platform-only guard with platform/tenant routing. Retain the platform-domain restriction for Filament and reject unknown tenant hosts before platform handlers can execute.
 - Initialize the tenant before tenant-dependent middleware executes.
-- Reuse Step 3's encrypted metadata and connection configuration; do not add another provisioning or credential mechanism.
+- Reuse Step 3's metadata and connection configuration, including the current plaintext-credentials decision; do not add another provisioning or credential mechanism.
 - Fail if credentials or the tenant database are missing; never fall back to the platform connection.
 - Restore central context after requests, including failed requests.
 - Keep the existing user model, admin panel, and platform tables explicitly central.
@@ -310,7 +333,7 @@ Another developer can reproduce the working environment without relying on exist
 
 ## Completion and Later Work
 
-Use the [definition of done](README.md#definition-of-done) to determine whether the feature is complete. Step 1 is complete on the documented basis above, including the developer-authorized runtime assumptions. Step 2 is complete on the review and verification basis recorded above. Steps 3–7 remain pending until implemented, reviewed, and verified. Assumed results must not be described as independently observed evidence.
+Use the [definition of done](README.md#definition-of-done) to determine whether the feature is complete. Step 1 is complete on the documented basis above, including the developer-authorized runtime assumptions. Step 2 is complete on the review and verification basis recorded above. Step 3 is complete with plaintext credentials explicitly accepted and all applicable checks confirmed by the developer. Steps 4–7 remain pending until implemented, reviewed, and verified. Assumed results must not be described as independently observed evidence.
 
 ### Deferred — Automated Testing Environment
 

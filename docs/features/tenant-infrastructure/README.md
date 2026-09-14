@@ -9,15 +9,15 @@ A developer must be able to create a tenant with one command and immediately acc
 ## Status
 
 - **Plan:** Approved.
-- **Implementation:** Steps 1 and 2 completed. Step 2 completed on 2026-09-14 following review and developer verification. Steps 3–7 are not started.
-- **Next milestone:** [Step 3 — Create a tenant with its own database and login](implementation.md#step-3--create-a-tenant-with-its-own-database-and-login).
+- **Implementation:** Steps 1–3 completed. Step 3 completed on 2026-09-14 following review and developer confirmation of all applicable checks. Steps 4–7 are not started.
+- **Next milestone:** [Step 4 — Connect tenant subdomains to the correct database](implementation.md#step-4--connect-tenant-subdomains-to-the-correct-database).
 - **Verification:** Seeding and Filament login were reported successful; remaining Step 1 runtime checks are assumed passing by explicit developer instruction, not independently observed. See the [Step 1 record](implementation.md#step-1-completion-record). Step 2 has supplied HTTP/asset results and confirmed browser, authentication, and restart checks; see its [completion record](implementation.md#step-2-completion-record).
 
 The [implementation plan](implementation.md) contains the work, immediate checks, and expected output for each milestone. Complete and verify one milestone before proceeding to the next.
 
 ## Implementation Workflow
 
-ChatGPT Work generates one implementation Markdown file at a time in `implementations/tenant-infrastructure/`, using `step-NN-short-description.md`. The [Step 1 implementation file](../../../implementations/tenant-infrastructure/step-01-run-laravel-with-postgresql-in-docker.md) was generated and manually implemented with the accepted changes recorded below. Its earlier instructions are superseded where they differ from this record. The [Step 2 implementation file](../../../implementations/tenant-infrastructure/step-02-nginx-and-wildcard-subdomains.md) has been manually implemented and reviewed. Step 2 is complete; no Step 3 implementation file has been generated.
+ChatGPT Work generates one implementation Markdown file at a time in `implementations/tenant-infrastructure/`, using `step-NN-short-description.md`. The [Step 1 implementation file](../../../implementations/tenant-infrastructure/step-01-run-laravel-with-postgresql-in-docker.md) was generated and manually implemented with the accepted changes recorded below. Its earlier instructions are superseded where they differ from this record. The [Step 2 implementation file](../../../implementations/tenant-infrastructure/step-02-nginx-and-wildcard-subdomains.md) has been manually implemented and reviewed. The [Step 3 implementation file](../../../implementations/tenant-infrastructure/step-03-create-tenant-database-and-login.md) has also been manually implemented and reviewed, with its encryption requirement superseded by the decision below. No Step 4 file has been generated.
 
 The developer reads the file, implements it manually, runs its checks, and pastes the diff and verification results into the ChatGPT Work discussion. ChatGPT Work reviews the actual changes and advances only after findings are resolved and the required checks pass.
 
@@ -48,22 +48,28 @@ Pin container image versions and preserve existing dependency lockfiles. For loc
 
 ### Implemented in Step 1
 
-- `docker-compose.yaml` starts PostgreSQL/pgvector, PHP-FPM, and basic Nginx browser access on port 8000. PostgreSQL and PHP-FPM have no published host ports.
+- `docker-compose.yaml` starts PostgreSQL/pgvector, PHP-FPM, and basic Nginx browser access on port 8000. At Step 1, PostgreSQL and PHP-FPM had no published host ports; Step 3 adds local-only PostgreSQL access for pgAdmin.
 - The app entrypoint installs and validates dependencies, clears configuration cache, and applies pending central migrations before starting PHP-FPM. Seeding remains manual.
 - PostgreSQL initialization creates the platform database, restricted role, and vector extension on fresh storage; a named volume preserves data.
 - Administration credentials use `.env`. No secret file, host `start.sh`, or `LOCAL_UID`/`LOCAL_GID` configuration is required; Compose user matching is currently omitted.
 - Cache, sessions, and queues currently use the database. Redis remains planned for Step 5.
 
-Step 2 implements the localhost domain boundary and shared asset serving. Unknown tenant application requests return 404; tenant provisioning, database resolution, and Redis remain later milestones. The existing asset workflow is preserved; a separate load balancer remains deferred.
+Step 2 implements the localhost domain boundary and shared asset serving. Step 3 adds command-driven tenant provisioning. Tenant application requests still return 404; request-based database resolution and Redis remain later milestones. The existing asset workflow is preserved; a separate load balancer remains deferred.
 
 Dynamic subdomain support has no fixed list of tenants in DNS or Nginx. The two tenants used in verification are examples for proving isolation, not a tenant limit.
+
+### Implemented in Step 3
+
+The existing app container can create tenant databases, restricted logins, pgvector, and subdomain registrations. Repeated healthy creation preserves data; failures restore central context and clean up resources created by the attempt. Only the database tenancy bootstrapper is enabled. PostgreSQL is published as `127.0.0.1:5432:5432` for local pgAdmin access.
+
+The developer confirmed all applicable verification checks passed. The earlier encryption assertion is no longer a completion requirement; hidden serialization remains required. See the [Step 3 completion record](implementation.md#step-3-completion-record).
 
 ## Scope
 
 This feature includes:
 
 - A working Docker development environment with Nginx, PostgreSQL/pgvector, and Redis, preserving the existing frontend tooling.
-- A tenant registry and encrypted connection credentials.
+- A tenant registry with connection credentials hidden from model serialization. Credentials remain plaintext for current development by explicit developer decision; encryption is deferred.
 - An explicit development command that creates a tenant database, restricted login, and subdomain registration.
 - Subdomain identification, database switching, and central-context restoration.
 - Isolation of tenant databases, sessions, cache, private files, and queued jobs.
@@ -76,6 +82,7 @@ Keep the existing user model, admin panel, and platform tables explicitly centra
 The following remain separate tasks:
 
 - A dedicated PostgreSQL/Redis testing environment and Pest configuration, scheduled after tenant infrastructure. See the [deferred testing scope](implementation.md#deferred--automated-testing-environment).
+- Tenant credential encryption, deferred by the developer; it is not a requirement for the current step.
 - Production deployment files and production image packaging.
 - HTTPS, a load-balancer VPS, multiple application instances, and private networking between VPSs.
 - Production backup and restore verification.
