@@ -9,15 +9,15 @@ A developer must be able to create a tenant with one command and immediately acc
 ## Status
 
 - **Plan:** Approved.
-- **Implementation:** Step 1 completed on 2026-09-09 at the developer's request. Steps 2–7 are not started.
-- **Next milestone:** [Step 2 — Nginx and wildcard subdomains](implementation.md#step-2--nginx-and-wildcard-subdomains).
-- **Verification:** Seeding and Filament login were reported successful; remaining Step 1 runtime checks are assumed passing by explicit developer instruction, not independently observed. See the [completion record](implementation.md#step-1-completion-record) for evidence and outstanding review notes.
+- **Implementation:** Steps 1 and 2 completed. Step 2 completed on 2026-09-14 following review and developer verification. Steps 3–7 are not started.
+- **Next milestone:** [Step 3 — Create a tenant with its own database and login](implementation.md#step-3--create-a-tenant-with-its-own-database-and-login).
+- **Verification:** Seeding and Filament login were reported successful; remaining Step 1 runtime checks are assumed passing by explicit developer instruction, not independently observed. See the [Step 1 record](implementation.md#step-1-completion-record). Step 2 has supplied HTTP/asset results and confirmed browser, authentication, and restart checks; see its [completion record](implementation.md#step-2-completion-record).
 
 The [implementation plan](implementation.md) contains the work, immediate checks, and expected output for each milestone. Complete and verify one milestone before proceeding to the next.
 
 ## Implementation Workflow
 
-ChatGPT Work generates one implementation Markdown file at a time in `implementations/tenant-infrastructure/`, using `step-NN-short-description.md`. The [Step 1 implementation file](../../../implementations/tenant-infrastructure/step-01-run-laravel-with-postgresql-in-docker.md) was generated and manually implemented with the accepted changes recorded below. Its earlier instructions are superseded where they differ from this record. No Step 2 file has been generated.
+ChatGPT Work generates one implementation Markdown file at a time in `implementations/tenant-infrastructure/`, using `step-NN-short-description.md`. The [Step 1 implementation file](../../../implementations/tenant-infrastructure/step-01-run-laravel-with-postgresql-in-docker.md) was generated and manually implemented with the accepted changes recorded below. Its earlier instructions are superseded where they differ from this record. The [Step 2 implementation file](../../../implementations/tenant-infrastructure/step-02-nginx-and-wildcard-subdomains.md) has been manually implemented and reviewed. Step 2 is complete; no Step 3 implementation file has been generated.
 
 The developer reads the file, implements it manually, runs its checks, and pastes the diff and verification results into the ChatGPT Work discussion. ChatGPT Work reviews the actual changes and advances only after findings are resolved and the required checks pass.
 
@@ -35,12 +35,12 @@ Use the existing Laravel and Stancl Tenancy setup. Keep one local Docker Compose
 | Database | PostgreSQL 18 with pgvector enabled in the platform and tenant databases |
 | Database isolation | One platform database; one database and restricted login per tenant |
 | Tenancy implementation | Existing Stancl Tenancy package |
-| Platform domain | `crownfalcon.test` |
-| Tenant addressing | Dynamic, single-level subdomains such as `acme.crownfalcon.test` |
-| Local DNS | dnsmasq with the Mac's domain-specific resolver |
+| Platform domain | `localhost` |
+| Tenant addressing | Dynamic, single-level subdomains such as `acme.localhost` |
+| Local DNS | Browser loopback handling for `*.localhost`; verify in a current Chrome or Firefox, without custom DNS setup |
 | Local protocol | HTTP initially |
 | Shared state | Redis for cache, sessions, and queues, with explicit connection boundaries |
-| Frontend tooling | Node.js 24 and Vite |
+| Shared assets | Preserve the existing `npm run build` workflow; Nginx serves `public/build` for all tenants. No separate Vite service, configuration, or per-tenant build |
 | Development tenant creation | A local/test-only Artisan command |
 | Verification | Immediate checks in every step; dedicated PostgreSQL/Redis testing environment and Pest configuration deferred until after tenant infrastructure |
 
@@ -54,7 +54,7 @@ Pin container image versions and preserve existing dependency lockfiles. For loc
 - Administration credentials use `.env`. No secret file, host `start.sh`, or `LOCAL_UID`/`LOCAL_GID` configuration is required; Compose user matching is currently omitted.
 - Cache, sessions, and queues currently use the database. Redis remains planned for Step 5.
 
-The domain, tenant isolation, Redis, and frontend decisions in the table describe later milestones. Wildcard DNS, dynamic tenant subdomains, and platform/tenant routing are Step 2; a separate load balancer remains deferred.
+Step 2 implements the localhost domain boundary and shared asset serving. Unknown tenant application requests return 404; tenant provisioning, database resolution, and Redis remain later milestones. The existing asset workflow is preserved; a separate load balancer remains deferred.
 
 Dynamic subdomain support has no fixed list of tenants in DNS or Nginx. The two tenants used in verification are examples for proving isolation, not a tenant limit.
 
@@ -62,7 +62,7 @@ Dynamic subdomain support has no fixed list of tenants in DNS or Nginx. The two 
 
 This feature includes:
 
-- A working Docker development environment with Nginx, PostgreSQL/pgvector, Redis, and frontend tooling.
+- A working Docker development environment with Nginx, PostgreSQL/pgvector, and Redis, preserving the existing frontend tooling.
 - A tenant registry and encrypted connection credentials.
 - An explicit development command that creates a tenant database, restricted login, and subdomain registration.
 - Subdomain identification, database switching, and central-context restoration.

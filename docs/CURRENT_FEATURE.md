@@ -1,9 +1,9 @@
 # Current Feature
 
 - **Active feature:** [Tenant infrastructure](features/tenant-infrastructure/README.md)
-- **Current step:** [Step 2 — Nginx and wildcard subdomains](features/tenant-infrastructure/implementation.md#step-2--nginx-and-wildcard-subdomains) — not started.
-- **Immediate objective:** Reinspect the repository and generate only the Step 2 implementation Markdown when requested. No Step 2 file has been generated.
-- **Previous step:** Step 1 completed at the developer's request on 2026-09-09, with remaining runtime checks assumed passing. See the [completion record and outstanding review notes](features/tenant-infrastructure/implementation.md#step-1-completion-record).
+- **Current step:** [Step 3 — Create a tenant with its own database and login](features/tenant-infrastructure/implementation.md#step-3--create-a-tenant-with-its-own-database-and-login) — not started.
+- **Immediate objective:** Reinspect the repository and generate only the Step 3 implementation file when requested. No Step 3 file has been generated.
+- **Previous step:** Step 2 completed on 2026-09-14 following diff review, supplied console results, and developer-confirmed browser, login, and restart checks. See the [completion record](features/tenant-infrastructure/implementation.md#step-2-completion-record).
 
 Read this entry point first when starting feature work. Keep detailed scope, progress, decisions, and verification in the feature folder. An explicit user request to work on another feature takes precedence.
 

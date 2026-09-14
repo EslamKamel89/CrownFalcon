@@ -20,7 +20,7 @@ This is the approved, simplified plan for the [tenant infrastructure feature](RE
 | Step | Milestone                                   | Status                 | Verification evidence                                                              |
 | ---- | ------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------- |
 | 1    | Laravel and PostgreSQL in Docker            | Completed — 2026-09-09 | [Reported results and developer-authorized assumptions](#step-1-completion-record) |
-| 2    | Nginx and wildcard subdomains               | Not started            | Pending                                                                            |
+| 2    | Nginx and wildcard subdomains               | Completed — 2026-09-14 | [Reviewed diff and developer verification](#step-2-completion-record) |
 | 3    | Tenant database and login creation          | Not started            | Pending                                                                            |
 | 4    | Subdomain resolution and database isolation | Not started            | Pending                                                                            |
 | 5    | Cache, session, and file isolation          | Not started            | Pending                                                                            |
@@ -68,7 +68,7 @@ Laravel and PostgreSQL work together inside Docker, with basic browser access th
 | Data persists across container restarts without deleting the volume                 | Assumed passing by developer instruction                                |
 | Shell syntax, changed PHP syntax, Compose configuration, and diff whitespace checks | Passed during review; these are static checks, not runtime verification |
 
-The [generated Step 1 file](../../../implementations/tenant-infrastructure/step-01-run-laravel-with-postgresql-in-docker.md) remains a historical implementation proposal. The actual repository and accepted decisions here supersede its secret-file approach, UID/GID matching, manual-migration requirement, and deferred Nginx setup. This documentation update does not revise that file or generate Step 2.
+The [generated Step 1 file](../../../implementations/tenant-infrastructure/step-01-run-laravel-with-postgresql-in-docker.md) remains a historical implementation proposal. The actual repository and accepted decisions here supersede its secret-file approach, UID/GID matching, manual-migration requirement, and deferred Nginx setup. The historical Step 1 file remains unchanged. The revised Step 2 instructions are linked below.
 
 #### Accepted Startup and Database Behavior
 
@@ -82,25 +82,25 @@ The [generated Step 1 file](../../../implementations/tenant-infrastructure/step-
 
 #### Outstanding Review Notes
 
-- Nginx currently publishes `8000:80`, which binds on all host interfaces. The recommendation to use `127.0.0.1:8000:80` for local-only access remains open; completion at the developer's request does not mean this change was applied.
+- Resolved in Step 2: Nginx now publishes `127.0.0.1:8000:80`, restricting browser access to the local computer.
 - Nginx starts after the app container starts, but does not wait for app initialization to finish. Brief startup 502 responses are possible.
 - The manual seeder creates a fixed-email user and is not idempotent; repeating it may fail on the unique email constraint.
 - The pasted PHP formatting should be normalized using the project's Pint command. Formatting was not applied during review.
 
-Step 2 remains unstarted. Reinspect the repository and these notes before generating its implementation file when requested.
+The [Step 2 instructions](../../../implementations/tenant-infrastructure/step-02-nginx-and-wildcard-subdomains.md) have been manually implemented and reviewed; completion evidence is recorded below.
 
 ## Step 2 — Nginx and Wildcard Subdomains
 
 ### Build
 
 - Extend the basic Nginx configuration introduced in Step 1 for platform and wildcard tenant domains, retaining PHP-FPM forwarding over Docker's internal network.
-- Use `crownfalcon.test` for the platform.
-- Configure local dnsmasq and the Mac's domain-specific resolver so arbitrary subdomains resolve locally.
+- Use `localhost:8000` for the platform and dynamic single-level subdomains such as `acme.localhost:8000`.
+- Use browser loopback handling for `*.localhost`; verify an invented subdomain in a current Chrome or Firefox before changing routing. No custom DNS service or Mac resolver installation is required.
 - Accept the platform domain and single-level tenant subdomains.
 - Restrict platform routes and the existing admin panel to the platform domain.
 - Return a controlled 404 for unknown tenants.
 - Serve only Laravel's public directory and reject unrelated hosts.
-- Add Node.js 24 and Vite for frontend development, with access restricted to the local application domains.
+- Preserve the existing asset workflow: `npm run build` generates shared files in `public/build`, served by Nginx on platform and tenant hosts. Do not add a Vite service, change Vite configuration, or introduce per-tenant builds.
 
 ### Verify Immediately
 
@@ -109,12 +109,35 @@ Step 2 remains unstarted. Reinspect the repository and these notes before genera
 - Unknown tenant pages return 404.
 - The platform admin panel is unavailable on tenant subdomains.
 - Environment files and unrelated hosts are inaccessible.
-- Vite updates appear in the browser.
-- Compiled assets load after Vite is stopped.
+- One compiled asset build loads through Nginx on both platform and tenant hosts without a Vite development server.
 
 ### Finished Result
 
 A usable development environment with dynamic subdomain routing. No actual tenant needs to exist yet.
+
+### Step 2 Completion Record
+
+**Completed on 2026-09-14.** The repository matched the submitted implementation diff. Review found no functional issues within this milestone's scope.
+
+| Evidence | Result and source |
+| --- | --- |
+| Platform homepage and admin login endpoint | Developer supplied HTTP 200 results |
+| Tenant GET/POST requests, nested or invalid subdomains, unrelated hosts, and IP-based admin access | Developer supplied expected HTTP 404 results |
+| Unknown tenant response | Supplied response is plain `Not Found`, with no session cookie or debug output |
+| Environment file, Composer manifest, and arbitrary PHP protection | Developer supplied expected 403/404 results |
+| Shared compiled CSS and JavaScript | Developer supplied HTTP 200 results for the same build on platform and tenant hosts |
+| Two invented subdomains in the browser without host overrides | Developer confirmed passing |
+| Filament authentication | Developer confirmed successful login |
+| Routing and assets after container restart | Developer confirmed passing |
+| Changed PHP syntax, Compose configuration, and staged diff whitespace | Passed read-only checks during review |
+
+The platform domain is `localhost`. Nginx accepts single-level tenant subdomains, serves public shared assets, and rejects unrelated hosts. The global `EnsurePlatformHost` middleware rejects non-platform dynamic requests before platform handlers execute. The old tenant demo route is commented out. No tenant lookup, provisioning, or database switching is implemented yet; Step 4 must replace this temporary platform-only boundary.
+
+The existing `npm run build` workflow remains unchanged. No DNS service, Node container, or separate Vite configuration was added.
+
+Formatting follow-up: Pint was requested, but its execution was not confirmed. Do not treat syntax or whitespace checks as proof that Pint ran. The commented-out tenant demo code can also be removed as cleanup when that file is next edited.
+
+Step 3 is next and remains unstarted. Generate its implementation file only when requested.
 
 ## Step 3 — Create a Tenant with Its Own Database and Login
 
@@ -183,7 +206,7 @@ Use disposable verification records and local-only verification routes to prove 
 - The same sequence works after an exception.
 - Missing database credentials produce a failure, not another tenant's data.
 - A newly created third tenant works without restarting Nginx.
-- Vite works on tenant pages.
+- Tenant pages load the existing shared compiled assets through Nginx.
 
 ### Finished Result
 
@@ -262,7 +285,7 @@ Using a disposable Compose project and fresh volumes:
 5. Repeat the database and shared-state isolation checks from Steps 3–5.
 6. Process tenant and platform jobs.
 7. Restart services and confirm data remains.
-8. Build frontend assets and verify pages without Vite.
+8. Run the existing `npm run build` workflow and verify shared compiled assets on platform and tenant pages.
 
 Run existing focused tests where safely supported and `vendor/bin/pint --dirty --format agent` after PHP changes. Record manual verification results explicitly. The dedicated automated regression suite will be configured and run in the follow-up testing task.
 
@@ -272,7 +295,7 @@ Another developer can reproduce the working environment without relying on exist
 
 ## Completion and Later Work
 
-Use the [definition of done](README.md#definition-of-done) to determine whether the feature is complete. Step 1 is complete on the documented basis above, including the developer-authorized runtime assumptions. Steps 2–7 remain pending until implemented, reviewed, and verified. Assumed results must not be described as independently observed evidence.
+Use the [definition of done](README.md#definition-of-done) to determine whether the feature is complete. Step 1 is complete on the documented basis above, including the developer-authorized runtime assumptions. Step 2 is complete on the review and verification basis recorded above. Steps 3–7 remain pending until implemented, reviewed, and verified. Assumed results must not be described as independently observed evidence.
 
 ### Deferred — Automated Testing Environment
 
