@@ -146,28 +146,34 @@ Step 3 is next and remains unstarted. Generate its implementation file only when
 - Add an application tenant model using Stancl's database and domain support.
 - Reuse the existing tenant and domain tables.
 - Add explicit connection metadata columns; encrypt stored credentials and hide them from serialization.
+- Connect this metadata to Stancl's supported database configuration so it uses the tenant's database name, username, and decrypted password. Preserve `APP_KEY`.
 - Store subdomain labels such as `acme`, rather than complete domain names.
 - Remove automatic database creation/deletion from tenant model events.
+- Use a separate administrator connection with the existing `POSTGRES_PASSWORD` and Docker hostname `postgres`. Keep the normal `central` connection on its restricted application role.
+- Enable only the database tenancy bootstrapper for now. Introduce cache/filesystem isolation in Step 5 and queue integration in Step 6.
+- Establish `database/migrations/tenant` as the tenant-only migration path. Verify migration execution there without copying platform users, sessions, cache, or queue tables into tenant databases.
 - Add one command:
 
 ```shell
-php artisan tenants:create-local {subdomain}
+docker compose exec app php artisan tenants:create-local acme
 ```
 
-The command runs only in local/testing environments through a management container. It:
+The command accepts one subdomain label and runs only in local/testing environments inside the existing app container. No management container or new service is needed. It:
 
 1. Validates the subdomain.
 2. Creates a database and restricted tenant login.
 3. Removes public access to the database.
 4. Enables pgvector using administration credentials.
-5. Runs tenant migrations.
+5. Runs tenant-only migrations using the restricted tenant login.
 6. Registers the tenant's subdomain after setup succeeds.
 
-Generate internal database identifiers from the tenant UUID, never directly from user input. Use Stancl's existing connection switching; no custom database manager is needed for this command-driven setup.
+Generate internal database identifiers from the tenant UUID, never directly from user input. Use Stancl's existing connection switching; no custom database manager is needed for this command-driven setup. Restore central context and close tenant connections after success or failure. Keep registry writes explicitly on the central database. PostgreSQL database creation must run outside a transaction.
 
-Accept lowercase letters, digits, and internal hyphens, up to 63 characters. Reject dots, leading/trailing hyphens, duplicates, and reserved labels: `www`, `admin`, `api`, `mail`, `assets`, and `vite`.
+Accept lowercase letters, digits, and internal hyphens, up to 63 characters. Reject dots, leading/trailing hyphens, and reserved labels: `www`, `admin`, `api`, `mail`, `assets`, and `vite`.
 
-A repeated command for an existing healthy tenant preserves its data. Failed setup cleans up only resources created by that attempt. Serialize concurrent attempts for the same label.
+A repeated command for an existing healthy tenant succeeds with an “already exists” message and preserves its data. Inconsistent existing registration, credentials, or database resources cause an error without deletion or recreation. Failed setup cleans up only resources created by that attempt. Serialize concurrent attempts for the same label and retain unique subdomain registration.
+
+Keep Step 2's `EnsurePlatformHost` guard and platform routes unchanged. Registered tenant hosts still return 404 until Step 4; this step prepares databases, not browser access.
 
 ### Verify Immediately
 
@@ -176,24 +182,30 @@ A repeated command for an existing healthy tenant preserves its data. Failed set
 - A's login cannot connect to B's database or the platform database.
 - Neither tenant login can create roles or databases.
 - Repeating creation preserves existing data.
-- Invalid input and failed setup leave no routable tenant.
+- Tenant migrations use only the tenant migration path and restricted login.
+- Invalid input and failed setup leave no new registered tenant or resources from that attempt; pre-existing resources remain intact.
+- Inconsistent existing tenants fail without destructive changes; concurrent creation does not duplicate registration.
+- Central context is restored after successful and failed provisioning.
+- Platform login still works, and newly registered tenant hosts still return 404.
 - The command refuses production execution.
 
 ### Finished Result
 
-Developers can create arbitrary tenants with one command.
+Developers can prepare a tenant database, restricted login, and subdomain registration with one command in the existing app container. Browser access follows in Step 4.
 
 ## Step 4 — Connect Tenant Subdomains to the Correct Database
 
 ### Build
 
 - Use Stancl's subdomain identification middleware.
+- Replace Step 2's temporary platform-only guard with platform/tenant routing. Retain the platform-domain restriction for Filament and reject unknown tenant hosts before platform handlers can execute.
 - Initialize the tenant before tenant-dependent middleware executes.
-- Read connection details from the tenant registry.
+- Reuse Step 3's encrypted metadata and connection configuration; do not add another provisioning or credential mechanism.
 - Fail if credentials or the tenant database are missing; never fall back to the platform connection.
 - Restore central context after requests, including failed requests.
 - Keep the existing user model, admin panel, and platform tables explicitly central.
 - Provide a minimal tenant landing page showing the resolved tenant identity.
+- Keep tenant verification routes stateless until Step 5. Do not start platform database sessions, use tenant cache, or dispatch tenant jobs from these routes. Keep existing platform state on explicitly central connections while tenancy changes the default database connection.
 
 Use disposable verification records and local-only verification routes to prove data isolation, with exact setup and cleanup instructions in the implementation file. Do not expose verification routes in production or add a business module just for testing.
 
@@ -205,6 +217,7 @@ Use disposable verification records and local-only verification routes to prove 
 - Sequential A → B → platform requests use the correct connections.
 - The same sequence works after an exception.
 - Missing database credentials produce a failure, not another tenant's data.
+- Unknown tenant hosts remain controlled 404 responses, and platform admin handlers remain inaccessible from tenant hosts.
 - A newly created third tenant works without restarting Nginx.
 - Tenant pages load the existing shared compiled assets through Nginx.
 
@@ -219,6 +232,7 @@ Tenant subdomains reliably select isolated databases.
 - Add Redis to development. Separate Redis test storage belongs to the deferred testing environment.
 - Configure distinct Redis connections for cache, sessions, and queue transport.
 - Use Stancl's cache, Redis session, and filesystem bootstrappers.
+- Enable these bootstrappers here, after configuring their stores. Do not apply the tag-based tenant cache bootstrapper to the current database cache store.
 - Apply session isolation before Laravel starts the session.
 - Keep session cookies host-only.
 - Store tenant files in separate private locations; keep shared application assets global.
@@ -245,6 +259,7 @@ Tenant isolation covers application state as well as database records.
 - Mark platform jobs as central.
 - Keep queue transport on an unprefixed Redis connection.
 - Use Stancl to carry tenant identity into jobs.
+- Enable the queue tenancy bootstrapper here, reusing the tenant connection configuration established in Step 3.
 - Store failed-job metadata centrally.
 - Ensure worker timeout is shorter than the retry interval.
 - Refuse to execute tenant work when its tenant cannot be resolved.
@@ -280,7 +295,7 @@ Using a disposable Compose project and fresh volumes:
 
 1. Build and start the environment.
 2. Confirm app startup applies pending platform migrations.
-3. Create two tenants.
+3. Create two tenants through the existing app container and confirm repeating creation preserves their data.
 4. Open the platform and tenant pages.
 5. Repeat the database and shared-state isolation checks from Steps 3–5.
 6. Process tenant and platform jobs.
