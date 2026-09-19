@@ -9,15 +9,15 @@ A developer must be able to create a tenant with one command and immediately acc
 ## Status
 
 - **Plan:** Approved.
-- **Implementation:** Steps 1–4 completed. Step 4 completed on 2026-09-19 following diff review and developer confirmation of all checks. Steps 5–7 are not started.
-- **Next milestone:** [Step 5 — Isolate cache, sessions, and files](implementation.md#step-5--isolate-cache-sessions-and-files).
+- **Implementation:** Steps 1–5 completed. Step 5 completed on 2026-09-19 following diff review and developer confirmation that all checks passed. Steps 6–7 are not started.
+- **Next milestone:** [Step 6 — Run tenant-aware background jobs](implementation.md#step-6--run-tenant-aware-background-jobs).
 - **Verification:** Seeding and Filament login were reported successful; remaining Step 1 runtime checks are assumed passing by explicit developer instruction, not independently observed. See the [Step 1 record](implementation.md#step-1-completion-record). Step 2 has supplied HTTP/asset results and confirmed browser, authentication, and restart checks; see its [completion record](implementation.md#step-2-completion-record).
 
 The [implementation plan](implementation.md) contains the work, immediate checks, and expected output for each milestone. Complete and verify one milestone before proceeding to the next.
 
 ## Implementation Workflow
 
-ChatGPT Work generates one implementation Markdown file at a time in `implementations/tenant-infrastructure/`, using `step-NN-short-description.md`. The [Step 1 implementation file](../../../implementations/tenant-infrastructure/step-01-run-laravel-with-postgresql-in-docker.md) was generated and manually implemented with the accepted changes recorded below. Its earlier instructions are superseded where they differ from this record. The [Step 2 implementation file](../../../implementations/tenant-infrastructure/step-02-nginx-and-wildcard-subdomains.md) has been manually implemented and reviewed. The [Step 3 implementation file](../../../implementations/tenant-infrastructure/step-03-create-tenant-database-and-login.md) has also been manually implemented and reviewed, with its encryption requirement superseded by the decision below. The [Step 4 implementation file](../../../implementations/tenant-infrastructure/step-04-connect-tenant-subdomains-to-databases.md) has been manually implemented and reviewed, with the shared User model decision recorded below superseding its central-only User instructions. No Step 5 file has been generated.
+ChatGPT Work generates one implementation Markdown file at a time in `implementations/tenant-infrastructure/`, using `step-NN-short-description.md`. The [Step 1 implementation file](../../../implementations/tenant-infrastructure/step-01-run-laravel-with-postgresql-in-docker.md) was generated and manually implemented with the accepted changes recorded below. Its earlier instructions are superseded where they differ from this record. The [Step 2 implementation file](../../../implementations/tenant-infrastructure/step-02-nginx-and-wildcard-subdomains.md) has been manually implemented and reviewed. The [Step 3 implementation file](../../../implementations/tenant-infrastructure/step-03-create-tenant-database-and-login.md) has also been manually implemented and reviewed, with its encryption requirement superseded by the decision below. The [Step 4 implementation file](../../../implementations/tenant-infrastructure/step-04-connect-tenant-subdomains-to-databases.md) has been manually implemented and reviewed, with the shared User model decision recorded below superseding its central-only User instructions. The [Step 5 implementation file](../../../implementations/tenant-infrastructure/step-05-isolate-cache-sessions-and-files.md) has been manually implemented and reviewed. No Step 6 file has been generated.
 
 The developer reads the file, implements it manually, runs its checks, and pastes the diff and verification results into the ChatGPT Work discussion. ChatGPT Work reviews the actual changes and advances only after findings are resolved and the required checks pass.
 
@@ -25,7 +25,7 @@ During generation, only that step's implementation file is created. During revie
 
 ## Agreed Approach
 
-Use the existing Laravel and Stancl Tenancy setup. Keep one local Docker Compose stack, one shared PHP image, and straightforward configuration. Add services only when their milestone needs them.
+Use the existing Laravel and Stancl Tenancy setup. Keep one local Docker Compose stack, one shared PHP image, and straightforward configuration. Add services only when their milestone needs them. Prefer Stancl's documented recommendations, bootstrappers, and middleware; keep custom behavior limited to required gaps and explain deviations.
 
 | Concern | Decision |
 | --- | --- |
@@ -52,25 +52,33 @@ Pin container image versions and preserve existing dependency lockfiles. For loc
 - The app entrypoint installs and validates dependencies, clears configuration cache, and applies pending central migrations before starting PHP-FPM. Seeding remains manual.
 - PostgreSQL initialization creates the platform database, restricted role, and vector extension on fresh storage; a named volume preserves data.
 - Administration credentials use `.env`. No secret file, host `start.sh`, or `LOCAL_UID`/`LOCAL_GID` configuration is required; Compose user matching is currently omitted.
-- Cache, sessions, and queues currently use the database. Redis remains planned for Step 5.
+- At Step 1 completion, cache, sessions, and queues used the database. Step 5 has since moved cache and sessions to Redis; queues remain database-backed until Step 6.
 
-Step 2 implements the localhost domain boundary and shared asset serving. Step 3 adds command-driven tenant provisioning. Step 4 connects registered tenant subdomains to their databases; unknown tenants remain 404 responses. Redis remains a later milestone. The existing asset workflow is preserved; a separate load balancer remains deferred.
+Step 2 implements the localhost domain boundary and shared asset serving. Step 3 adds command-driven tenant provisioning. Step 4 connects registered tenant subdomains to their databases; unknown tenants remain 404 responses. Step 5 adds Redis cache/session isolation and private-file isolation. The existing asset workflow is preserved; a separate load balancer remains deferred.
 
 Dynamic subdomain support has no fixed list of tenants in DNS or Nginx. The two tenants used in verification are examples for proving isolation, not a tenant limit.
 
 ### Implemented in Step 3
 
-The existing app container can create tenant databases, restricted logins, pgvector, and subdomain registrations. Repeated healthy creation preserves data; failures restore central context and clean up resources created by the attempt. Only the database tenancy bootstrapper is enabled. PostgreSQL is published as `127.0.0.1:5432:5432` for local pgAdmin access.
+The existing app container can create tenant databases, restricted logins, pgvector, and subdomain registrations. Repeated healthy creation preserves data; failures restore central context and clean up resources created by the attempt. At Step 3 completion, only the database tenancy bootstrapper was enabled; Step 5 adds cache, filesystem, and Redis bootstrappers. PostgreSQL is published as `127.0.0.1:5432:5432` for local pgAdmin access.
 
 The developer confirmed all applicable verification checks passed. The earlier encryption assertion is no longer a completion requirement; hidden serialization remains required. See the [Step 3 completion record](implementation.md#step-3-completion-record).
 
 ### Implemented in Step 4
 
-`HandleTenantRequests` replaces the temporary platform-only guard. It validates single-level subdomains, permits only tenant-domain routes on tenant hosts, initializes Stancl tenancy, opens the tenant database connection, and restores central context after normal and failed requests. The stateless landing page shows tenant identity and uses the existing shared compiled assets. Platform routes and Filament remain restricted to the platform domain.
+`HandleTenantRequests` replaces the temporary platform-only guard. It validates single-level subdomains, permits only tenant-domain routes on tenant hosts, initializes Stancl tenancy, opens the tenant database connection, and restores central context after normal and failed requests. The landing page was stateless in Step 4 and shows tenant identity and uses the existing shared compiled assets. Platform routes and Filament remain restricted to the platform domain.
 
-One `App\Models\User` model follows the active database connection: central on platform requests and tenant during tenant requests. Model code is shared; records and authentication are not synchronized. Tenant user tables and authentication remain deferred. Current platform session, cache, and queue storage resolve to central through configuration with environment overrides.
+One `App\Models\User` model follows the active database connection: central on platform requests and tenant during tenant requests. Model code is shared; records and authentication are not synchronized. Tenant user tables and authentication remain deferred. At Step 4 completion, platform session, cache, and queue storage used central database connections. Step 5 moves cache and sessions to isolated Redis storage; queues remain central and database-backed.
 
 The developer confirmed all Step 4 checks passed; runtime checks were not independently rerun during review. See the [Step 4 completion record](implementation.md#step-4-completion-record).
+
+### Implemented in Step 5
+
+Redis runs internally with a healthcheck, append-only persistence, and a named volume. Cache and sessions use separate Redis connections; a third connection is reserved for queue transport in Step 6 and is not tenant-prefixed.
+
+Stancl's cache tags isolate tenant cache, and `RedisTenancyBootstrapper` prefixes only the sessions connection. Tenant routes now use `web` and `ScopeSessions`, with host-only cookies. Private files use tenant-specific `local` disk roots; public storage and compiled assets remain shared. Public tenant-asset routes and automatic local-disk serving are disabled.
+
+Request cleanup clears resolved session/auth state. `BootstrapTenancySafely` limits cleanup to completed bootstrappers when initialization fails. The developer confirmed all isolation, failure recovery, browser, restart, and provisioning checks passed; runtime checks were not independently rerun during review. See the [Step 5 completion record](implementation.md#step-5-completion-record).
 
 ## Scope
 

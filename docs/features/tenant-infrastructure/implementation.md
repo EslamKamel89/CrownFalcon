@@ -23,7 +23,7 @@ This is the approved, simplified plan for the [tenant infrastructure feature](RE
 | 2    | Nginx and wildcard subdomains               | Completed — 2026-09-14 | [Reviewed diff and developer verification](#step-2-completion-record) |
 | 3    | Tenant database and login creation          | Completed — 2026-09-14 | [Reviewed diff and developer-confirmed checks](#step-3-completion-record) |
 | 4    | Subdomain resolution and database isolation | Completed — 2026-09-19 | [Reviewed diff and developer-confirmed checks](#step-4-completion-record) |
-| 5    | Cache, session, and file isolation          | Not started            | Pending                                                                            |
+| 5    | Cache, session, and file isolation          | Completed — 2026-09-19 | [Reviewed diff and developer-confirmed checks](#step-5-completion-record) |
 | 6    | Tenant-aware background jobs                | Not started            | Pending                                                                            |
 | 7    | Fresh-setup verification                    | Not started            | Pending                                                                            |
 
@@ -262,14 +262,14 @@ Tenant subdomains reliably select isolated databases.
 **Accepted decisions and implementation:**
 
 - `HandleTenantRequests` replaces `EnsurePlatformHost`. It checks strict single-level hostnames and tenant route domains before invoking Stancl subdomain identification, forces a tenant database connection, and ends tenancy in `finally`.
-- Tenant routes remain stateless. No tenant authentication, sessions, cache, files, or jobs are introduced by this step.
+- Tenant routes were stateless at Step 4 completion. Step 5 subsequently enabled isolated sessions, cache, and private files; tenant authentication and jobs remain later work.
 - One `App\Models\User` follows the default connection. Do not add `CentralConnection` to this model. Verify the resolved connection with `(new User)->getConnection()->getName()`: `tenant` inside tenant requests and `central` on the platform. Shared model code does not share user records or authentication.
 - Session, database cache/locks, database queue, batching, and failed-job storage use configuration defaults of `central`, retaining environment overrides. Effective values must remain central until later milestones deliberately change the storage configuration.
 - Tenant credentials remain plaintext under the Step 3 decision. Shared assets continue to use `npm run build` and Nginx.
 
 The [Step 4 implementation file](../../../implementations/tenant-infrastructure/step-04-connect-tenant-subdomains-to-databases.md) remains the generated instructions. Its central-only User instructions and assertions are superseded by the [accepted decision](../../../implementations/tenant-infrastructure/step-04-decisions.md) and this record. This documentation update does not revise those files.
 
-Step 5 is next; its implementation file has not been generated. Redis and cache/session/file isolation remain pending.
+Step 5 has since completed Redis cache/session and private-file isolation; see its completion record below.
 
 ## Step 5 — Isolate Cache, Sessions, and Files
 
@@ -277,7 +277,7 @@ Step 5 is next; its implementation file has not been generated. Redis and cache/
 
 - Add Redis to development. Separate Redis test storage belongs to the deferred testing environment.
 - Configure distinct Redis connections for cache, sessions, and queue transport.
-- Use Stancl's cache, Redis session, and filesystem bootstrappers.
+- Use Stancl's cache, Redis, and filesystem bootstrappers. Redis session isolation uses `RedisTenancyBootstrapper`; there is no separate session bootstrapper in the installed version.
 - Enable these bootstrappers here, after configuring their stores. Do not apply the tag-based tenant cache bootstrapper to the current database cache store.
 - Apply session isolation before Laravel starts the session.
 - Keep session cookies host-only.
@@ -295,6 +295,33 @@ Step 5 is next; its implementation file has not been generated. Redis and cache/
 ### Finished Result
 
 Tenant isolation covers application state as well as database records.
+
+### Step 5 Completion Record
+
+**Completed on 2026-09-19.** The developer supplied the implementation diff and confirmed all checks passed. Review found no blocking issue for the current scope. Runtime results are developer-confirmed, not independently executed during review; detailed console output was not supplied.
+
+| Verification | Evidence |
+| --- | --- |
+| Redis readiness, separate connections, and host-only session configuration | Developer confirmation of all checks |
+| Identical cache keys remain isolated; clearing A preserves B and central cache and sessions | Developer confirmation of all checks |
+| Session-cookie replay between tenants and platform cannot retrieve another context's session | Developer confirmation of all checks |
+| Identical private filenames resolve to separate roots; private files are not publicly served | Developer confirmation of all checks |
+| Central state restored after normal requests, exceptions, missing credentials, and partial Redis initialization failure | Developer confirmation of all checks |
+| Shared compiled assets, platform login/logout, new tenant provisioning, and restart/session persistence | Developer confirmation of all checks, including browser checks |
+
+**Implemented behavior and accepted configuration:**
+
+- Redis uses `redis:7.4.11-alpine`, a healthcheck, append-only persistence, and `redis_data`; it has no host-published port. The app waits for Redis readiness.
+- Cache and sessions use distinct Redis connections/databases. Only `sessions` is tenant-prefixed. The reserved `queue` connection uses database 3 and remains outside `tenancy.redis.prefixed_connections`; the actual queue driver is still `database`.
+- Stancl's database, cache, filesystem, and Redis bootstrappers are enabled. Tenant routes use `web` followed by `ScopeSessions`; initialization still happens in the global request guard before sessions start. Step 4's no-session assertion is superseded.
+- The local disk is private, throws on write failures, and uses tenant-specific `app/private` roots. Automatic local-disk serving and Stancl public tenant-asset routes are disabled. The public disk and built assets remain shared.
+- Request cleanup forgets resolved session and auth state. The small `BootstrapTenancySafely` listener preserves Stancl's bootstrappers and events while limiting failed-initialization cleanup to completed bootstrappers. Revisit this behavior when enabling more bootstrappers or multiple Redis-prefixed connections.
+- The developer retained environment-configurable Redis prefixes, cache connections, and persistence settings. This is accepted for the verified configuration: keep persistent connections disabled and the cache/session connections separate.
+- Prefer Stancl's documented recommendations for subsequent tenancy work. Explain any required custom behavior rather than introducing another isolation mechanism.
+
+The [Step 5 implementation file](../../../implementations/tenant-infrastructure/step-05-isolate-cache-sessions-and-files.md) remains the manual instructions. Tenant authentication, queue workers, and the queue tenancy bootstrapper are not implemented by this step.
+
+Step 6 is next; no Step 6 implementation file has been generated. It will build on the existing Redis queue connection and central failed-job storage.
 
 ## Step 6 — Run Tenant-Aware Background Jobs
 
@@ -356,7 +383,7 @@ Another developer can reproduce the working environment without relying on exist
 
 ## Completion and Later Work
 
-Use the [definition of done](README.md#definition-of-done) to determine whether the feature is complete. Step 1 is complete on the documented basis above, including the developer-authorized runtime assumptions. Step 2 is complete on the review and verification basis recorded above. Step 3 is complete with plaintext credentials explicitly accepted and all applicable checks confirmed by the developer. Step 4 is complete following diff review and developer confirmation of all checks, with the shared User model decision accepted. Steps 5–7 remain pending until implemented, reviewed, and verified. Assumed results must not be described as independently observed evidence.
+Use the [definition of done](README.md#definition-of-done) to determine whether the feature is complete. Step 1 is complete on the documented basis above, including the developer-authorized runtime assumptions. Step 2 is complete on the review and verification basis recorded above. Step 3 is complete with plaintext credentials explicitly accepted and all applicable checks confirmed by the developer. Step 4 is complete following diff review and developer confirmation of all checks, with the shared User model decision accepted. Step 5 is complete following diff review and developer confirmation of all isolation and regression checks. Steps 6–7 remain pending until implemented, reviewed, and verified. Assumed results must not be described as independently observed evidence.
 
 ### Deferred — Automated Testing Environment
 
