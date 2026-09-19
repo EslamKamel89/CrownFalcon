@@ -5,7 +5,9 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Session;
 use Stancl\Tenancy\Contracts\TenantCouldNotBeIdentifiedException;
 use Stancl\Tenancy\Middleware\InitializeTenancyBySubdomain;
 use Stancl\Tenancy\Resolvers\DomainTenantResolver;
@@ -17,6 +19,7 @@ class HandleTenantRequests
 
     public function handle(Request $request, Closure $next): Response
     {
+        $this->forgetRequestState();
         tenancy()->end();
         DomainTenantResolver::$currentDomain = null;
 
@@ -54,9 +57,21 @@ class HandleTenantRequests
         } catch (TenantCouldNotBeIdentifiedException) {
             return $this->notFound();
         } finally {
-            tenancy()->end();
-            DomainTenantResolver::$currentDomain = null;
+            try {
+                tenancy()->end();
+            } finally {
+                DomainTenantResolver::$currentDomain = null;
+                $this->forgetRequestState();
+            }
         }
+    }
+
+    private function forgetRequestState(): void
+    {
+        app('session')->forgetDrivers();
+        app()->forgetInstance('session.store');
+        Session::clearResolvedInstance('session');
+        Auth::forgetGuards();
     }
 
     private function notFound(): Response

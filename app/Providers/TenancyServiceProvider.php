@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Listeners\BootstrapTenancySafely;
+use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -13,11 +15,13 @@ use Stancl\Tenancy\Jobs;
 use Stancl\Tenancy\Listeners;
 use Stancl\Tenancy\Middleware;
 
-class TenancyServiceProvider extends ServiceProvider {
+class TenancyServiceProvider extends ServiceProvider
+{
     // By default, no namespace is used to support the callable array syntax.
     public static string $controllerNamespace = '';
 
-    public function events() {
+    public function events()
+    {
         return [
             // Tenant events
             Events\CreatingTenant::class => [],
@@ -67,12 +71,14 @@ class TenancyServiceProvider extends ServiceProvider {
             // Tenancy events
             Events\InitializingTenancy::class => [],
             Events\TenancyInitialized::class => [
-                Listeners\BootstrapTenancy::class,
+                // Listeners\BootstrapTenancy::class,
+                [BootstrapTenancySafely::class, 'bootstrap'],
             ],
 
             Events\EndingTenancy::class => [],
             Events\TenancyEnded::class => [
                 Listeners\RevertToCentralContext::class,
+                [BootstrapTenancySafely::class, 'reset'],
             ],
 
             Events\BootstrappingTenancy::class => [],
@@ -90,18 +96,21 @@ class TenancyServiceProvider extends ServiceProvider {
         ];
     }
 
-    public function register() {
+    public function register()
+    {
         //
     }
 
-    public function boot() {
+    public function boot()
+    {
         $this->bootEvents();
         $this->mapRoutes();
 
         $this->makeTenancyMiddlewareHighestPriority();
     }
 
-    protected function bootEvents() {
+    protected function bootEvents()
+    {
         foreach ($this->events() as $event => $listeners) {
             foreach ($listeners as $listener) {
                 if ($listener instanceof JobPipeline) {
@@ -113,7 +122,8 @@ class TenancyServiceProvider extends ServiceProvider {
         }
     }
 
-    protected function mapRoutes() {
+    protected function mapRoutes()
+    {
         $this->app->booted(function () {
             if (file_exists(base_path('routes/tenant.php'))) {
                 Route::namespace(static::$controllerNamespace)
@@ -122,7 +132,8 @@ class TenancyServiceProvider extends ServiceProvider {
         });
     }
 
-    protected function makeTenancyMiddlewareHighestPriority() {
+    protected function makeTenancyMiddlewareHighestPriority()
+    {
         $tenancyMiddleware = [
             // Even higher priority than the initialization middleware
             Middleware\PreventAccessFromCentralDomains::class,
@@ -135,7 +146,7 @@ class TenancyServiceProvider extends ServiceProvider {
         ];
 
         foreach (array_reverse($tenancyMiddleware) as $middleware) {
-            $this->app[\Illuminate\Contracts\Http\Kernel::class]->prependToMiddlewarePriority($middleware);
+            $this->app[Kernel::class]->prependToMiddlewarePriority($middleware);
         }
     }
 }

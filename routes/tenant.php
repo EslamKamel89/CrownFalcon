@@ -3,16 +3,18 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use Stancl\Tenancy\Middleware\ScopeSessions;
 
 // use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 // use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 
 Route::domain('{tenant}.'.config('domains.platform'))
-    // ->middleware([
-    //     'web',
-    //     InitializeTenancyByDomain::class,
-    //     PreventAccessFromCentralDomains::class,
-    // ])
+    ->middleware([
+        'web',
+        ScopeSessions::class,
+        // InitializeTenancyByDomain::class,
+        // PreventAccessFromCentralDomains::class,
+    ])
     ->where(['tenant' => '[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?'])
     ->name('tenant.')
     ->group(function (): void {

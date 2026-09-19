@@ -19,14 +19,22 @@ services:
             DB_PASSWORD: "${DB_PASSWORD:?Run the local environment setup in this document}"
             DB_URL: ""
             DB_SSLMODE: disable
-            CACHE_STORE: database
-            SESSION_DRIVER: database
+            CACHE_STORE: redis
+            SESSION_DRIVER: redis
+            SESSION_CONNECTION: sessions
+            SESSION_STORE: sessions
+            SESSION_DOMAIN: "null"
+            REDIS_CLIENT: phpredis
+            REDIS_HOST: redis
+            REDIS_PORT: "6379"
             QUEUE_CONNECTION: database
             COMPOSER_HOME: /tmp/composer
         volumes:
             - .:/var/www/html
         depends_on:
             postgres:
+                condition: service_healthy
+            redis:
                 condition: service_healthy
         networks:
             - application
@@ -66,7 +74,22 @@ services:
             - app
         networks:
             - application
+    redis:
+        image: redis:7.4.11-alpine
+        command:
+            ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
+        volumes:
+            - redis_data:/data
+        healthcheck:
+            test: ["CMD", "redis-cli", "ping"]
+            interval: 5s
+            timeout: 5s
+            retries: 20
+        networks:
+            - application
+
 networks:
     application:
 volumes:
     postgres_data:
+    redis_data:
