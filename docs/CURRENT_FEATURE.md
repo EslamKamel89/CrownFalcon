@@ -1,9 +1,9 @@
 # Current Feature
 
 - **Active feature:** [Tenant infrastructure](features/tenant-infrastructure/README.md)
-- **Current step:** [Step 4 — Connect tenant subdomains to the correct database](features/tenant-infrastructure/implementation.md#step-4--connect-tenant-subdomains-to-the-correct-database) — not started.
-- **Immediate objective:** Reinspect the repository and generate only the Step 4 implementation file when requested. No Step 4 file has been generated.
-- **Previous step:** Step 3 completed on 2026-09-14 following diff review and developer confirmation that all applicable checks passed. Tenant credentials remain plaintext by explicit decision. See the [completion record](features/tenant-infrastructure/implementation.md#step-3-completion-record).
+- **Current step:** [Step 5 — Isolate cache, sessions, and files](features/tenant-infrastructure/implementation.md#step-5--isolate-cache-sessions-and-files) — not started.
+- **Immediate objective:** Reinspect the repository and generate only the Step 5 implementation file when requested. No Step 5 file has been generated.
+- **Previous step:** Step 4 completed on 2026-09-19 following diff review and developer confirmation of all checks. The shared User model follows the active database connection; tenant routes remain stateless. See the [completion record](features/tenant-infrastructure/implementation.md#step-4-completion-record).
 
 Read this entry point first when starting feature work. Keep detailed scope, progress, decisions, and verification in the feature folder. An explicit user request to work on another feature takes precedence.
 

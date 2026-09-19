@@ -9,15 +9,15 @@ A developer must be able to create a tenant with one command and immediately acc
 ## Status
 
 - **Plan:** Approved.
-- **Implementation:** Steps 1–3 completed. Step 3 completed on 2026-09-14 following review and developer confirmation of all applicable checks. Steps 4–7 are not started.
-- **Next milestone:** [Step 4 — Connect tenant subdomains to the correct database](implementation.md#step-4--connect-tenant-subdomains-to-the-correct-database).
+- **Implementation:** Steps 1–4 completed. Step 4 completed on 2026-09-19 following diff review and developer confirmation of all checks. Steps 5–7 are not started.
+- **Next milestone:** [Step 5 — Isolate cache, sessions, and files](implementation.md#step-5--isolate-cache-sessions-and-files).
 - **Verification:** Seeding and Filament login were reported successful; remaining Step 1 runtime checks are assumed passing by explicit developer instruction, not independently observed. See the [Step 1 record](implementation.md#step-1-completion-record). Step 2 has supplied HTTP/asset results and confirmed browser, authentication, and restart checks; see its [completion record](implementation.md#step-2-completion-record).
 
 The [implementation plan](implementation.md) contains the work, immediate checks, and expected output for each milestone. Complete and verify one milestone before proceeding to the next.
 
 ## Implementation Workflow
 
-ChatGPT Work generates one implementation Markdown file at a time in `implementations/tenant-infrastructure/`, using `step-NN-short-description.md`. The [Step 1 implementation file](../../../implementations/tenant-infrastructure/step-01-run-laravel-with-postgresql-in-docker.md) was generated and manually implemented with the accepted changes recorded below. Its earlier instructions are superseded where they differ from this record. The [Step 2 implementation file](../../../implementations/tenant-infrastructure/step-02-nginx-and-wildcard-subdomains.md) has been manually implemented and reviewed. The [Step 3 implementation file](../../../implementations/tenant-infrastructure/step-03-create-tenant-database-and-login.md) has also been manually implemented and reviewed, with its encryption requirement superseded by the decision below. No Step 4 file has been generated.
+ChatGPT Work generates one implementation Markdown file at a time in `implementations/tenant-infrastructure/`, using `step-NN-short-description.md`. The [Step 1 implementation file](../../../implementations/tenant-infrastructure/step-01-run-laravel-with-postgresql-in-docker.md) was generated and manually implemented with the accepted changes recorded below. Its earlier instructions are superseded where they differ from this record. The [Step 2 implementation file](../../../implementations/tenant-infrastructure/step-02-nginx-and-wildcard-subdomains.md) has been manually implemented and reviewed. The [Step 3 implementation file](../../../implementations/tenant-infrastructure/step-03-create-tenant-database-and-login.md) has also been manually implemented and reviewed, with its encryption requirement superseded by the decision below. The [Step 4 implementation file](../../../implementations/tenant-infrastructure/step-04-connect-tenant-subdomains-to-databases.md) has been manually implemented and reviewed, with the shared User model decision recorded below superseding its central-only User instructions. No Step 5 file has been generated.
 
 The developer reads the file, implements it manually, runs its checks, and pastes the diff and verification results into the ChatGPT Work discussion. ChatGPT Work reviews the actual changes and advances only after findings are resolved and the required checks pass.
 
@@ -54,7 +54,7 @@ Pin container image versions and preserve existing dependency lockfiles. For loc
 - Administration credentials use `.env`. No secret file, host `start.sh`, or `LOCAL_UID`/`LOCAL_GID` configuration is required; Compose user matching is currently omitted.
 - Cache, sessions, and queues currently use the database. Redis remains planned for Step 5.
 
-Step 2 implements the localhost domain boundary and shared asset serving. Step 3 adds command-driven tenant provisioning. Tenant application requests still return 404; request-based database resolution and Redis remain later milestones. The existing asset workflow is preserved; a separate load balancer remains deferred.
+Step 2 implements the localhost domain boundary and shared asset serving. Step 3 adds command-driven tenant provisioning. Step 4 connects registered tenant subdomains to their databases; unknown tenants remain 404 responses. Redis remains a later milestone. The existing asset workflow is preserved; a separate load balancer remains deferred.
 
 Dynamic subdomain support has no fixed list of tenants in DNS or Nginx. The two tenants used in verification are examples for proving isolation, not a tenant limit.
 
@@ -63,6 +63,14 @@ Dynamic subdomain support has no fixed list of tenants in DNS or Nginx. The two 
 The existing app container can create tenant databases, restricted logins, pgvector, and subdomain registrations. Repeated healthy creation preserves data; failures restore central context and clean up resources created by the attempt. Only the database tenancy bootstrapper is enabled. PostgreSQL is published as `127.0.0.1:5432:5432` for local pgAdmin access.
 
 The developer confirmed all applicable verification checks passed. The earlier encryption assertion is no longer a completion requirement; hidden serialization remains required. See the [Step 3 completion record](implementation.md#step-3-completion-record).
+
+### Implemented in Step 4
+
+`HandleTenantRequests` replaces the temporary platform-only guard. It validates single-level subdomains, permits only tenant-domain routes on tenant hosts, initializes Stancl tenancy, opens the tenant database connection, and restores central context after normal and failed requests. The stateless landing page shows tenant identity and uses the existing shared compiled assets. Platform routes and Filament remain restricted to the platform domain.
+
+One `App\Models\User` model follows the active database connection: central on platform requests and tenant during tenant requests. Model code is shared; records and authentication are not synchronized. Tenant user tables and authentication remain deferred. Current platform session, cache, and queue storage resolve to central through configuration with environment overrides.
+
+The developer confirmed all Step 4 checks passed; runtime checks were not independently rerun during review. See the [Step 4 completion record](implementation.md#step-4-completion-record).
 
 ## Scope
 
@@ -75,7 +83,7 @@ This feature includes:
 - Isolation of tenant databases, sessions, cache, private files, and queued jobs.
 - Immediate verification of each milestone and a documented setup that works from a fresh checkout.
 
-Keep the existing user model, admin panel, and platform tables explicitly central. Do not introduce a business module just to demonstrate tenancy.
+Keep the admin panel, tenant registry, and platform state central. The shared User model follows the active connection, with separate records in each database. Do not introduce a business module just to demonstrate tenancy.
 
 ## Work Deferred
 

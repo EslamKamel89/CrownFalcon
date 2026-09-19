@@ -22,7 +22,7 @@ This is the approved, simplified plan for the [tenant infrastructure feature](RE
 | 1    | Laravel and PostgreSQL in Docker            | Completed — 2026-09-09 | [Reported results and developer-authorized assumptions](#step-1-completion-record) |
 | 2    | Nginx and wildcard subdomains               | Completed — 2026-09-14 | [Reviewed diff and developer verification](#step-2-completion-record) |
 | 3    | Tenant database and login creation          | Completed — 2026-09-14 | [Reviewed diff and developer-confirmed checks](#step-3-completion-record) |
-| 4    | Subdomain resolution and database isolation | Not started            | Pending                                                                            |
+| 4    | Subdomain resolution and database isolation | Completed — 2026-09-19 | [Reviewed diff and developer-confirmed checks](#step-4-completion-record) |
 | 5    | Cache, session, and file isolation          | Not started            | Pending                                                                            |
 | 6    | Tenant-aware background jobs                | Not started            | Pending                                                                            |
 | 7    | Fresh-setup verification                    | Not started            | Pending                                                                            |
@@ -131,7 +131,7 @@ A usable development environment with dynamic subdomain routing. No actual tenan
 | Routing and assets after container restart | Developer confirmed passing |
 | Changed PHP syntax, Compose configuration, and staged diff whitespace | Passed read-only checks during review |
 
-The platform domain is `localhost`. Nginx accepts single-level tenant subdomains, serves public shared assets, and rejects unrelated hosts. The global `EnsurePlatformHost` middleware rejects non-platform dynamic requests before platform handlers execute. The old tenant demo route is commented out. No tenant lookup, provisioning, or database switching is implemented yet; Step 4 must replace this temporary platform-only boundary.
+The platform domain is `localhost`. Nginx accepts single-level tenant subdomains, serves public shared assets, and rejects unrelated hosts. At Step 2 completion, the global `EnsurePlatformHost` middleware rejected non-platform dynamic requests before platform handlers executed, and the old tenant demo route was commented out. Provisioning followed in Step 3; Step 4 has since replaced this temporary platform-only boundary with tenant resolution and database switching.
 
 The existing `npm run build` workflow remains unchanged. No DNS service, Node container, or separate Vite configuration was added.
 
@@ -212,9 +212,7 @@ The [generated Step 3 file](../../../implementations/tenant-infrastructure/step-
 
 Provisioning uses the existing app container and a separate administrator connection. Registry writes remain central; tenant migrations use the restricted tenant login. The developer refactored the command into smaller methods. Automatic database creation/deletion jobs are disabled, and only the database tenancy bootstrapper is active.
 
-Step 2's platform-only request guard remains in place: even registered tenant pages return 404 until Step 4. The existing shared asset workflow is unchanged.
-
-Step 4 is next; no implementation file has been generated.
+At Step 3 completion, Step 2's platform-only guard still returned 404 for registered tenant pages. Step 4 has since enabled tenant browser access while preserving the shared asset workflow.
 
 ## Step 4 — Connect Tenant Subdomains to the Correct Database
 
@@ -226,7 +224,7 @@ Step 4 is next; no implementation file has been generated.
 - Reuse Step 3's metadata and connection configuration, including the current plaintext-credentials decision; do not add another provisioning or credential mechanism.
 - Fail if credentials or the tenant database are missing; never fall back to the platform connection.
 - Restore central context after requests, including failed requests.
-- Keep the existing user model, admin panel, and platform tables explicitly central.
+- Keep the admin panel, tenant registry, and platform state central. Use one shared User model that follows the active database connection, with separate platform and tenant records. Tenant user tables and authentication remain deferred.
 - Provide a minimal tenant landing page showing the resolved tenant identity.
 - Keep tenant verification routes stateless until Step 5. Do not start platform database sessions, use tenant cache, or dispatch tenant jobs from these routes. Keep existing platform state on explicitly central connections while tenancy changes the default database connection.
 
@@ -247,6 +245,31 @@ Use disposable verification records and local-only verification routes to prove 
 ### Finished Result
 
 Tenant subdomains reliably select isolated databases.
+
+### Step 4 Completion Record
+
+**Completed on 2026-09-19.** The developer supplied the implementation diff, review found no blocking code issue for this scope, and the developer subsequently confirmed all checks were performed successfully. Runtime results are developer-confirmed; they were not independently executed during review, and no detailed Step 4 console output was supplied.
+
+| Verification | Evidence |
+| --- | --- |
+| Platform and tenant pages; unknown/invalid hosts; blocked platform handlers on tenant hosts | Developer confirmation of all checks |
+| Different values for identical record IDs; prevention of cross-tenant reads and writes | Developer confirmation of all checks |
+| Sequential tenant A → tenant B → platform requests, including after exceptions | Developer confirmation of all checks |
+| Missing credentials/database fail without fallback; tenant connection and domain context cleanup | Developer confirmation of all checks |
+| Shared User model resolves to tenant or central as appropriate; effective platform state connections remain central | Developer confirmation following the review's revised verification instructions |
+| New tenant without Nginx restart; shared assets; stateless tenant responses; platform login/logout and restart regression | Developer confirmation of all checks, including browser checks |
+
+**Accepted decisions and implementation:**
+
+- `HandleTenantRequests` replaces `EnsurePlatformHost`. It checks strict single-level hostnames and tenant route domains before invoking Stancl subdomain identification, forces a tenant database connection, and ends tenancy in `finally`.
+- Tenant routes remain stateless. No tenant authentication, sessions, cache, files, or jobs are introduced by this step.
+- One `App\Models\User` follows the default connection. Do not add `CentralConnection` to this model. Verify the resolved connection with `(new User)->getConnection()->getName()`: `tenant` inside tenant requests and `central` on the platform. Shared model code does not share user records or authentication.
+- Session, database cache/locks, database queue, batching, and failed-job storage use configuration defaults of `central`, retaining environment overrides. Effective values must remain central until later milestones deliberately change the storage configuration.
+- Tenant credentials remain plaintext under the Step 3 decision. Shared assets continue to use `npm run build` and Nginx.
+
+The [Step 4 implementation file](../../../implementations/tenant-infrastructure/step-04-connect-tenant-subdomains-to-databases.md) remains the generated instructions. Its central-only User instructions and assertions are superseded by the [accepted decision](../../../implementations/tenant-infrastructure/step-04-decisions.md) and this record. This documentation update does not revise those files.
+
+Step 5 is next; its implementation file has not been generated. Redis and cache/session/file isolation remain pending.
 
 ## Step 5 — Isolate Cache, Sessions, and Files
 
@@ -333,7 +356,7 @@ Another developer can reproduce the working environment without relying on exist
 
 ## Completion and Later Work
 
-Use the [definition of done](README.md#definition-of-done) to determine whether the feature is complete. Step 1 is complete on the documented basis above, including the developer-authorized runtime assumptions. Step 2 is complete on the review and verification basis recorded above. Step 3 is complete with plaintext credentials explicitly accepted and all applicable checks confirmed by the developer. Steps 4–7 remain pending until implemented, reviewed, and verified. Assumed results must not be described as independently observed evidence.
+Use the [definition of done](README.md#definition-of-done) to determine whether the feature is complete. Step 1 is complete on the documented basis above, including the developer-authorized runtime assumptions. Step 2 is complete on the review and verification basis recorded above. Step 3 is complete with plaintext credentials explicitly accepted and all applicable checks confirmed by the developer. Step 4 is complete following diff review and developer confirmation of all checks, with the shared User model decision accepted. Steps 5–7 remain pending until implemented, reviewed, and verified. Assumed results must not be described as independently observed evidence.
 
 ### Deferred — Automated Testing Environment
 
