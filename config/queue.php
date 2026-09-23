@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'default' => env('QUEUE_CONNECTION', 'database'),
+    'default' => env('QUEUE_CONNECTION', 'central'),
 
     /*
     |--------------------------------------------------------------------------
@@ -30,7 +30,25 @@ return [
     */
 
     'connections' => [
+        'central' => [
+            'driver' => 'redis',
+            'connection' => 'queue',
+            'queue' => 'platform',
+            'retry_after' => 90,
+            'block_for' => 2,
+            'after_commit' => true,
+            'central' => true,
+        ],
 
+        'tenant' => [
+            'driver' => 'redis',
+            'connection' => 'queue',
+            'queue' => 'tenants',
+            'retry_after' => 90,
+            'block_for' => 2,
+            'after_commit' => true,
+            'central' => false,
+        ],
         'sync' => [
             'driver' => 'sync',
         ],

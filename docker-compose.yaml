@@ -2,6 +2,7 @@ name: crownfalcon
 
 services:
     app:
+        image: crownfalcon-php:local
         build:
             context: ./docker/php
             dockerfile: Dockerfile
@@ -9,7 +10,7 @@ services:
         working_dir: /var/www/html
         # start without the user: setting and add command-level user matching only if permission problems actually appear
         # user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
-        environment:
+        environment: &app-environment
             APP_ENV: local
             DB_CONNECTION: central
             DB_HOST: postgres
@@ -27,7 +28,7 @@ services:
             REDIS_CLIENT: phpredis
             REDIS_HOST: redis
             REDIS_PORT: "6379"
-            QUEUE_CONNECTION: database
+            QUEUE_CONNECTION: central
             COMPOSER_HOME: /tmp/composer
         volumes:
             - .:/var/www/html
@@ -36,6 +37,18 @@ services:
                 condition: service_healthy
             redis:
                 condition: service_healthy
+        healthcheck:
+            test:
+                [
+                    "CMD",
+                    "php",
+                    "-r",
+                    "exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);",
+                ]
+            interval: 5s
+            timeout: 3s
+            retries: 30
+            start_period: 30s
         networks:
             - application
 
@@ -85,6 +98,70 @@ services:
             interval: 5s
             timeout: 5s
             retries: 20
+        networks:
+            - application
+    worker-central:
+        image: crownfalcon-php:local
+        pull_policy: never
+        init: true
+        user: www-data
+        working_dir: /var/www/html
+        environment: *app-environment
+        volumes:
+            - .:/var/www/html
+        command:
+            [
+                "php",
+                "artisan",
+                "queue:work",
+                "central",
+                "--queue=platform",
+                "--sleep=1",
+                "--tries=3",
+                "--backoff=3",
+                "--timeout=60",
+                "--max-time=3600",
+                "--no-interaction",
+            ]
+        depends_on:
+            app:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+        restart: unless-stopped
+        stop_grace_period: 75s
+        networks:
+            - application
+    worker-tenant:
+        image: crownfalcon-php:local
+        pull_policy: never
+        init: true
+        user: www-data
+        working_dir: /var/www/html
+        environment: *app-environment
+        volumes:
+            - .:/var/www/html
+        command:
+            [
+                "php",
+                "artisan",
+                "queue:work",
+                "tenant",
+                "--queue=tenants",
+                "--sleep=1",
+                "--tries=3",
+                "--backoff=3",
+                "--timeout=60",
+                "--max-time=3600",
+                "--no-interaction",
+            ]
+        depends_on:
+            app:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+        restart: unless-stopped
+        stop_grace_period: 75s
         networks:
             - application
 

@@ -14,14 +14,19 @@ use Stancl\Tenancy\Events;
 use Stancl\Tenancy\Jobs;
 use Stancl\Tenancy\Listeners;
 use Stancl\Tenancy\Middleware;
+use Illuminate\Queue\Events\JobAttempted;
+use Illuminate\Queue\Events\JobProcessing;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Session;
+use LogicException;
+use Stancl\Tenancy\Resolvers\DomainTenantResolver;
 
-class TenancyServiceProvider extends ServiceProvider
-{
+class TenancyServiceProvider extends ServiceProvider {
     // By default, no namespace is used to support the callable array syntax.
     public static string $controllerNamespace = '';
 
-    public function events()
-    {
+    public function events() {
         return [
             // Tenant events
             Events\CreatingTenant::class => [],
@@ -96,21 +101,45 @@ class TenancyServiceProvider extends ServiceProvider
         ];
     }
 
-    public function register()
-    {
+    public function register() {
         //
     }
 
-    public function boot()
-    {
+    public function boot() {
         $this->bootEvents();
         $this->mapRoutes();
 
         $this->makeTenancyMiddlewareHighestPriority();
+        $this->bootQueue();
     }
-
-    protected function bootEvents()
-    {
+    protected function bootQueue() {
+        Queue::createPayloadUsing(function (string $connection): array {
+            if ($connection === 'tenant' && !tenancy()->initialized) {
+                throw new LogicException('Initialize tenancy before dispatching to the tenant queue.');
+            }
+            return [];
+        });
+        Queue::before(function (JobProcessing $event): void {
+            if ($event->connectionName === 'tenant' && ! tenancy()->initialized) {
+                throw new LogicException('A tenant queue job must have a resolvable tenant.');
+            }
+        });
+        Event::listen(JobAttempted::class, function (JobAttempted $event): void {
+            if (! in_array($event->connectionName, ['central', 'tenant'], true)) {
+                return;
+            }
+            try {
+                tenancy()->end();
+            } finally {
+                DomainTenantResolver::$currentDomain = null;
+                app('session')->forgetDrivers();
+                app()->forgetInstance('session.store');
+                Session::clearResolvedInstance('session');
+                Auth::forgetGuards();
+            }
+        });
+    }
+    protected function bootEvents() {
         foreach ($this->events() as $event => $listeners) {
             foreach ($listeners as $listener) {
                 if ($listener instanceof JobPipeline) {
@@ -122,8 +151,7 @@ class TenancyServiceProvider extends ServiceProvider
         }
     }
 
-    protected function mapRoutes()
-    {
+    protected function mapRoutes() {
         $this->app->booted(function () {
             if (file_exists(base_path('routes/tenant.php'))) {
                 Route::namespace(static::$controllerNamespace)
@@ -132,8 +160,7 @@ class TenancyServiceProvider extends ServiceProvider
         });
     }
 
-    protected function makeTenancyMiddlewareHighestPriority()
-    {
+    protected function makeTenancyMiddlewareHighestPriority() {
         $tenancyMiddleware = [
             // Even higher priority than the initialization middleware
             Middleware\PreventAccessFromCentralDomains::class,

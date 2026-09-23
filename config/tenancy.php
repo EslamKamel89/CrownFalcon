@@ -38,7 +38,7 @@ return [
         DatabaseTenancyBootstrapper::class,
         CacheTenancyBootstrapper::class,
         FilesystemTenancyBootstrapper::class,
-        // Stancl\Tenancy\Bootstrappers\QueueTenancyBootstrapper::class,
+        Stancl\Tenancy\Bootstrappers\QueueTenancyBootstrapper::class,
         RedisTenancyBootstrapper::class, // Note: phpredis is needed
     ],
 
