@@ -24,7 +24,7 @@ This is the approved, simplified plan for the [tenant infrastructure feature](RE
 | 3    | Tenant database and login creation          | Completed — 2026-09-14 | [Reviewed diff and developer-confirmed checks](#step-3-completion-record) |
 | 4    | Subdomain resolution and database isolation | Completed — 2026-09-19 | [Reviewed diff and developer-confirmed checks](#step-4-completion-record) |
 | 5    | Cache, session, and file isolation          | Completed — 2026-09-19 | [Reviewed diff and developer-confirmed checks](#step-5-completion-record) |
-| 6    | Tenant-aware background jobs                | Not started            | Pending                                                                            |
+| 6    | Tenant-aware background jobs                | Completed — 2026-09-23 | [Reviewed diff and developer-confirmed checks](#step-6-completion-record) |
 | 7    | Fresh-setup verification                    | Not started            | Pending                                                                            |
 
 ## Step 1 — Run Laravel with PostgreSQL in Docker
@@ -262,7 +262,7 @@ Tenant subdomains reliably select isolated databases.
 **Accepted decisions and implementation:**
 
 - `HandleTenantRequests` replaces `EnsurePlatformHost`. It checks strict single-level hostnames and tenant route domains before invoking Stancl subdomain identification, forces a tenant database connection, and ends tenancy in `finally`.
-- Tenant routes were stateless at Step 4 completion. Step 5 subsequently enabled isolated sessions, cache, and private files; tenant authentication and jobs remain later work.
+- Tenant routes were stateless at Step 4 completion. Step 5 subsequently enabled isolated sessions, cache, and private files; tenant authentication remains deferred; Step 6 subsequently adds tenant-aware jobs.
 - One `App\Models\User` follows the default connection. Do not add `CentralConnection` to this model. Verify the resolved connection with `(new User)->getConnection()->getName()`: `tenant` inside tenant requests and `central` on the platform. Shared model code does not share user records or authentication.
 - Session, database cache/locks, database queue, batching, and failed-job storage use configuration defaults of `central`, retaining environment overrides. Effective values must remain central until later milestones deliberately change the storage configuration.
 - Tenant credentials remain plaintext under the Step 3 decision. Shared assets continue to use `npm run build` and Nginx.
@@ -312,7 +312,7 @@ Tenant isolation covers application state as well as database records.
 **Implemented behavior and accepted configuration:**
 
 - Redis uses `redis:7.4.11-alpine`, a healthcheck, append-only persistence, and `redis_data`; it has no host-published port. The app waits for Redis readiness.
-- Cache and sessions use distinct Redis connections/databases. Only `sessions` is tenant-prefixed. The reserved `queue` connection uses database 3 and remains outside `tenancy.redis.prefixed_connections`; the actual queue driver is still `database`.
+- Cache and sessions use distinct Redis connections/databases. Only `sessions` is tenant-prefixed. The reserved `queue` connection uses database 3 and remains outside `tenancy.redis.prefixed_connections`; the queue driver was still `database` at Step 5 completion and moved to Redis in Step 6.
 - Stancl's database, cache, filesystem, and Redis bootstrappers are enabled. Tenant routes use `web` followed by `ScopeSessions`; initialization still happens in the global request guard before sessions start. Step 4's no-session assertion is superseded.
 - The local disk is private, throws on write failures, and uses tenant-specific `app/private` roots. Automatic local-disk serving and Stancl public tenant-asset routes are disabled. The public disk and built assets remain shared.
 - Request cleanup forgets resolved session and auth state. The small `BootstrapTenancySafely` listener preserves Stancl's bootstrappers and events while limiting failed-initialization cleanup to completed bootstrappers. Revisit this behavior when enabling more bootstrappers or multiple Redis-prefixed connections.
@@ -321,7 +321,7 @@ Tenant isolation covers application state as well as database records.
 
 The [Step 5 implementation file](../../../implementations/tenant-infrastructure/step-05-isolate-cache-sessions-and-files.md) remains the manual instructions. Tenant authentication, queue workers, and the queue tenancy bootstrapper are not implemented by this step.
 
-Step 6 is next; no Step 6 implementation file has been generated. It will build on the existing Redis queue connection and central failed-job storage.
+Step 6 has since completed queue integration using this Redis connection and central failed-job storage; see its completion record below.
 
 ## Step 6 — Run Tenant-Aware Background Jobs
 
@@ -351,6 +351,31 @@ Use real Redis, disposable verification tenants, and a bounded worker process fo
 ### Finished Result
 
 Background jobs respect tenant isolation.
+
+### Step 6 Completion Record
+
+**Status:** Completed on 2026-09-23 following review of the implementation diff and developer confirmation that all checks passed with no issues. Runtime verification was developer-reported and was not independently rerun during review.
+
+| Verification | Evidence |
+| --- | --- |
+| Tenant jobs write only to their own database; A followed by B stays isolated | Developer confirmation of all checks |
+| Retryable and terminal failures restore context without contaminating subsequent jobs | Developer confirmation of all checks |
+| Platform jobs remain central, including dispatch from tenant context | Developer confirmation of all checks |
+| Missing-tenant jobs fail without writing elsewhere; failed-job records remain central | Developer confirmation of all checks |
+| Pending jobs survive worker replacement; existing isolation and browser behavior remain working | Developer confirmation of all checks |
+
+**Implemented behavior and accepted configuration:**
+
+- `central` is the default queue connection. Redis-backed `central` and `tenant` connections use `platform` and `tenants` queues respectively, with `after_commit` enabled. The central connection has `central: true`.
+- Stancl's queue bootstrapper manages tenant payloads and initialization. Redis queue transport uses the existing unprefixed `queue` connection; failed-job metadata remains central.
+- Queue hooks reject tenant dispatch without initialized tenancy and unresolved tenant job context. `JobAttempted` cleanup ends tenancy and forgets resolved session/auth state after every attempt, including retries.
+- Workers share `crownfalcon-php:local`, run as `www-data`, and wait for the app's PHP-FPM healthcheck. Their `pull_policy: never` requires building the app image before starting workers on a fresh setup.
+- Worker timeout is 60 seconds, below the 90-second retry interval; workers use three attempts, a three-second backoff, automatic restart, and a 75-second stop grace period.
+- `LocalQueueProbe` is a local-only verification job using disposable tables; it does not introduce a business feature.
+
+**Non-functional review follow-up:** The inspected provider still lacks `: void` on the new `bootQueue()` method, and PHP formatting cleanup was requested. Functional completion is recorded as authorized; adding the return type and running `vendor/bin/pint --dirty --format agent` have not been independently confirmed. No application files were changed during this documentation update.
+
+The [Step 6 implementation file](../../../implementations/tenant-infrastructure/step-06-run-tenant-aware-background-jobs.md) remains the manual instructions. Step 7 is next; no Step 7 implementation file has been generated.
 
 ## Step 7 — Verify the Complete Setup from Scratch
 
@@ -383,7 +408,7 @@ Another developer can reproduce the working environment without relying on exist
 
 ## Completion and Later Work
 
-Use the [definition of done](README.md#definition-of-done) to determine whether the feature is complete. Step 1 is complete on the documented basis above, including the developer-authorized runtime assumptions. Step 2 is complete on the review and verification basis recorded above. Step 3 is complete with plaintext credentials explicitly accepted and all applicable checks confirmed by the developer. Step 4 is complete following diff review and developer confirmation of all checks, with the shared User model decision accepted. Step 5 is complete following diff review and developer confirmation of all isolation and regression checks. Steps 6–7 remain pending until implemented, reviewed, and verified. Assumed results must not be described as independently observed evidence.
+Use the [definition of done](README.md#definition-of-done) to determine whether the feature is complete. Step 1 is complete on the documented basis above, including the developer-authorized runtime assumptions. Step 2 is complete on the review and verification basis recorded above. Step 3 is complete with plaintext credentials explicitly accepted and all applicable checks confirmed by the developer. Step 4 is complete following diff review and developer confirmation of all checks, with the shared User model decision accepted. Step 5 is complete following diff review and developer confirmation of all isolation and regression checks. Step 6 is complete following diff review and developer confirmation of all queue and regression checks, with the non-functional follow-up recorded above. Step 7 remains pending until implemented, reviewed, and verified. Assumed results must not be described as independently observed evidence.
 
 ### Deferred — Automated Testing Environment
 

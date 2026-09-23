@@ -1,9 +1,9 @@
 # Current Feature
 
 - **Active feature:** [Tenant infrastructure](features/tenant-infrastructure/README.md)
-- **Current step:** [Step 6 — Run tenant-aware background jobs](features/tenant-infrastructure/implementation.md#step-6--run-tenant-aware-background-jobs) — not started.
-- **Immediate objective:** Reinspect the repository and generate only the Step 6 implementation file when requested. No Step 6 file has been generated.
-- **Previous step:** Step 5 completed on 2026-09-19 following diff review and developer confirmation that all checks passed. Redis cache/session and private-file isolation are implemented; queues remain database-backed. See the [completion record](features/tenant-infrastructure/implementation.md#step-5-completion-record).
+- **Current step:** [Step 7 — Verify the complete setup from scratch](features/tenant-infrastructure/implementation.md#step-7--verify-the-complete-setup-from-scratch) — not started.
+- **Immediate objective:** Reinspect the repository and generate only the Step 7 implementation file when requested. No Step 7 file has been generated.
+- **Previous step:** Step 6 completed on 2026-09-23 following diff review and developer confirmation that all checks passed. Separate Redis-backed platform and tenant workers use Stancl tenancy integration. See the [completion record](features/tenant-infrastructure/implementation.md#step-6-completion-record), including the remaining non-functional cleanup note.
 
 Read this entry point first when starting feature work. Keep detailed scope, progress, decisions, and verification in the feature folder. An explicit user request to work on another feature takes precedence.
 
