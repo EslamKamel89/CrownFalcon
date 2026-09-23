@@ -1,7 +1,7 @@
 # Current Feature
 
 - **Active feature:** [Tenant infrastructure](features/tenant-infrastructure/README.md)
-- **Current step:** [Step 7 — Verify the complete setup from scratch](features/tenant-infrastructure/implementation.md#step-7--verify-the-complete-setup-from-scratch) — not started.
+- **Current step:** [Step 7 — Isolated testing environment and platform infrastructure](features/tenant-infrastructure/implementation.md#step-7--isolated-testing-environment-and-platform-infrastructure) — not started.
 - **Immediate objective:** Reinspect the repository and generate only the Step 7 implementation file when requested. No Step 7 file has been generated.
 - **Previous step:** Step 6 completed on 2026-09-23 following diff review and developer confirmation that all checks passed. Separate Redis-backed platform and tenant workers use Stancl tenancy integration. See the [completion record](features/tenant-infrastructure/implementation.md#step-6-completion-record), including the remaining non-functional cleanup note.
 

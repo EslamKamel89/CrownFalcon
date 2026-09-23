@@ -2,15 +2,15 @@
 
 ## Objective
 
-Build a reproducible Docker development environment and implement tenant infrastructure in seven small, independently verifiable milestones.
+Build a reproducible Docker development environment and implement tenant infrastructure in twelve small, independently verifiable milestones.
 
 A developer must be able to create a tenant with one command and immediately access its subdomain without changing DNS or Nginx configuration. Each tenant must have an isolated PostgreSQL database and restricted login, with isolation extending to sessions, cache, private files, and queued jobs.
 
 ## Status
 
 - **Plan:** Approved.
-- **Implementation:** Steps 1–6 completed. Step 6 completed on 2026-09-23 following diff review and developer confirmation that all checks passed. Step 7 is not started.
-- **Next milestone:** [Step 7 — Verify the complete setup from scratch](implementation.md#step-7--verify-the-complete-setup-from-scratch).
+- **Implementation:** Steps 1–6 completed. Step 6 completed on 2026-09-23 following diff review and developer confirmation that all checks passed. Steps 7–12 are not started.
+- **Next milestone:** [Step 7 — Isolated testing environment and platform infrastructure](implementation.md#step-7--isolated-testing-environment-and-platform-infrastructure).
 - **Verification:** Seeding and Filament login were reported successful; remaining Step 1 runtime checks are assumed passing by explicit developer instruction, not independently observed. See the [Step 1 record](implementation.md#step-1-completion-record). Step 2 has supplied HTTP/asset results and confirmed browser, authentication, and restart checks; see its [completion record](implementation.md#step-2-completion-record).
 
 The [implementation plan](implementation.md) contains the work, immediate checks, and expected output for each milestone. Complete and verify one milestone before proceeding to the next.
@@ -42,7 +42,7 @@ Use the existing Laravel and Stancl Tenancy setup. Keep one local Docker Compose
 | Shared state | Redis for cache, sessions, and queues, with explicit connection boundaries |
 | Shared assets | Preserve the existing `npm run build` workflow; Nginx serves `public/build` for all tenants. No separate Vite service, configuration, or per-tenant build |
 | Development tenant creation | A local/test-only Artisan command |
-| Verification | Immediate checks in every step; dedicated PostgreSQL/Redis testing environment and Pest configuration deferred until after tenant infrastructure |
+| Verification | Immediate checks in every step; isolated PostgreSQL/Redis and Pest coverage in Steps 7–11, followed by fresh setup and full regression in Step 12 |
 
 Pin container image versions and preserve existing dependency lockfiles. For local development, PostgreSQL administration uses `POSTGRES_PASSWORD` from `.env`; the separate secret-file approach was removed. Laravel connects using a separate restricted application role. The source-mounted `.env` is accessible inside the app container, so role separation does not imply that administration credentials are inaccessible there. Production credential handling remains part of later deployment work.
 
@@ -95,15 +95,29 @@ This feature includes:
 - An explicit development command that creates a tenant database, restricted login, and subdomain registration.
 - Subdomain identification, database switching, and central-context restoration.
 - Isolation of tenant databases, sessions, cache, private files, and queued jobs.
-- Immediate verification of each milestone and a documented setup that works from a fresh checkout.
+- Immediate verification of each milestone, automated coverage of all accepted behavior from Steps 1–6, and a documented setup that works from a fresh checkout.
 
 Keep the admin panel, tenant registry, and platform state central. The shared User model follows the active connection, with separate records in each database. Do not introduce a business module just to demonstrate tenancy.
+
+## Remaining Milestones
+
+The twelve-step plan supersedes the earlier testing deferral. Completed Steps 1–6 retain their history.
+
+| Step | Scope |
+| --- | --- |
+| 7 | Isolated testing environment and platform infrastructure |
+| 8 | Tenant provisioning and database isolation tests |
+| 9 | Subdomain routing and request isolation tests |
+| 10 | Cache, session, and private-file isolation tests |
+| 11 | Tenant-aware queues and worker lifecycle tests |
+| 12 | Fresh setup and full regression; final coverage checklist |
+
+Each step delivers independently runnable checks and follows the existing one-file generation and review workflow. The [implementation plan](implementation.md#testing-coverage-rules--steps-712) defines the coverage and expected output.
 
 ## Work Deferred
 
 The following remain separate tasks:
 
-- A dedicated PostgreSQL/Redis testing environment and Pest configuration, scheduled after tenant infrastructure. See the [deferred testing scope](implementation.md#deferred--automated-testing-environment).
 - Tenant credential encryption, deferred by the developer; it is not a requirement for the current step.
 - Production deployment files and production image packaging.
 - HTTPS, a load-balancer VPS, multiple application instances, and private networking between VPSs.
@@ -123,7 +137,7 @@ The feature is complete when:
 - Every tenant has a separate PostgreSQL database and restricted login.
 - pgvector works in the platform and tenant databases.
 - Requests, sessions, cache, private files, and jobs remain isolated.
-- Each step's immediate checks demonstrate its behavior; dedicated automated testing infrastructure is a follow-up task, not a completion prerequisite.
+- Steps 7–11 pass against isolated test services, with every accepted behavior from Steps 1–6 mapped to a named test or infrastructure check. Step 12 passes fresh-setup and full regression verification.
 - Every milestone has passing verification evidence. Step 1 currently uses the developer-authorized assumption recorded above; this is not independently observed runtime evidence.
 
 ## Project Context

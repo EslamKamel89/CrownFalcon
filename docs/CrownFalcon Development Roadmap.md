@@ -19,6 +19,6 @@ Start with [Current feature](CURRENT_FEATURE.md) for the active priority and ste
 
 **Planning decisions:** Establish tenancy before module management; complete SaaS onboarding before the business workflow; validate each feature within its own task.
 
-**After tenant infrastructure:** Complete the [dedicated automated testing environment](features/tenant-infrastructure/implementation.md#deferred--automated-testing-environment) as a separate follow-up task. It has been removed from the tenant infrastructure milestones; immediate verification remains part of each infrastructure step.
+**Within tenant infrastructure:** Steps 7–11 add an isolated PostgreSQL/Redis testing environment and automated coverage for Steps 1–6. Step 12 verifies fresh setup and runs the full regression suite. This supersedes the separate testing follow-up; see the [twelve-step plan](features/tenant-infrastructure/implementation.md#progress-and-verification).
 
 This sequence is the proposed replacement for the SSOT’s existing milestone order. The specification remains unchanged until a separate documentation update.

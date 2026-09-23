@@ -10,7 +10,7 @@ This is the approved, simplified plan for the [tenant infrastructure feature](RE
 - During generation, create only the requested step file. During review, describe corrections without editing application files. Do not batch-generate steps or apply their code.
 - Each step file must provide complete, copy-ready working code, exact paste locations, and every required command, with no omitted implementation or undocumented follow-up work. Keep explanations minimal and necessary, following the complete-code requirements in the development workflow.
 - Add services only when their milestone requires them.
-- The developer verifies each step immediately with concrete browser, command, or database checks and runs existing focused tests where safely supported. Dedicated testing infrastructure is deferred; no check may reset or clean up unrelated development data. Run Laravel Pint after PHP changes.
+- The developer verifies each step immediately with concrete browser, command, or database checks and runs existing focused tests where safely supported. Steps 7–11 add dedicated testing infrastructure and regression coverage; no check may reset or clean up unrelated development data. Run Laravel Pint after PHP changes.
 - Preserve existing tests, dependency lockfiles, local data, and unrelated changes.
 - Follow the project's [development workflow](../../my%20ai%20assisted%20workflow.md). Approval of this plan does not itself authorize autonomous source-code implementation.
 - Update this progress table and the current-step pointer when documentation updates are requested and supported by review and verification evidence. Otherwise report the status in the discussion; generation and review do not authorize tracking-file edits.
@@ -25,7 +25,12 @@ This is the approved, simplified plan for the [tenant infrastructure feature](RE
 | 4    | Subdomain resolution and database isolation | Completed — 2026-09-19 | [Reviewed diff and developer-confirmed checks](#step-4-completion-record) |
 | 5    | Cache, session, and file isolation          | Completed — 2026-09-19 | [Reviewed diff and developer-confirmed checks](#step-5-completion-record) |
 | 6    | Tenant-aware background jobs                | Completed — 2026-09-23 | [Reviewed diff and developer-confirmed checks](#step-6-completion-record) |
-| 7    | Fresh-setup verification                    | Not started            | Pending                                                                            |
+| 7    | Isolated testing environment and platform infrastructure | Not started | Pending |
+| 8    | Tenant provisioning and database isolation tests | Not started | Pending |
+| 9    | Subdomain routing and request isolation tests | Not started | Pending |
+| 10   | Cache, session, and private-file isolation tests | Not started | Pending |
+| 11   | Tenant-aware queues and worker lifecycle tests | Not started | Pending |
+| 12   | Fresh setup and full regression | Not started | Pending |
 
 ## Step 1 — Run Laravel with PostgreSQL in Docker
 
@@ -275,7 +280,7 @@ Step 5 has since completed Redis cache/session and private-file isolation; see i
 
 ### Build
 
-- Add Redis to development. Separate Redis test storage belongs to the deferred testing environment.
+- Add Redis to development. Separate Redis test storage is introduced in Step 7.
 - Configure distinct Redis connections for cache, sessions, and queue transport.
 - Use Stancl's cache, Redis, and filesystem bootstrappers. Redis session isolation uses `RedisTenancyBootstrapper`; there is no separate session bootstrapper in the installed version.
 - Enable these bootstrappers here, after configuring their stores. Do not apply the tag-based tenant cache bootstrapper to the current database cache store.
@@ -377,7 +382,107 @@ Background jobs respect tenant isolation.
 
 The [Step 6 implementation file](../../../implementations/tenant-infrastructure/step-06-run-tenant-aware-background-jobs.md) remains the manual instructions. Step 7 is next; no Step 7 implementation file has been generated.
 
-## Step 7 — Verify the Complete Setup from Scratch
+## Testing Coverage Rules — Steps 7–12
+
+The approved twelve-step plan supersedes the earlier decision to defer automated testing until after tenant infrastructure. Steps 1–6 retain their completion records; Steps 7–11 add automated coverage, and the former final verification moves to Step 12.
+
+- Use the installed Pest tooling. Preserve existing tests and adapt their environment where needed; add no unnecessary dependencies or testing framework.
+- Run real PostgreSQL/pgvector, Redis, and filesystem operations where integration and isolation are the behavior under test. Exercise Stancl's own bootstrappers and middleware rather than recreating tenancy in test helpers. Keep tenancy events active; avoid blanket event fakes. Follow [Stancl testing guidance](https://tenancyforlaravel.com/docs/v3/testing/) and [queue guidance](https://tenancyforlaravel.com/docs/v3/queues/).
+- Keep test databases, roles, Redis data, private files, networks, and volumes separate from development. Fail closed on invalid test configuration. Clean up only resources owned by the test run, including after failures.
+- Keep ordinary focused Pest tests runnable without Nginx, DNS, or frontend builds. Use a small real-container suite for Nginx, startup, persistence, and worker lifecycle behavior.
+- Run focused tests after each change and the complete suite at each milestone handoff. Start sequentially; parallel execution is not required.
+- Maintain a coverage checklist in this feature's documentation as tests are implemented. Map every accepted behavior and immediate verification requirement from Steps 1–6 to a named test or infrastructure check, including meaningful rejection and recovery paths. Track gaps explicitly and resolve them before feature completion. Line coverage alone is insufficient.
+- Every testing step must deliver passing behavioral tests immediately. No setup-only milestone or generated test file counts as verified coverage.
+
+## Step 7 — Isolated Testing Environment and Platform Infrastructure
+
+### Build and Testing Scope
+
+- Add a separate test Compose configuration using the existing PHP and PostgreSQL/pgvector images, dedicated Redis, credentials, network, and disposable storage.
+- Configure Pest and PostgreSQL without SQLite fallback or development database access. The current example-only suite uses SQLite, array cache/sessions, and synchronous queues; replace those test-environment assumptions where real integrations are required.
+- Provide minimal shared setup/cleanup for temporary tenant databases and roles, without wrapping database creation in transactions or applying a default-connection refresh strategy across tenant databases.
+- Test central database selection, platform migrations, vector queries, restricted platform-role privileges, and denial of unsafe test configuration.
+
+### Verify Immediately
+
+Run the platform suite twice. Both runs must pass, leave development data unchanged, and clean up their resources. Deliberately invalid test configuration must fail before any destructive operation. Test cleanup after a failing case as well as success.
+
+### Finished Result
+
+A repeatable isolated test environment with passing platform infrastructure tests and a command for running a focused test file.
+
+## Step 8 — Tenant Provisioning and Database Isolation Tests
+
+### Build and Testing Scope
+
+- Test the existing creation command: database, restricted role, domain registration, pgvector, and tenant-only migrations; platform tables must not be copied into tenant databases.
+- Test accepted and rejected labels, environment restrictions, central-context requirements, and invalid provisioning configuration.
+- Test repeated and concurrent creation, existing unhealthy tenants, pending migrations, and preservation of existing resources.
+- Test failures during provisioning and migration, cleanup of only newly owned resources, lock release, and restoration of central context.
+- Verify tenant A cannot connect to tenant B or the platform database, and cannot create databases or roles. Test hidden credential serialization; plaintext storage remains the accepted behavior.
+
+### Verify Immediately
+
+Run the provisioning suite against real PostgreSQL. Successful and failed attempts must leave the expected registry, databases, and roles, without orphan resources or damage to existing tenants. Repeat the suite to prove cleanup and repeatability.
+
+### Finished Result
+
+Automated evidence for tenant creation, privilege boundaries, idempotency, concurrency, and failure recovery.
+
+## Step 9 — Subdomain Routing and Request Isolation Tests
+
+### Build and Testing Scope
+
+- Test platform and dynamic single-level tenant routes, unknown tenants, malformed/unrelated hosts, and unsupported tenant paths and methods.
+- Verify platform-only Filament and package endpoints, including tenant attempts to access login and Livewire update endpoints.
+- Verify database selection, tenant identity, central registry access, and the shared User model's active connection using isolated test fixtures; do not introduce tenant authentication.
+- Test broken credentials and central-context restoration after successful and failed requests, including successive A, B, and platform requests in one application process.
+- Add real Nginx HTTP checks for host boundaries, protected dotfiles, non-public project files, PHP execution restrictions, and shared compiled assets. Preserve the existing asset build workflow.
+
+### Verify Immediately
+
+Run focused request tests and the Nginx checks. Registered tenants must reach their own data, unknown tenants must receive 404, broken connections must fail without central fallback, and protected platform endpoints must remain inaccessible from tenant hosts.
+
+### Finished Result
+
+Automated application and web-server evidence for routing, request isolation, and shared asset serving.
+
+## Step 10 — Cache, Session, and Private-File Isolation Tests
+
+### Build and Testing Scope
+
+- Test identical cache keys and locks across central, tenant A, and tenant B, including clearing one tenant's cache without affecting other cache entries or sessions.
+- Test identical session identifiers, cross-host cookie replay, host-only cookies, session scoping, and platform login/logout. Do not add tenant login.
+- Test identical private filenames, tenant-specific roots, read/write isolation, central restoration, and rejection of public access to private files. Shared public assets must remain available.
+- Test session/auth state cleanup between requests and restoration after exceptions and partial bootstrap failures, including Redis initialization failure.
+
+### Verify Immediately
+
+Run against real Redis and isolated file storage. One context must never read, overwrite, or clear another's state. Normal and failure cases must restore central behavior for the next request and remove test-owned files and keys.
+
+### Finished Result
+
+Automated coverage of cache, session, private-file isolation, and shared-state failure recovery.
+
+## Step 11 — Tenant-Aware Queues and Worker Lifecycle Tests
+
+### Build and Testing Scope
+
+- Exercise real Redis dispatch and bounded worker processes using Stancl tenant payloads and initialization.
+- Test tenant database writes, A followed by B, central jobs dispatched from tenant context, and separate platform/tenant queue behavior.
+- Test rejection of tenant dispatch without initialized tenancy, missing or unresolvable tenants, and broken tenant connections without fallback writes.
+- Test after-commit dispatch and rollback, retries after idempotent writes, terminal failure, central failed-job records, and context cleanup after every attempt.
+- Verify worker timeout remains below the retry interval, startup waits for app initialization, pending jobs survive worker replacement, and subsequent jobs run successfully after failure.
+
+### Verify Immediately
+
+Run the queue suite with real workers. Assert persisted job outcomes and failure records, restored database/cache/session/filesystem context, and successful processing after worker replacement. Clean up only test-owned queues, jobs, and tenant resources.
+
+### Finished Result
+
+Automated evidence for isolated job execution, transaction boundaries, retries, failure recovery, and worker lifecycle.
+
+## Step 12 — Fresh Setup and Full Regression
 
 ### Build
 
@@ -392,15 +497,15 @@ The [Step 6 implementation file](../../../implementations/tenant-infrastructure/
 Using a disposable Compose project and fresh volumes:
 
 1. Build and start the environment.
-2. Confirm app startup applies pending platform migrations.
+2. Confirm startup ordering, automatic pending platform migrations, initialization failure preventing service readiness, and manual seeding.
 3. Create two tenants through the existing app container and confirm repeating creation preserves their data.
 4. Open the platform and tenant pages.
 5. Repeat the database and shared-state isolation checks from Steps 3–5.
 6. Process tenant and platform jobs.
-7. Restart services and confirm data remains.
+7. Restart services and confirm PostgreSQL and Redis data remain without deleting volumes.
 8. Run the existing `npm run build` workflow and verify shared compiled assets on platform and tenant pages.
 
-Run existing focused tests where safely supported and `vendor/bin/pint --dirty --format agent` after PHP changes. Record manual verification results explicitly. The dedicated automated regression suite will be configured and run in the follow-up testing task.
+Run all suites from Steps 7–11 and the complete existing application suite against the disposable setup. Run `vendor/bin/pint --dirty --format agent` after PHP changes. Complete the coverage checklist: every accepted feature from Steps 1–6 must have a passing named test or infrastructure check. Record browser checks and any remaining manual verification explicitly; do not describe manual evidence as automated coverage.
 
 ### Finished Result
 
@@ -408,19 +513,6 @@ Another developer can reproduce the working environment without relying on exist
 
 ## Completion and Later Work
 
-Use the [definition of done](README.md#definition-of-done) to determine whether the feature is complete. Step 1 is complete on the documented basis above, including the developer-authorized runtime assumptions. Step 2 is complete on the review and verification basis recorded above. Step 3 is complete with plaintext credentials explicitly accepted and all applicable checks confirmed by the developer. Step 4 is complete following diff review and developer confirmation of all checks, with the shared User model decision accepted. Step 5 is complete following diff review and developer confirmation of all isolation and regression checks. Step 6 is complete following diff review and developer confirmation of all queue and regression checks, with the non-functional follow-up recorded above. Step 7 remains pending until implemented, reviewed, and verified. Assumed results must not be described as independently observed evidence.
-
-### Deferred — Automated Testing Environment
-
-At the developer's request, the former Step 2 is removed from this feature's numbered milestones and scheduled as a separate task after tenant infrastructure is finished. It is not a prerequisite for Steps 2–7. Immediate verification remains required in every step.
-
-Retain this scope for that follow-up task:
-
-- Add a separate test Compose configuration using the same PHP and PostgreSQL images, with its own database service, network, credentials, and disposable storage; add separate Redis test storage.
-- Configure PostgreSQL-backed Pest tests without SQLite fallback. Preserve existing tests and cover the completed tenant database, routing, shared-state, and queue boundaries.
-- Allow a focused test file to run without Nginx, DNS, or frontend services.
-- Provide helpers for creating and cleaning up temporary tenant databases without wrapping database creation in transactions.
-- Verify consecutive successful runs, cleanup, unchanged development data, and failure on invalid test configuration rather than fallback to the development database.
-- Run the complete application suite once the isolated environment is ready.
+Use the [definition of done](README.md#definition-of-done) to determine whether the feature is complete. Step 1 is complete on the documented basis above, including the developer-authorized runtime assumptions. Step 2 is complete on the review and verification basis recorded above. Step 3 is complete with plaintext credentials explicitly accepted and all applicable checks confirmed by the developer. Step 4 is complete following diff review and developer confirmation of all checks, with the shared User model decision accepted. Step 5 is complete following diff review and developer confirmation of all isolation and regression checks. Step 6 is complete following diff review and developer confirmation of all queue and regression checks, with the non-functional follow-up recorded above. Steps 7–12 remain pending until implemented, reviewed, and verified. Automated coverage and final fresh-setup verification are now required for feature completion. Assumed results must not be described as independently observed evidence.
 
 Production packaging, HTTPS, the load-balancer VPS, private networking between VPSs, and backup/restore verification remain later steps. They will build on these service boundaries without expanding this initial implementation.
