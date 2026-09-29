@@ -25,7 +25,7 @@ This is the approved, simplified plan for the [tenant infrastructure feature](RE
 | 4    | Subdomain resolution and database isolation | Completed — 2026-09-19 | [Reviewed diff and developer-confirmed checks](#step-4-completion-record) |
 | 5    | Cache, session, and file isolation          | Completed — 2026-09-19 | [Reviewed diff and developer-confirmed checks](#step-5-completion-record) |
 | 6    | Tenant-aware background jobs                | Completed — 2026-09-23 | [Reviewed diff and developer-confirmed checks](#step-6-completion-record) |
-| 7    | Isolated testing environment and platform infrastructure | Not started | Pending |
+| 7    | Isolated testing environment and platform infrastructure | Completed — 2026-09-29 | [Reviewed diff and developer-confirmed verification](#step-7-completion-record) |
 | 8    | Tenant provisioning and database isolation tests | Not started | Pending |
 | 9    | Subdomain routing and request isolation tests | Not started | Pending |
 | 10   | Cache, session, and private-file isolation tests | Not started | Pending |
@@ -380,7 +380,7 @@ Background jobs respect tenant isolation.
 
 **Non-functional review follow-up:** The inspected provider still lacks `: void` on the new `bootQueue()` method, and PHP formatting cleanup was requested. Functional completion is recorded as authorized; adding the return type and running `vendor/bin/pint --dirty --format agent` have not been independently confirmed. No application files were changed during this documentation update.
 
-The [Step 6 implementation file](../../../implementations/tenant-infrastructure/step-06-run-tenant-aware-background-jobs.md) remains the manual instructions. Step 7 is next; no Step 7 implementation file has been generated.
+The [Step 6 implementation file](../../../implementations/tenant-infrastructure/step-06-run-tenant-aware-background-jobs.md) remains the manual instructions. Step 7 has since been implemented and reviewed; see its completion record below.
 
 ## Testing Coverage Rules — Steps 7–12
 
@@ -399,7 +399,7 @@ The approved twelve-step plan supersedes the earlier decision to defer automated
 ### Build and Testing Scope
 
 - Add a separate test Compose configuration using the existing PHP and PostgreSQL/pgvector images, dedicated Redis, credentials, network, and disposable storage.
-- Configure Pest and PostgreSQL without SQLite fallback or development database access. The current example-only suite uses SQLite, array cache/sessions, and synchronous queues; replace those test-environment assumptions where real integrations are required.
+- Configure Pest and PostgreSQL without SQLite fallback or development database access. Before Step 7, the example-only suite used SQLite, array cache/sessions, and synchronous queues; Step 7 replaces those test-environment assumptions where real integrations are required.
 - Provide minimal shared setup/cleanup for temporary tenant databases and roles, without wrapping database creation in transactions or applying a default-connection refresh strategy across tenant databases.
 - Test central database selection, platform migrations, vector queries, restricted platform-role privileges, and denial of unsafe test configuration.
 
@@ -410,6 +410,39 @@ Run the platform suite twice. Both runs must pass, leave development data unchan
 ### Finished Result
 
 A repeatable isolated test environment with passing platform infrastructure tests and a command for running a focused test file.
+
+### Step 7 Completion Record
+
+**Status:** Completed on 2026-09-29 at the developer's explicit request following diff review and confirmation that Step 7 completed successfully. Runtime checks are developer-reported, not independently executed during review. Completion does not imply the open follow-ups below have been resolved.
+
+**Implemented and accepted decisions:**
+
+- `docker-compose.testing.yaml` uses separate PostgreSQL/pgvector and Redis services on an internal test network with no published ports. The runner copies source and installed dependencies from a read-only mount into `/var/www/html`, excluding development environment files, caches, assets, and storage.
+- The runner creates an empty `.env`; actual settings come from Compose. Tests intentionally inherit the main `.env` through `env_file`. This supersedes the generated proposal to pin all application behavior in Compose.
+- Keep overrides for test isolation (PostgreSQL/Redis targets and credentials), `APP_ENV=testing`, and preventing external mail/broadcast effects. Assert required cache/session/queue behavior instead of overriding it so incompatible development configuration produces a failure. Configurable values, such as the platform domain, should drive applicable tests.
+- A pre-bootstrap guard rejects unsafe database/Redis targets, SQLite fallback, cached configuration, and an unexpected workspace. Laravel feature setup verifies effective connection configuration before applying pending central migrations.
+- `TenantFixtures` reuses the existing provisioning command and tracks only its owned database, role, and registry entries. Cleanup is tested after both successful and exceptional fixture use. No global database refresh or transaction wraps tenant database creation.
+- Test files are grouped under `tests/Feature/TenantInfrastructure/Platform/` and `tests/Unit/TenantInfrastructure/Platform/`. Future-scope README placeholders are not implemented tests.
+- The developer omitted the proposed tmpfs mounts. Application copies are container-local; test shutdown now uses `docker compose -f docker-compose.testing.yaml down --volumes` to remove attached test volumes. This command change was observed in the repository; shutdown was not independently executed.
+
+| Accepted behavior | Implemented coverage / evidence |
+| --- | --- |
+| Central PostgreSQL identity and application role | `PlatformInfrastructureTest.php`: platform connection test |
+| Platform migrations and data preserved on repeat migration | Platform migrations test |
+| Platform pgvector query | Vector distance test |
+| Application role denied database/role creation | Permission-denial dataset |
+| Separate real Redis connections and probe cleanup | Redis connection test |
+| Owned tenant database, role, and registry cleanup after success/failure | Fixture cleanup dataset |
+| Reject unsafe environment, database and Redis targets, admin login, and DB URL | `TestEnvironmentTest.php`: rejection dataset |
+| Successful Step 7 verification | Developer confirmation; runtime commands were not independently rerun |
+| Full provisioning, routing, state isolation, jobs, startup/persistence | Remain assigned to Steps 8–12; not claimed as covered by Step 7 |
+
+**Open review follow-ups:**
+
+- `tests/bootstrap.php` still includes the rejected value in its exception message. Remove the value so a rejected credential-bearing `DB_URL` cannot appear in output; retain the variable name. This correction has not been observed.
+- Add assertions for required effective cache/session/queue settings while preserving main `.env` inheritance. Current checks verify targets and connectivity but do not enforce all these behavioral requirements. No implementation or passing evidence for those additional assertions has been supplied.
+
+The [Step 7 implementation file](../../../implementations/tenant-infrastructure/step-07-isolated-testing-environment-and-platform-infrastructure.md) is historical guidance where it differs from these accepted decisions. Reinspect the repository and carry the open follow-ups into the next review. Step 8 is next; no Step 8 implementation file has been generated.
 
 ## Step 8 — Tenant Provisioning and Database Isolation Tests
 
@@ -513,6 +546,6 @@ Another developer can reproduce the working environment without relying on exist
 
 ## Completion and Later Work
 
-Use the [definition of done](README.md#definition-of-done) to determine whether the feature is complete. Step 1 is complete on the documented basis above, including the developer-authorized runtime assumptions. Step 2 is complete on the review and verification basis recorded above. Step 3 is complete with plaintext credentials explicitly accepted and all applicable checks confirmed by the developer. Step 4 is complete following diff review and developer confirmation of all checks, with the shared User model decision accepted. Step 5 is complete following diff review and developer confirmation of all isolation and regression checks. Step 6 is complete following diff review and developer confirmation of all queue and regression checks, with the non-functional follow-up recorded above. Steps 7–12 remain pending until implemented, reviewed, and verified. Automated coverage and final fresh-setup verification are now required for feature completion. Assumed results must not be described as independently observed evidence.
+Use the [definition of done](README.md#definition-of-done) to determine whether the feature is complete. Step 1 is complete on the documented basis above, including the developer-authorized runtime assumptions. Step 2 is complete on the review and verification basis recorded above. Step 3 is complete with plaintext credentials explicitly accepted and all applicable checks confirmed by the developer. Step 4 is complete following diff review and developer confirmation of all checks, with the shared User model decision accepted. Step 5 is complete following diff review and developer confirmation of all isolation and regression checks. Step 6 is complete following diff review and developer confirmation of all queue and regression checks, with the non-functional follow-up recorded above. Step 7 is complete on the developer-confirmed basis recorded above, with open follow-ups explicitly retained. Steps 8–12 remain pending until implemented, reviewed, and verified. Automated coverage and final fresh-setup verification are now required for feature completion. Assumed results must not be described as independently observed evidence.
 
 Production packaging, HTTPS, the load-balancer VPS, private networking between VPSs, and backup/restore verification remain later steps. They will build on these service boundaries without expanding this initial implementation.
