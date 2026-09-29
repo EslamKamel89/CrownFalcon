@@ -1,0 +1,69 @@
+name: crownfalcon-tests
+
+services:
+  tests:
+    build:
+      context: ./docker/php
+    working_dir: /var/www/html
+    entrypoint: ["bash", "/source/docker/php/test-entrypoint.sh"]
+    command: ["vendor/bin/pest", "--compact"]
+    env_file:
+      - .env
+    environment:
+      APP_ENV: testing
+
+      # Connect exclusively to the isolated test database.
+      DB_HOST: postgres-test
+      DB_PORT: "5432"
+      DB_DATABASE: crownfalcon_test
+      DB_USERNAME: crownfalcon_test_app
+      DB_PASSWORD: test-app-password
+      POSTGRES_PASSWORD: test-admin-password
+      DB_URL: ""
+      DB_SSLMODE: disable
+
+      # Connect exclusively to the isolated test Redis service.
+      REDIS_HOST: redis-test
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: "null"
+
+      # Prevent external delivery during tests.
+      MAIL_MAILER: array
+      BROADCAST_CONNECTION: "null"
+    volumes:
+      - .:/source:ro
+    depends_on:
+      postgres-test:
+        condition: service_healthy
+      redis-test:
+        condition: service_healthy
+    networks: [testing]
+  postgres-test:
+    image: pgvector/pgvector:0.8.6-pg18-trixie
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: test-admin-password
+      PLATFORM_DB_DATABASE: crownfalcon_test
+      PLATFORM_DB_USERNAME: crownfalcon_test_app
+      PLATFORM_DB_PASSWORD: test-app-password
+    volumes:
+      - ./docker/postgres/10-create-platform.sh:/docker-entrypoint-initdb.d/10-create-platform.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks: [testing]
+  redis-test:
+    image: redis:7.4.11-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks: [testing]
+networks:
+  testing:
+    internal: true
