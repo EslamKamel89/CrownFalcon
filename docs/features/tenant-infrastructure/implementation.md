@@ -26,7 +26,7 @@ This is the approved, simplified plan for the [tenant infrastructure feature](RE
 | 5    | Cache, session, and file isolation          | Completed — 2026-09-19 | [Reviewed diff and developer-confirmed checks](#step-5-completion-record) |
 | 6    | Tenant-aware background jobs                | Completed — 2026-09-23 | [Reviewed diff and developer-confirmed checks](#step-6-completion-record) |
 | 7    | Isolated testing environment and platform infrastructure | Completed — 2026-09-29 | [Reviewed diff and developer-confirmed verification](#step-7-completion-record) |
-| 8    | Tenant provisioning and database isolation tests | Not started | Pending |
+| 8    | Tenant provisioning and database isolation tests | Completed — 2026-09-30 | [Reviewed diff and developer-confirmed tests](#step-8-completion-record) |
 | 9    | Subdomain routing and request isolation tests | Not started | Pending |
 | 10   | Cache, session, and private-file isolation tests | Not started | Pending |
 | 11   | Tenant-aware queues and worker lifecycle tests | Not started | Pending |
@@ -413,7 +413,7 @@ A repeatable isolated test environment with passing platform infrastructure test
 
 ### Step 7 Completion Record
 
-**Status:** Completed on 2026-09-29 at the developer's explicit request following diff review and confirmation that Step 7 completed successfully. Runtime checks are developer-reported, not independently executed during review. Completion does not imply the open follow-ups below have been resolved.
+**Status:** Completed on 2026-09-29 at the developer's explicit request following diff review and confirmation that Step 7 completed successfully. Runtime checks are developer-reported, not independently executed during review. The follow-ups recorded at completion were subsequently resolved in Step 8.
 
 **Implemented and accepted decisions:**
 
@@ -437,12 +437,12 @@ A repeatable isolated test environment with passing platform infrastructure test
 | Successful Step 7 verification | Developer confirmation; runtime commands were not independently rerun |
 | Full provisioning, routing, state isolation, jobs, startup/persistence | Remain assigned to Steps 8–12; not claimed as covered by Step 7 |
 
-**Open review follow-ups:**
+**Review follow-ups resolved in Step 8:**
 
-- `tests/bootstrap.php` still includes the rejected value in its exception message. Remove the value so a rejected credential-bearing `DB_URL` cannot appear in output; retain the variable name. This correction has not been observed.
-- Add assertions for required effective cache/session/queue settings while preserving main `.env` inheritance. Current checks verify targets and connectivity but do not enforce all these behavioral requirements. No implementation or passing evidence for those additional assertions has been supplied.
+- `tests/bootstrap.php` now reports only the rejected variable name. A regression test verifies that a rejected `DB_URL` password does not appear in output.
+- `ConfigurationContractTest.php` asserts required cache/session/queue settings while preserving main `.env` inheritance. The developer confirmed all tests passed.
 
-The [Step 7 implementation file](../../../implementations/tenant-infrastructure/step-07-isolated-testing-environment-and-platform-infrastructure.md) is historical guidance where it differs from these accepted decisions. Reinspect the repository and carry the open follow-ups into the next review. Step 8 is next; no Step 8 implementation file has been generated.
+The [Step 7 implementation file](../../../implementations/tenant-infrastructure/step-07-isolated-testing-environment-and-platform-infrastructure.md) is historical guidance where it differs from these accepted decisions. Step 8 has since been implemented and reviewed; see its completion record below.
 
 ## Step 8 — Tenant Provisioning and Database Isolation Tests
 
@@ -461,6 +461,31 @@ Run the provisioning suite against real PostgreSQL. Successful and failed attemp
 ### Finished Result
 
 Automated evidence for tenant creation, privilege boundaries, idempotency, concurrency, and failure recovery.
+
+### Step 8 Completion Record
+
+**Status:** Completed on 2026-09-30 following diff review and developer confirmation that all tests passed. Review found no functional blockers. Runtime tests were not independently rerun; the supplied implementation matches the generated test logic apart from formatting.
+
+| Scope | Implemented coverage |
+| --- | --- |
+| Database, restricted login, domain registration, pgvector, tenant-only migrations, hidden plaintext credentials | `CreateLocalTenantTest.php` creation test |
+| Healthy repeat creation preserves data and registry | Creation test rerun and snapshots |
+| Valid/invalid/reserved labels; local/testing allowance; production and noncentral-context refusal | Creation test datasets and rejection cases |
+| Invalid provisioning configuration and unchanged resources | Configuration rejection dataset |
+| Cross-tenant/platform database denial and tenant role privilege restrictions | Real PostgreSQL connection and DDL denial tests |
+| Unhealthy credentials, elevated privileges, public grants, membership, ownership, missing database/vector, pending migrations | `ProvisioningFailureTest.php` |
+| Conflicting resources preserved; vector, migration, and registry failures cleaned up; successful retry | Failure tests with resource snapshots and survivor data |
+| Central restoration and advisory lock release | Independent connection checks in `ProvisioningProbe` |
+| Two concurrent same-label commands produce one tenant without orphan resources | `ConcurrentProvisioningTest.php`, using observed PostgreSQL lock contention |
+| Step 7 configuration inheritance assertions and credential redaction | `ConfigurationContractTest.php` and added `TestEnvironmentTest.php` regression |
+
+`TenantFixtures` supports explicit labels and ownership registration while retaining Step 7 compatibility. `ProvisioningProbe` supplies snapshots, independent connections, controlled UUIDs for collision cases, and temporary migrations written only into the disposable test application copy. Real Stancl events and bootstrappers remain enabled; no provisioning implementation was replaced with mocks.
+
+**Verification evidence:** The developer confirmed all tests passed. No independent runtime execution or specific test-count claim is recorded. PHP formatting cleanup was recommended during review; its execution has not been independently confirmed.
+
+The new `my-thoughts.md` records future Core/module and tenant-management intent. It does not reorder this plan or authorize modularization during the remaining infrastructure steps.
+
+The [Step 8 implementation file](../../../implementations/tenant-infrastructure/step-08-test-tenant-provisioning-and-database-isolation.md) remains the manual instructions. Step 9 is next; no Step 9 implementation file has been generated.
 
 ## Step 9 — Subdomain Routing and Request Isolation Tests
 
@@ -546,6 +571,6 @@ Another developer can reproduce the working environment without relying on exist
 
 ## Completion and Later Work
 
-Use the [definition of done](README.md#definition-of-done) to determine whether the feature is complete. Step 1 is complete on the documented basis above, including the developer-authorized runtime assumptions. Step 2 is complete on the review and verification basis recorded above. Step 3 is complete with plaintext credentials explicitly accepted and all applicable checks confirmed by the developer. Step 4 is complete following diff review and developer confirmation of all checks, with the shared User model decision accepted. Step 5 is complete following diff review and developer confirmation of all isolation and regression checks. Step 6 is complete following diff review and developer confirmation of all queue and regression checks, with the non-functional follow-up recorded above. Step 7 is complete on the developer-confirmed basis recorded above, with open follow-ups explicitly retained. Steps 8–12 remain pending until implemented, reviewed, and verified. Automated coverage and final fresh-setup verification are now required for feature completion. Assumed results must not be described as independently observed evidence.
+Use the [definition of done](README.md#definition-of-done) to determine whether the feature is complete. Step 1 is complete on the documented basis above, including the developer-authorized runtime assumptions. Step 2 is complete on the review and verification basis recorded above. Step 3 is complete with plaintext credentials explicitly accepted and all applicable checks confirmed by the developer. Step 4 is complete following diff review and developer confirmation of all checks, with the shared User model decision accepted. Step 5 is complete following diff review and developer confirmation of all isolation and regression checks. Step 6 is complete following diff review and developer confirmation of all queue and regression checks, with the non-functional follow-up recorded above. Step 7 is complete on the developer-confirmed basis recorded above, with its follow-ups resolved in Step 8. Step 8 is complete following diff review and developer confirmation that all tests passed. Steps 9–12 remain pending until implemented, reviewed, and verified. Automated coverage and final fresh-setup verification are now required for feature completion. Assumed results must not be described as independently observed evidence.
 
 Production packaging, HTTPS, the load-balancer VPS, private networking between VPSs, and backup/restore verification remain later steps. They will build on these service boundaries without expanding this initial implementation.

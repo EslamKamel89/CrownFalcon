@@ -9,15 +9,15 @@ A developer must be able to create a tenant with one command and immediately acc
 ## Status
 
 - **Plan:** Approved.
-- **Implementation:** Steps 1–7 completed. Step 7 completed on 2026-09-29 following diff review, developer-confirmed successful verification, and an explicit completion request. Steps 8–12 are not started. Open review follow-ups are recorded in the Step 7 completion record.
-- **Next milestone:** [Step 8 — Tenant provisioning and database isolation tests](implementation.md#step-8--tenant-provisioning-and-database-isolation-tests).
+- **Implementation:** Steps 1–8 completed. Step 8 completed on 2026-09-30 following diff review and developer confirmation that all tests passed. Steps 9–12 are not started. Both Step 7 review follow-ups are resolved.
+- **Next milestone:** [Step 9 — Subdomain routing and request isolation tests](implementation.md#step-9--subdomain-routing-and-request-isolation-tests).
 - **Verification:** Seeding and Filament login were reported successful; remaining Step 1 runtime checks are assumed passing by explicit developer instruction, not independently observed. See the [Step 1 record](implementation.md#step-1-completion-record). Step 2 has supplied HTTP/asset results and confirmed browser, authentication, and restart checks; see its [completion record](implementation.md#step-2-completion-record).
 
 The [implementation plan](implementation.md) contains the work, immediate checks, and expected output for each milestone. Complete and verify one milestone before proceeding to the next.
 
 ## Implementation Workflow
 
-ChatGPT Work generates one implementation Markdown file at a time in `implementations/tenant-infrastructure/`, using `step-NN-short-description.md`. The [Step 1 implementation file](../../../implementations/tenant-infrastructure/step-01-run-laravel-with-postgresql-in-docker.md) was generated and manually implemented with the accepted changes recorded below. Its earlier instructions are superseded where they differ from this record. The [Step 2 implementation file](../../../implementations/tenant-infrastructure/step-02-nginx-and-wildcard-subdomains.md) has been manually implemented and reviewed. The [Step 3 implementation file](../../../implementations/tenant-infrastructure/step-03-create-tenant-database-and-login.md) has also been manually implemented and reviewed, with its encryption requirement superseded by the decision below. The [Step 4 implementation file](../../../implementations/tenant-infrastructure/step-04-connect-tenant-subdomains-to-databases.md) has been manually implemented and reviewed, with the shared User model decision recorded below superseding its central-only User instructions. The [Step 5 implementation file](../../../implementations/tenant-infrastructure/step-05-isolate-cache-sessions-and-files.md) has been manually implemented and reviewed. The [Step 6 implementation file](../../../implementations/tenant-infrastructure/step-06-run-tenant-aware-background-jobs.md) has been manually implemented and reviewed. The [Step 7 implementation file](../../../implementations/tenant-infrastructure/step-07-isolated-testing-environment-and-platform-infrastructure.md) has been manually implemented and reviewed, with the accepted environment changes recorded below. No Step 8 file has been generated.
+ChatGPT Work generates one implementation Markdown file at a time in `implementations/tenant-infrastructure/`, using `step-NN-short-description.md`. The [Step 1 implementation file](../../../implementations/tenant-infrastructure/step-01-run-laravel-with-postgresql-in-docker.md) was generated and manually implemented with the accepted changes recorded below. Its earlier instructions are superseded where they differ from this record. The [Step 2 implementation file](../../../implementations/tenant-infrastructure/step-02-nginx-and-wildcard-subdomains.md) has been manually implemented and reviewed. The [Step 3 implementation file](../../../implementations/tenant-infrastructure/step-03-create-tenant-database-and-login.md) has also been manually implemented and reviewed, with its encryption requirement superseded by the decision below. The [Step 4 implementation file](../../../implementations/tenant-infrastructure/step-04-connect-tenant-subdomains-to-databases.md) has been manually implemented and reviewed, with the shared User model decision recorded below superseding its central-only User instructions. The [Step 5 implementation file](../../../implementations/tenant-infrastructure/step-05-isolate-cache-sessions-and-files.md) has been manually implemented and reviewed. The [Step 6 implementation file](../../../implementations/tenant-infrastructure/step-06-run-tenant-aware-background-jobs.md) has been manually implemented and reviewed. The [Step 7 implementation file](../../../implementations/tenant-infrastructure/step-07-isolated-testing-environment-and-platform-infrastructure.md) has been manually implemented and reviewed, with the accepted environment changes recorded below. The [Step 8 implementation file](../../../implementations/tenant-infrastructure/step-08-test-tenant-provisioning-and-database-isolation.md) has been manually implemented and reviewed. No Step 9 file has been generated.
 
 The developer reads the file, implements it manually, runs its checks, and pastes the diff and verification results into the ChatGPT Work discussion. ChatGPT Work reviews the actual changes and advances only after findings are resolved and the required checks pass.
 
@@ -92,7 +92,13 @@ Pest runs against separate PostgreSQL/pgvector and Redis services, using a dispo
 
 Tests intentionally inherit the main `.env` so changes to application configuration can surface failures. Overrides isolate database/Redis targets and credentials, set `APP_ENV=testing`, and prevent external mail/broadcast delivery. Required behavior should be asserted rather than silently overridden; configurable settings should drive the tests. Test-only shutdown uses `down --volumes`.
 
-The developer confirmed successful verification. See the [Step 7 completion record](implementation.md#step-7-completion-record) for the coverage checklist and unresolved review follow-ups. Runtime checks were not independently rerun during review.
+The developer confirmed successful verification. See the [Step 7 completion record](implementation.md#step-7-completion-record) for the coverage checklist and follow-ups resolved in Step 8. Runtime checks were not independently rerun during review.
+
+### Implemented in Step 8
+
+Real PostgreSQL tests cover provisioning, tenant-only migrations, pgvector, restricted logins, cross-database denial, hidden credentials, label/environment restrictions, repeat creation, and refusal to rebuild unhealthy tenants. Failure tests verify resource preservation, cleanup, central restoration, and lock release. A concurrency test observes two real Artisan processes waiting on the same advisory lock before verifying that only one tenant is created.
+
+Step 7's follow-ups are resolved: rejected configuration values are redacted, with a regression test, and configuration assertions preserve the deliberate main `.env` inheritance. The developer confirmed all tests passed; runtime tests were not independently rerun. See the [Step 8 completion record](implementation.md#step-8-completion-record).
 
 ## Scope
 
@@ -109,11 +115,10 @@ Keep the admin panel, tenant registry, and platform state central. The shared Us
 
 ## Remaining Milestones
 
-The twelve-step plan supersedes the earlier testing deferral. Completed Steps 1–7 retain their history. Step 7 establishes the testing foundation; Steps 8–12 remain.
+The twelve-step plan supersedes the earlier testing deferral. Completed Steps 1–8 retain their history. Steps 7–8 establish the testing foundation and provisioning coverage; Steps 9–12 remain.
 
 | Step | Scope |
 | --- | --- |
-| 8 | Tenant provisioning and database isolation tests |
 | 9 | Subdomain routing and request isolation tests |
 | 10 | Cache, session, and private-file isolation tests |
 | 11 | Tenant-aware queues and worker lifecycle tests |
