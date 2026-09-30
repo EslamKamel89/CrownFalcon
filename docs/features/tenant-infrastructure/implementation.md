@@ -27,7 +27,7 @@ This is the approved, simplified plan for the [tenant infrastructure feature](RE
 | 6    | Tenant-aware background jobs                | Completed — 2026-09-23 | [Reviewed diff and developer-confirmed checks](#step-6-completion-record) |
 | 7    | Isolated testing environment and platform infrastructure | Completed — 2026-09-29 | [Reviewed diff and developer-confirmed verification](#step-7-completion-record) |
 | 8    | Tenant provisioning and database isolation tests | Completed — 2026-09-30 | [Reviewed diff and developer-confirmed tests](#step-8-completion-record) |
-| 9    | Subdomain routing and request isolation tests | Not started | Pending |
+| 9    | Subdomain routing and request isolation tests | Completed — 2026-09-30 | [Reviewed application tests; Nginx checks moved to Step 12](#step-9-completion-record) |
 | 10   | Cache, session, and private-file isolation tests | Not started | Pending |
 | 11   | Tenant-aware queues and worker lifecycle tests | Not started | Pending |
 | 12   | Fresh setup and full regression | Not started | Pending |
@@ -485,7 +485,7 @@ Automated evidence for tenant creation, privilege boundaries, idempotency, concu
 
 The new `my-thoughts.md` records future Core/module and tenant-management intent. It does not reorder this plan or authorize modularization during the remaining infrastructure steps.
 
-The [Step 8 implementation file](../../../implementations/tenant-infrastructure/step-08-test-tenant-provisioning-and-database-isolation.md) remains the manual instructions. Step 9 is next; no Step 9 implementation file has been generated.
+The [Step 8 implementation file](../../../implementations/tenant-infrastructure/step-08-test-tenant-provisioning-and-database-isolation.md) remains the manual instructions. Step 9 has since been implemented and reviewed; see its completion record below.
 
 ## Step 9 — Subdomain Routing and Request Isolation Tests
 
@@ -495,15 +495,34 @@ The [Step 8 implementation file](../../../implementations/tenant-infrastructure/
 - Verify platform-only Filament and package endpoints, including tenant attempts to access login and Livewire update endpoints.
 - Verify database selection, tenant identity, central registry access, and the shared User model's active connection using isolated test fixtures; do not introduce tenant authentication.
 - Test broken credentials and central-context restoration after successful and failed requests, including successive A, B, and platform requests in one application process.
-- Add real Nginx HTTP checks for host boundaries, protected dotfiles, non-public project files, PHP execution restrictions, and shared compiled assets. Preserve the existing asset build workflow.
+- Real Nginx HTTP checks are assigned to Step 12 by the accepted scope change below; they are not required for Step 9 completion.
 
 ### Verify Immediately
 
-Run focused request tests and the Nginx checks. Registered tenants must reach their own data, unknown tenants must receive 404, broken connections must fail without central fallback, and protected platform endpoints must remain inaccessible from tenant hosts.
+Run focused application request tests. Registered tenants must reach their own data, unknown tenants must receive 404, broken connections must fail without central fallback, and protected platform endpoints must remain inaccessible from tenant hosts.
 
 ### Finished Result
 
-Automated application and web-server evidence for routing, request isolation, and shared asset serving.
+Automated application evidence for routing and request isolation. Real web-server boundaries and shared asset checks remain required in Step 12.
+
+### Step 9 Completion Record
+
+**Status:** Completed on 2026-09-30 following diff review, developer confirmation that all implemented tests passed, and explicit agreement to move the real Nginx checks to Step 12. Runtime tests were not independently rerun.
+
+| Scope | Implemented coverage / evidence |
+| --- | --- |
+| Platform home, login, health endpoint, and admin redirect | `HostRoutingTest.php` |
+| Dynamic tenant identities, unknown tenants, malformed/unrelated hosts | `HostRoutingTest.php` |
+| Platform/admin/Livewire endpoint restrictions; unknown paths and unsupported methods | `HostRoutingTest.php` |
+| Consecutive A, B, platform, and A requests; actual database and data selection | `RequestIsolationTest.php` with `RequestProbe` |
+| Shared User connection and central tenant/domain registry access | Request context assertions |
+| Controller failure and missing/invalid credentials; no controller dispatch on connection failure; subsequent healthy requests | Request failure and recovery tests |
+| Central connection, tenancy, and domain-resolver restoration | `RequestProbe::assertCentral()` after requests |
+| Real Nginx host filtering, protected files, PHP restrictions, and shared assets | Deferred to Step 12; no passing automated coverage claimed |
+
+The developer skipped the proposed web-server test stack. `NginxBoundaryTest.php` now explicitly marks real Nginx coverage skipped; it is not a passing boundary test. Step 12 must implement and run these checks without skips before feature completion. Earlier manual HTTP/asset evidence remains historical evidence, not a substitute for the deferred automated checks.
+
+The [Step 9 implementation file](../../../implementations/tenant-infrastructure/step-09-test-subdomain-routing-and-request-isolation.md) remains historical instructions. This accepted scope change supersedes its requirement to run the real web-server checks before Step 9 completion. Step 10 is next; no Step 10 implementation file has been generated.
 
 ## Step 10 — Cache, Session, and Private-File Isolation Tests
 
@@ -544,6 +563,9 @@ Automated evidence for isolated job execution, transaction boundaries, retries, 
 
 ### Build
 
+- Implement the real web-server test stack and Nginx boundary tests deferred from Step 9. Reuse the existing Nginx configuration and shared `npm run build` workflow. Replace the explicitly skipped placeholder with real HTTP checks.
+- Cover platform and dynamic tenant host routing, unknown/malformed/unrelated hosts, protected dotfiles and non-public project files, PHP execution restrictions, and shared compiled assets on platform and tenant subdomains. Include platform endpoint restrictions through Nginx.
+
 - Finish the development setup instructions in the tenant feature documentation.
 - Document startup, migrations, tenant creation, immediate verification checks, asset builds, and shutdown.
 - Keep normal shutdown non-destructive.
@@ -562,6 +584,7 @@ Using a disposable Compose project and fresh volumes:
 6. Process tenant and platform jobs.
 7. Restart services and confirm PostgreSQL and Redis data remain without deleting volumes.
 8. Run the existing `npm run build` workflow and verify shared compiled assets on platform and tenant pages.
+9. Run the deferred real Nginx tests without skips, including host filtering, file protection, PHP restrictions, and shared asset responses. In-process Laravel requests alone do not verify these boundaries.
 
 Run all suites from Steps 7–11 and the complete existing application suite against the disposable setup. Run `vendor/bin/pint --dirty --format agent` after PHP changes. Complete the coverage checklist: every accepted feature from Steps 1–6 must have a passing named test or infrastructure check. Record browser checks and any remaining manual verification explicitly; do not describe manual evidence as automated coverage.
 
@@ -571,6 +594,6 @@ Another developer can reproduce the working environment without relying on exist
 
 ## Completion and Later Work
 
-Use the [definition of done](README.md#definition-of-done) to determine whether the feature is complete. Step 1 is complete on the documented basis above, including the developer-authorized runtime assumptions. Step 2 is complete on the review and verification basis recorded above. Step 3 is complete with plaintext credentials explicitly accepted and all applicable checks confirmed by the developer. Step 4 is complete following diff review and developer confirmation of all checks, with the shared User model decision accepted. Step 5 is complete following diff review and developer confirmation of all isolation and regression checks. Step 6 is complete following diff review and developer confirmation of all queue and regression checks, with the non-functional follow-up recorded above. Step 7 is complete on the developer-confirmed basis recorded above, with its follow-ups resolved in Step 8. Step 8 is complete following diff review and developer confirmation that all tests passed. Steps 9–12 remain pending until implemented, reviewed, and verified. Automated coverage and final fresh-setup verification are now required for feature completion. Assumed results must not be described as independently observed evidence.
+Use the [definition of done](README.md#definition-of-done) to determine whether the feature is complete. Step 1 is complete on the documented basis above, including the developer-authorized runtime assumptions. Step 2 is complete on the review and verification basis recorded above. Step 3 is complete with plaintext credentials explicitly accepted and all applicable checks confirmed by the developer. Step 4 is complete following diff review and developer confirmation of all checks, with the shared User model decision accepted. Step 5 is complete following diff review and developer confirmation of all isolation and regression checks. Step 6 is complete following diff review and developer confirmation of all queue and regression checks, with the non-functional follow-up recorded above. Step 7 is complete on the developer-confirmed basis recorded above, with its follow-ups resolved in Step 8. Step 8 is complete following diff review and developer confirmation that all tests passed. Step 9 is complete for its approved application-test scope; real Nginx coverage is deferred to Step 12. Steps 10–12 remain pending until implemented, reviewed, and verified. Automated coverage and final fresh-setup verification are now required for feature completion. Assumed results must not be described as independently observed evidence.
 
 Production packaging, HTTPS, the load-balancer VPS, private networking between VPSs, and backup/restore verification remain later steps. They will build on these service boundaries without expanding this initial implementation.
