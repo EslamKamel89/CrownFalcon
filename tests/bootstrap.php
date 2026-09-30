@@ -16,18 +16,18 @@ $expected = [
 foreach ($expected as $name => $value) {
     $actualValue = getenv($name);
     if ($actualValue !== $value) {
-        throw new RuntimeException("Unsafe test environment: {$name}!={$actualValue}");
+        throw new RuntimeException("Unsafe test environment: {$name}");
     }
 }
 
 if (
     realpath(dirname(__DIR__)) !== '/var/www/html'
     || @file_get_contents('/work/test-environment') !== "crownfalcon-tests\n"
-    || is_file(dirname(__DIR__).'/bootstrap/cache/config.php')
-    || @file_get_contents(dirname(__DIR__).'/.env') !== ''
-    || is_file(dirname(__DIR__).'/.env.testing')
+    || is_file(dirname(__DIR__) . '/bootstrap/cache/config.php')
+    || @file_get_contents(dirname(__DIR__) . '/.env') !== ''
+    || is_file(dirname(__DIR__) . '/.env.testing')
 ) {
     throw new RuntimeException('Unsafe test workspace. Use the testing Compose file.');
 }
 
-require_once dirname(__DIR__).'/vendor/autoload.php';
+require_once dirname(__DIR__) . '/vendor/autoload.php';

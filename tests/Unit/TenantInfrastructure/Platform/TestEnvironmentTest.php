@@ -20,3 +20,17 @@ it('rejects unsafe test configuration before loading the application', function 
     'database URL override' => ['DB_URL', 'pgsql://postgres@postgres/postgres'],
     'development Redis' => ['REDIS_HOST', 'redis'],
 ]);
+
+it('does not expose a rejected database URL password', function () {
+    $secret = 'step8-secret-that-must-not-appear';
+    $process = new Process(
+        command: [PHP_BINARY, 'tests/bootstrap.php'],
+        cwd: dirname(__DIR__, 4),
+        env: ['DB_URL' => 'pgsql://postgres:' . $secret . '@postgres/postgres'],
+    );
+    $process->run();
+    expect($process->isSuccessful())->toBeFalse();
+    expect($process->getOutput() . $process->getErrorOutput())
+        ->toContain('Unsafe test environment: DB_URL')
+        ->not->toContain($secret);
+});
