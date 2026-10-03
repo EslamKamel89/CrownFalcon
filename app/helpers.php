@@ -12,12 +12,11 @@ if (! function_exists('pr')) {
      * @param  T  $value
      * @return T
      */
-    function pr(mixed $value, ?string $t = null, bool $d = false): mixed
-    {
+    function pr(mixed $value, ?string $t = null, bool $d = false): mixed {
         $caller = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0];
         $title = $t ?? 'Debug value';
         $type = get_debug_type($value);
-        $source = ($caller['file'] ?? 'unknown').':'.($caller['line'] ?? '?');
+        $source = ($caller['file'] ?? 'unknown') . ':' . ($caller['line'] ?? '?');
 
         if ($d) {
             dump([
@@ -42,10 +41,26 @@ if (! function_exists('pr')) {
             $divider,
             $type,
             $source,
-            '    '.str_replace("\n", "\n    ", rtrim($output ?? '', "\r\n")),
+            '    ' . str_replace("\n", "\n    ", rtrim($output ?? '', "\r\n")),
             $divider,
         ));
 
         return $value;
+    }
+}
+
+
+if (!function_exists('context_lock')) {
+    function context_lock(string $name, int $seconds = 60): \Illuminate\Contracts\Cache\Lock {
+        if ($seconds < 1) {
+            throw new \InvalidArgumentException('A context lock requires a positive lifetime.');
+        }
+        $context = tenancy()->initialized
+            ? 'tenant:' . tenancy()->tenant->getTenantKey()
+            : 'central';
+        return \Illuminate\Support\Facades\Cache::lock(
+            'context:' . $context . ':' . $name,
+            $seconds,
+        );
     }
 }
