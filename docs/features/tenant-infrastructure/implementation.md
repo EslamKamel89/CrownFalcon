@@ -28,7 +28,7 @@ This is the approved, simplified plan for the [tenant infrastructure feature](RE
 | 7    | Isolated testing environment and platform infrastructure | Completed — 2026-09-29 | [Reviewed diff and developer-confirmed verification](#step-7-completion-record) |
 | 8    | Tenant provisioning and database isolation tests | Completed — 2026-09-30 | [Reviewed diff and developer-confirmed tests](#step-8-completion-record) |
 | 9    | Subdomain routing and request isolation tests | Completed — 2026-09-30 | [Reviewed application tests; Nginx checks moved to Step 12](#step-9-completion-record) |
-| 10   | Cache, session, and private-file isolation tests | Not started | Pending |
+| 10   | Cache, session, and private-file isolation tests | Completed — 2026-10-03 | [Reviewed diff and developer-confirmed tests](#step-10-completion-record) |
 | 11   | Tenant-aware queues and worker lifecycle tests | Not started | Pending |
 | 12   | Fresh setup and full regression | Not started | Pending |
 
@@ -522,7 +522,7 @@ Automated application evidence for routing and request isolation. Real web-serve
 
 The developer skipped the proposed web-server test stack. `NginxBoundaryTest.php` now explicitly marks real Nginx coverage skipped; it is not a passing boundary test. Step 12 must implement and run these checks without skips before feature completion. Earlier manual HTTP/asset evidence remains historical evidence, not a substitute for the deferred automated checks.
 
-The [Step 9 implementation file](../../../implementations/tenant-infrastructure/step-09-test-subdomain-routing-and-request-isolation.md) remains historical instructions. This accepted scope change supersedes its requirement to run the real web-server checks before Step 9 completion. Step 10 is next; no Step 10 implementation file has been generated.
+The [Step 9 implementation file](../../../implementations/tenant-infrastructure/step-09-test-subdomain-routing-and-request-isolation.md) remains historical instructions. This accepted scope change supersedes its requirement to run the real web-server checks before Step 9 completion. Step 10 has since been implemented and reviewed; see its completion record below.
 
 ## Step 10 — Cache, Session, and Private-File Isolation Tests
 
@@ -541,9 +541,43 @@ Run against real Redis and isolated file storage. One context must never read, o
 
 Automated coverage of cache, session, private-file isolation, and shared-state failure recovery.
 
+### Step 10 Completion Record
+
+**Status:** Completed on 2026-10-03 following diff review and developer confirmation that all tests passed. No functional blockers were found. PHP syntax checks passed during review; runtime tests were not independently rerun. Formatting with the project's Pint command was recommended, not independently confirmed.
+
+| Scope | Implemented coverage |
+| --- | --- |
+| Identical cache keys; clearing one tenant preserves other caches and sessions | `CacheIsolationTest.php` |
+| Context-specific locks, competing owners, release, cache-clear survival, positive lifetimes | `context_lock()` in `app/helpers.php` and lock tests |
+| Identical session IDs, cross-host cookie replay, host-only cookies, session-owner rejection on the actual tenant route | `SessionIsolationTest.php` and `StateProbe` |
+| Platform guard login, session regeneration, authentication cleanup, real panel access and logout invalidation | Platform authentication test |
+| Private filenames, read/write/delete isolation, private visibility, separate roots, shared public storage | `FilesystemIsolationTest.php` |
+| Application-level rejection of private-file serving paths | Filesystem HTTP assertions; actual Nginx protection remains Step 12 |
+| Controller exception, Redis initialization failure, final bootstrap listener failure, subsequent healthy requests | `StateRecoveryTest.php` |
+| Central database/cache/filesystem/Redis/session/auth restoration and test-owned resource cleanup | `StateProbe` and existing tenant fixtures |
+
+**Accepted implementation details:**
+
+- Stancl cache tags do not scope Laravel atomic lock names. `context_lock()` adds an explicit central/tenant namespace and delegates locking to Laravel. Tenant-sensitive locks must use this helper; bare `Cache::lock()` remains global.
+- The Redis failure test recreates the Redis manager after changing the test password, then restores the original manager and configuration in `finally`. This corrects the generated proposal: purging a connection alone does not refresh the manager's captured configuration.
+- Tests use real Redis, private storage, cookies, and Stancl bootstrappers. The login probe exercises the panel guard; it does not test the Filament credential form UI or CSRF. A brief, restored `app.env` configuration change reproduces the panel's existing local-only access policy without changing test service targets.
+- The `playground.php` changes are debugging convenience, not verification coverage. Real Nginx and compiled-asset checks remain deferred to Step 12.
+
+The [Step 10 implementation file](../../../implementations/tenant-infrastructure/step-10-test-cache-sessions-and-private-files.md) remains historical instructions where superseded by the accepted Redis test correction. Step 11 is next; no Step 11 implementation file has been generated.
+
+### Accepted Testing Stack Decision — Steps 11–12
+
+Use one `docker-compose.testing.yaml` for all testing. Step 11 will bring its structure as close as practical to `docker-compose.yaml`: `app`, `nginx`, `postgres`, `redis`, `worker-central`, and `worker-tenant`, plus a `tests` runner. Match image versions, service names, runtime commands, app initialization, Nginx configuration, health checks, startup dependencies, worker permissions, shutdown behavior, and Redis persistence settings.
+
+Keep a separate Compose project, test credentials and databases, isolated networks and volumes, and test-only writable application storage. Continue inheriting the main `.env`; limit overrides to isolation, testing mode, and preventing external delivery. Adapt existing environment guards and tests to any service-name changes while preserving rejection of development targets. The current test stack has not yet been changed to this structure.
+
+Focused runs may start only their required services from this same file. Queue tests must control worker startup so background workers cannot consume jobs before assertions are ready. Step 11 must rerun Steps 7–10 against the unified stack before completing queue coverage. Step 12 reuses it for real Nginx, assets, startup, persistence, and regression checks; do not introduce a separate web-testing Compose file.
+
 ## Step 11 — Tenant-Aware Queues and Worker Lifecycle Tests
 
 ### Build and Testing Scope
+
+- Establish the single development-matching test stack described above and verify existing Steps 7–10 before adding worker tests.
 
 - Exercise real Redis dispatch and bounded worker processes using Stancl tenant payloads and initialization.
 - Test tenant database writes, A followed by B, central jobs dispatched from tenant context, and separate platform/tenant queue behavior.
@@ -563,7 +597,7 @@ Automated evidence for isolated job execution, transaction boundaries, retries, 
 
 ### Build
 
-- Implement the real web-server test stack and Nginx boundary tests deferred from Step 9. Reuse the existing Nginx configuration and shared `npm run build` workflow. Replace the explicitly skipped placeholder with real HTTP checks.
+- Use the unified `docker-compose.testing.yaml` established in Step 11 for the Nginx boundary tests deferred from Step 9. Reuse the development Nginx configuration and shared `npm run build` workflow. Replace the explicitly skipped placeholder with real HTTP checks; do not add another testing Compose file.
 - Cover platform and dynamic tenant host routing, unknown/malformed/unrelated hosts, protected dotfiles and non-public project files, PHP execution restrictions, and shared compiled assets on platform and tenant subdomains. Include platform endpoint restrictions through Nginx.
 
 - Finish the development setup instructions in the tenant feature documentation.
@@ -594,6 +628,6 @@ Another developer can reproduce the working environment without relying on exist
 
 ## Completion and Later Work
 
-Use the [definition of done](README.md#definition-of-done) to determine whether the feature is complete. Step 1 is complete on the documented basis above, including the developer-authorized runtime assumptions. Step 2 is complete on the review and verification basis recorded above. Step 3 is complete with plaintext credentials explicitly accepted and all applicable checks confirmed by the developer. Step 4 is complete following diff review and developer confirmation of all checks, with the shared User model decision accepted. Step 5 is complete following diff review and developer confirmation of all isolation and regression checks. Step 6 is complete following diff review and developer confirmation of all queue and regression checks, with the non-functional follow-up recorded above. Step 7 is complete on the developer-confirmed basis recorded above, with its follow-ups resolved in Step 8. Step 8 is complete following diff review and developer confirmation that all tests passed. Step 9 is complete for its approved application-test scope; real Nginx coverage is deferred to Step 12. Steps 10–12 remain pending until implemented, reviewed, and verified. Automated coverage and final fresh-setup verification are now required for feature completion. Assumed results must not be described as independently observed evidence.
+Use the [definition of done](README.md#definition-of-done) to determine whether the feature is complete. Step 1 is complete on the documented basis above, including the developer-authorized runtime assumptions. Step 2 is complete on the review and verification basis recorded above. Step 3 is complete with plaintext credentials explicitly accepted and all applicable checks confirmed by the developer. Step 4 is complete following diff review and developer confirmation of all checks, with the shared User model decision accepted. Step 5 is complete following diff review and developer confirmation of all isolation and regression checks. Step 6 is complete following diff review and developer confirmation of all queue and regression checks, with the non-functional follow-up recorded above. Step 7 is complete on the developer-confirmed basis recorded above, with its follow-ups resolved in Step 8. Step 8 is complete following diff review and developer confirmation that all tests passed. Step 9 is complete for its approved application-test scope; real Nginx coverage is deferred to Step 12. Step 10 is complete following diff review and developer confirmation that all tests passed. Steps 11–12 remain pending until implemented, reviewed, and verified, using the agreed single development-matching testing Compose file. Automated coverage and final fresh-setup verification are now required for feature completion. Assumed results must not be described as independently observed evidence.
 
 Production packaging, HTTPS, the load-balancer VPS, private networking between VPSs, and backup/restore verification remain later steps. They will build on these service boundaries without expanding this initial implementation.
