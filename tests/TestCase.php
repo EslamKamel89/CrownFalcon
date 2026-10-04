@@ -17,12 +17,12 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
         $this->assertSame('testing', app()->environment());
         $this->assertSame('central', DB::getDefaultConnection());
-        $this->assertSame('postgres-test', config('database.connections.central.host'));
+        $this->assertSame('postgres', config('database.connections.central.host'));
         $this->assertSame('crownfalcon_test', config('database.connections.central.database'));
         $this->assertEmpty(config('database.connections.central.url'));
-        $this->assertSame('postgres-test', config('database.connections.provisioning.host'));
+        $this->assertSame('postgres', config('database.connections.provisioning.host'));
         foreach (['default', 'cache', 'sessions', 'queue'] as $connection) {
-            $this->assertSame('redis-test', config("database.redis.{$connection}.host"));
+            $this->assertSame('redis', config("database.redis.{$connection}.host"));
         }
         $this->tenantFixtures = new TenantFixtures;
         $this->withoutVite();

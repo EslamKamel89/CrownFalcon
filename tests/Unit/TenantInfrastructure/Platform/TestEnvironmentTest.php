@@ -10,15 +10,16 @@ it('rejects unsafe test configuration before loading the application', function 
     );
     $process->run();
     expect($process->isSuccessful())->toBeFalse();
-    expect($process->getOutput() . $process->getErrorOutput())->toContain('Unsafe test environment: ' . $name);
+    expect($process->getOutput().$process->getErrorOutput())->toContain('Unsafe test environment: '.$name);
 })->with([
     'development environment' => ['APP_ENV', 'local'],
+    'wrong Compose stack' => ['TEST_STACK', 'crownfalcon'],
     'SQLite fallback' => ['DB_CONNECTION', 'sqlite'],
-    'development PostgreSQL' => ['DB_HOST', 'postgres'],
+    'external PostgreSQL target' => ['DB_HOST', 'host.docker.internal'],
     'development database' => ['DB_DATABASE', 'crownfalcon_platform'],
     'administrator login' => ['DB_USERNAME', 'postgres'],
     'database URL override' => ['DB_URL', 'pgsql://postgres@postgres/postgres'],
-    'development Redis' => ['REDIS_HOST', 'redis'],
+    'external Redis target' => ['REDIS_HOST', 'host.docker.internal'],
 ]);
 
 it('does not expose a rejected database URL password', function () {
@@ -26,11 +27,11 @@ it('does not expose a rejected database URL password', function () {
     $process = new Process(
         command: [PHP_BINARY, 'tests/bootstrap.php'],
         cwd: dirname(__DIR__, 4),
-        env: ['DB_URL' => 'pgsql://postgres:' . $secret . '@postgres/postgres'],
+        env: ['DB_URL' => 'pgsql://postgres:'.$secret.'@postgres/postgres'],
     );
     $process->run();
     expect($process->isSuccessful())->toBeFalse();
-    expect($process->getOutput() . $process->getErrorOutput())
+    expect($process->getOutput().$process->getErrorOutput())
         ->toContain('Unsafe test environment: DB_URL')
         ->not->toContain($secret);
 });

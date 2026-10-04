@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 $expected = [
     'APP_ENV' => 'testing',
+    'TEST_STACK' => 'crownfalcon-tests',
     'DB_CONNECTION' => 'central',
-    'DB_HOST' => 'postgres-test',
+    'DB_HOST' => 'postgres',
     'DB_PORT' => '5432',
     'DB_DATABASE' => 'crownfalcon_test',
     'DB_USERNAME' => 'crownfalcon_test_app',
     'DB_URL' => '',
-    'REDIS_HOST' => 'redis-test',
+    'REDIS_HOST' => 'redis',
 ];
 
 foreach ($expected as $name => $value) {
@@ -23,11 +24,11 @@ foreach ($expected as $name => $value) {
 if (
     realpath(dirname(__DIR__)) !== '/var/www/html'
     || @file_get_contents('/work/test-environment') !== "crownfalcon-tests\n"
-    || is_file(dirname(__DIR__) . '/bootstrap/cache/config.php')
-    || @file_get_contents(dirname(__DIR__) . '/.env') !== ''
-    || is_file(dirname(__DIR__) . '/.env.testing')
+    || is_file(dirname(__DIR__).'/bootstrap/cache/config.php')
+    || @file_get_contents(dirname(__DIR__).'/.env') !== ''
+    || is_file(dirname(__DIR__).'/.env.testing')
 ) {
     throw new RuntimeException('Unsafe test workspace. Use the testing Compose file.');
 }
 
-require_once dirname(__DIR__) . '/vendor/autoload.php';
+require_once dirname(__DIR__).'/vendor/autoload.php';
