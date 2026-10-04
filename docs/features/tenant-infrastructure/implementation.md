@@ -29,7 +29,7 @@ This is the approved, simplified plan for the [tenant infrastructure feature](RE
 | 8    | Tenant provisioning and database isolation tests | Completed — 2026-09-30 | [Reviewed diff and developer-confirmed tests](#step-8-completion-record) |
 | 9    | Subdomain routing and request isolation tests | Completed — 2026-09-30 | [Reviewed application tests; Nginx checks moved to Step 12](#step-9-completion-record) |
 | 10   | Cache, session, and private-file isolation tests | Completed — 2026-10-03 | [Reviewed diff and developer-confirmed tests](#step-10-completion-record) |
-| 11   | Tenant-aware queues and worker lifecycle tests | Not started | Pending |
+| 11   | Tenant-aware queues and worker lifecycle tests | Completed — 2026-10-04 | [Reviewed diff, marker fix, and developer-confirmed full suite](#step-11-completion-record) |
 | 12   | Fresh setup and full regression | Not started | Pending |
 
 ## Step 1 — Run Laravel with PostgreSQL in Docker
@@ -563,15 +563,15 @@ Automated coverage of cache, session, private-file isolation, and shared-state f
 - Tests use real Redis, private storage, cookies, and Stancl bootstrappers. The login probe exercises the panel guard; it does not test the Filament credential form UI or CSRF. A brief, restored `app.env` configuration change reproduces the panel's existing local-only access policy without changing test service targets.
 - The `playground.php` changes are debugging convenience, not verification coverage. Real Nginx and compiled-asset checks remain deferred to Step 12.
 
-The [Step 10 implementation file](../../../implementations/tenant-infrastructure/step-10-test-cache-sessions-and-private-files.md) remains historical instructions where superseded by the accepted Redis test correction. Step 11 is next; no Step 11 implementation file has been generated.
+The [Step 10 implementation file](../../../implementations/tenant-infrastructure/step-10-test-cache-sessions-and-private-files.md) remains historical instructions where superseded by the accepted Redis test correction. Step 11 has since been implemented and reviewed; see its completion record below.
 
 ### Accepted Testing Stack Decision — Steps 11–12
 
-Use one `docker-compose.testing.yaml` for all testing. Step 11 will bring its structure as close as practical to `docker-compose.yaml`: `app`, `nginx`, `postgres`, `redis`, `worker-central`, and `worker-tenant`, plus a `tests` runner. Match image versions, service names, runtime commands, app initialization, Nginx configuration, health checks, startup dependencies, worker permissions, shutdown behavior, and Redis persistence settings.
+Use one `docker-compose.testing.yaml` for all testing. Step 11 brought its structure as close as practical to `docker-compose.yaml`: `app`, `nginx`, `postgres`, `redis`, `worker-central`, and `worker-tenant`, plus a `tests` runner. Match image versions, service names, runtime commands, app initialization, Nginx configuration, health checks, startup dependencies, worker permissions, shutdown behavior, and Redis persistence settings.
 
-Keep a separate Compose project, test credentials and databases, isolated networks and volumes, and test-only writable application storage. Continue inheriting the main `.env`; limit overrides to isolation, testing mode, and preventing external delivery. Adapt existing environment guards and tests to any service-name changes while preserving rejection of development targets. The current test stack has not yet been changed to this structure.
+Keep a separate Compose project, test credentials and databases, isolated networks and volumes, and test-only writable application storage. Continue inheriting the main `.env`; limit overrides to isolation, testing mode, and preventing external delivery. Adapt existing environment guards and tests to any service-name changes while preserving rejection of development targets. This structure is implemented; accepted worker coordination changes are recorded in the Step 11 completion record.
 
-Focused runs may start only their required services from this same file. Queue tests must control worker startup so background workers cannot consume jobs before assertions are ready. Step 11 must rerun Steps 7–10 against the unified stack before completing queue coverage. Step 12 reuses it for real Nginx, assets, startup, persistence, and regression checks; do not introduce a separate web-testing Compose file.
+Focused runs may start only their required services from this same file. Queue tests must control worker startup so background workers cannot consume jobs before assertions are ready. The developer confirmed the full suite passed on the unified stack after the Step 11 fix. Step 12 reuses it for real Nginx, assets, startup, persistence, and regression checks; do not introduce a separate web-testing Compose file.
 
 ## Step 11 — Tenant-Aware Queues and Worker Lifecycle Tests
 
@@ -583,15 +583,49 @@ Focused runs may start only their required services from this same file. Queue t
 - Test tenant database writes, A followed by B, central jobs dispatched from tenant context, and separate platform/tenant queue behavior.
 - Test rejection of tenant dispatch without initialized tenancy, missing or unresolvable tenants, and broken tenant connections without fallback writes.
 - Test after-commit dispatch and rollback, retries after idempotent writes, terminal failure, central failed-job records, and context cleanup after every attempt.
-- Verify worker timeout remains below the retry interval, startup waits for app initialization, pending jobs survive worker replacement, and subsequent jobs run successfully after failure.
+- Verify worker timeout remains below the retry interval, startup waits for app initialization, pending jobs survive worker-process restart, and subsequent jobs run successfully after failure.
 
 ### Verify Immediately
 
-Run the queue suite with real workers. Assert persisted job outcomes and failure records, restored database/cache/session/filesystem context, and successful processing after worker replacement. Clean up only test-owned queues, jobs, and tenant resources.
+Run the queue suite with real workers. Assert persisted job outcomes and failure records, restored database/cache/session/filesystem context, and successful processing after worker-process restart. Clean up only test-owned queues, jobs, and tenant resources.
 
 ### Finished Result
 
 Automated evidence for isolated job execution, transaction boundaries, retries, failure recovery, and worker lifecycle.
+
+### Step 11 Completion Record
+
+**Status:** Completed on 2026-10-04 following diff review, direct application of the paused-marker fix, and developer confirmation that the complete suite passed afterward. PHP/shell syntax and Compose validation passed during review. Runtime tests were developer-run, not independently rerun by the assistant.
+
+| Scope | Implemented coverage |
+| --- | --- |
+| Unified development-matching services, shared test application copy, isolated storage and inherited `.env` | `docker-compose.testing.yaml` and test entrypoint |
+| Runtime images, build settings, health checks, worker commands, permissions and dependencies; no published ports or fixed service container names | `ComposeParityTest.php` |
+| Test stack identity, service targets, credentials/workspace safeguards, secret redaction | Updated test bootstrap, base test case, and environment tests |
+| Stancl tenant payloads, A/B isolation, central dispatch from tenant context, separate queues | `QueueIsolationTest.php` |
+| Commit-only dispatch, rollback, refusal of tenant dispatch without tenancy | Queue isolation tests |
+| Retry idempotency, terminal failures recorded centrally, missing/unresolvable tenants, broken credentials without central fallback | `QueueFailureTest.php` |
+| Database, cache, filesystem, Redis, session and authentication restoration after every attempt | Bounded real worker and `JobAttempted` journal assertions |
+| Actual Compose worker-process restart, pending-job recovery, distinct process identities | `WorkerLifecycleTest.php` |
+
+**Accepted changes from the generated instructions:**
+
+- Workers start as dependencies of `tests` and wait at a test-only entrypoint gate. Pest opens the gate when assertions are ready, uses Laravel's `queue:restart`, then waits for Compose's restart policy to return workers to the gate. No separate lifecycle flag or host orchestration is required.
+- A random per-process component in the test job's worker identity avoids confusing reused hostnames/PIDs with the same process. Final cleanup uses a distinct restart token and waits for paused workers before removing fixtures.
+- Compose parity is checked inside the ordinary Pest suite with the installed Symfony YAML parser rather than a separate host Python check.
+- The reviewed marker edge case is fixed: the wait loop recreates each worker's paused marker, so app startup deleting markers cannot leave already-waiting workers permanently unreported. The developer reran the complete suite successfully after this change. No separate targeted app-only restart result was supplied.
+- Lifecycle coverage demonstrates graceful worker-process restart within existing containers. It does not claim container recreation coverage; that remains part of Step 12 verification.
+
+**Developer-reported verification commands:**
+
+```bash
+docker compose -f docker-compose.testing.yaml run --build --rm tests
+docker compose -f docker-compose.testing.yaml down --volumes --remove-orphans
+```
+
+The first command runs the suite, including lifecycle and parity tests. The second deletes the isolated test stack and its volumes; it is a destructive test reset, not the normal persistence-preserving shutdown. Real Nginx coverage remains explicitly deferred to Step 12.
+
+The [Step 11 implementation file](../../../implementations/tenant-infrastructure/step-11-test-queues-and-worker-lifecycle.md) is historical guidance where it differs from these accepted changes. Step 12 is next; no Step 12 implementation file has been generated.
 
 ## Step 12 — Fresh Setup and Full Regression
 
@@ -616,7 +650,7 @@ Using a disposable Compose project and fresh volumes:
 4. Open the platform and tenant pages.
 5. Repeat the database and shared-state isolation checks from Steps 3–5.
 6. Process tenant and platform jobs.
-7. Restart services and confirm PostgreSQL and Redis data remain without deleting volumes.
+7. Restart services and confirm PostgreSQL and Redis data remain without deleting volumes. Also verify pending-job recovery after actual worker container recreation; Step 11 covered worker-process restart within existing containers.
 8. Run the existing `npm run build` workflow and verify shared compiled assets on platform and tenant pages.
 9. Run the deferred real Nginx tests without skips, including host filtering, file protection, PHP restrictions, and shared asset responses. In-process Laravel requests alone do not verify these boundaries.
 
@@ -628,6 +662,6 @@ Another developer can reproduce the working environment without relying on exist
 
 ## Completion and Later Work
 
-Use the [definition of done](README.md#definition-of-done) to determine whether the feature is complete. Step 1 is complete on the documented basis above, including the developer-authorized runtime assumptions. Step 2 is complete on the review and verification basis recorded above. Step 3 is complete with plaintext credentials explicitly accepted and all applicable checks confirmed by the developer. Step 4 is complete following diff review and developer confirmation of all checks, with the shared User model decision accepted. Step 5 is complete following diff review and developer confirmation of all isolation and regression checks. Step 6 is complete following diff review and developer confirmation of all queue and regression checks, with the non-functional follow-up recorded above. Step 7 is complete on the developer-confirmed basis recorded above, with its follow-ups resolved in Step 8. Step 8 is complete following diff review and developer confirmation that all tests passed. Step 9 is complete for its approved application-test scope; real Nginx coverage is deferred to Step 12. Step 10 is complete following diff review and developer confirmation that all tests passed. Steps 11–12 remain pending until implemented, reviewed, and verified, using the agreed single development-matching testing Compose file. Automated coverage and final fresh-setup verification are now required for feature completion. Assumed results must not be described as independently observed evidence.
+Use the [definition of done](README.md#definition-of-done) to determine whether the feature is complete. Step 1 is complete on the documented basis above, including the developer-authorized runtime assumptions. Step 2 is complete on the review and verification basis recorded above. Step 3 is complete with plaintext credentials explicitly accepted and all applicable checks confirmed by the developer. Step 4 is complete following diff review and developer confirmation of all checks, with the shared User model decision accepted. Step 5 is complete following diff review and developer confirmation of all isolation and regression checks. Step 6 is complete following diff review and developer confirmation of all queue and regression checks, with the non-functional follow-up recorded above. Step 7 is complete on the developer-confirmed basis recorded above, with its follow-ups resolved in Step 8. Step 8 is complete following diff review and developer confirmation that all tests passed. Step 9 is complete for its approved application-test scope; real Nginx coverage is deferred to Step 12. Step 10 is complete following diff review and developer confirmation that all tests passed. Step 11 is complete following review, the paused-marker fix, and developer-confirmed full-suite success. Step 12 remains pending, using the implemented single development-matching testing Compose file. Automated coverage and final fresh-setup verification are now required for feature completion. Assumed results must not be described as independently observed evidence.
 
 Production packaging, HTTPS, the load-balancer VPS, private networking between VPSs, and backup/restore verification remain later steps. They will build on these service boundaries without expanding this initial implementation.
