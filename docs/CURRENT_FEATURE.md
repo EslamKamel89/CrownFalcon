@@ -1,9 +1,9 @@
 # Current Feature
 
 - **Active feature:** [Tenant infrastructure](features/tenant-infrastructure/README.md)
-- **Current step:** [Step 12 — Fresh setup and full regression](features/tenant-infrastructure/implementation.md#step-12--fresh-setup-and-full-regression) — not started.
-- **Immediate objective:** Reinspect the repository and generate only the Step 12 implementation file when requested. Reuse the unified testing Compose file for deferred Nginx checks, fresh setup, persistence, and full regression. No Step 12 file has been generated.
-- **Previous step:** Step 11 completed on 2026-10-04 following diff review, the worker paused-marker fix, and developer confirmation that the complete test suite passed. See the [completion record](features/tenant-infrastructure/implementation.md#step-11-completion-record).
+- **Current step:** [Step 12 — Fresh setup and full regression](features/tenant-infrastructure/implementation.md#step-12-completion-record) — completed on 2026-10-05. All twelve tenant infrastructure steps are complete.
+- **Verification:** Diff review found no blocking issues. Automated results and manual browser checks were confirmed by the developer; see the [completion record](features/tenant-infrastructure/implementation.md#step-12-completion-record).
+- **Immediate objective:** Await the developer's next feature selection. Keep this pointer on the completed tenant infrastructure feature until a change is requested.
 
 Read this entry point first when starting feature work. Keep detailed scope, progress, decisions, and verification in the feature folder. An explicit user request to work on another feature takes precedence.
 

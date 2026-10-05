@@ -30,7 +30,7 @@ This is the approved, simplified plan for the [tenant infrastructure feature](RE
 | 9    | Subdomain routing and request isolation tests | Completed — 2026-09-30 | [Reviewed application tests; Nginx checks moved to Step 12](#step-9-completion-record) |
 | 10   | Cache, session, and private-file isolation tests | Completed — 2026-10-03 | [Reviewed diff and developer-confirmed tests](#step-10-completion-record) |
 | 11   | Tenant-aware queues and worker lifecycle tests | Completed — 2026-10-04 | [Reviewed diff, marker fix, and developer-confirmed full suite](#step-11-completion-record) |
-| 12   | Fresh setup and full regression | Not started | Pending |
+| 12   | Fresh setup and full regression | Completed — 2026-10-05 | [Reviewed diff, reported automated results, and confirmed browser checks](#step-12-completion-record) |
 
 ## Step 1 — Run Laravel with PostgreSQL in Docker
 
@@ -520,7 +520,7 @@ Automated application evidence for routing and request isolation. Real web-serve
 | Central connection, tenancy, and domain-resolver restoration | `RequestProbe::assertCentral()` after requests |
 | Real Nginx host filtering, protected files, PHP restrictions, and shared assets | Deferred to Step 12; no passing automated coverage claimed |
 
-The developer skipped the proposed web-server test stack. `NginxBoundaryTest.php` now explicitly marks real Nginx coverage skipped; it is not a passing boundary test. Step 12 must implement and run these checks without skips before feature completion. Earlier manual HTTP/asset evidence remains historical evidence, not a substitute for the deferred automated checks.
+The developer skipped the proposed web-server test stack. `NginxBoundaryTest.php` explicitly marked real Nginx coverage skipped at Step 9 completion; that placeholder was not passing coverage. Step 12 subsequently replaced it with passing real HTTP checks. Earlier manual HTTP/asset evidence remains historical evidence, not a substitute for the deferred automated checks.
 
 The [Step 9 implementation file](../../../implementations/tenant-infrastructure/step-09-test-subdomain-routing-and-request-isolation.md) remains historical instructions. This accepted scope change supersedes its requirement to run the real web-server checks before Step 9 completion. Step 10 has since been implemented and reviewed; see its completion record below.
 
@@ -614,7 +614,7 @@ Automated evidence for isolated job execution, transaction boundaries, retries, 
 - A random per-process component in the test job's worker identity avoids confusing reused hostnames/PIDs with the same process. Final cleanup uses a distinct restart token and waits for paused workers before removing fixtures.
 - Compose parity is checked inside the ordinary Pest suite with the installed Symfony YAML parser rather than a separate host Python check.
 - The reviewed marker edge case is fixed: the wait loop recreates each worker's paused marker, so app startup deleting markers cannot leave already-waiting workers permanently unreported. The developer reran the complete suite successfully after this change. No separate targeted app-only restart result was supplied.
-- Lifecycle coverage demonstrates graceful worker-process restart within existing containers. It does not claim container recreation coverage; that remains part of Step 12 verification.
+- Lifecycle coverage demonstrates graceful worker-process restart within existing containers. It does not claim container recreation coverage; that was subsequently verified in Step 12.
 
 **Developer-reported verification commands:**
 
@@ -623,9 +623,9 @@ docker compose -f docker-compose.testing.yaml run --build --rm tests
 docker compose -f docker-compose.testing.yaml down --volumes --remove-orphans
 ```
 
-The first command runs the suite, including lifecycle and parity tests. The second deletes the isolated test stack and its volumes; it is a destructive test reset, not the normal persistence-preserving shutdown. Real Nginx coverage remains explicitly deferred to Step 12.
+The first command runs the suite, including lifecycle and parity tests. The second deletes the isolated test stack and its volumes; it is a destructive test reset, not the normal persistence-preserving shutdown. Real Nginx coverage was deferred at Step 11 completion and has since passed in Step 12.
 
-The [Step 11 implementation file](../../../implementations/tenant-infrastructure/step-11-test-queues-and-worker-lifecycle.md) is historical guidance where it differs from these accepted changes. Step 12 is next; no Step 12 implementation file has been generated.
+The [Step 11 implementation file](../../../implementations/tenant-infrastructure/step-11-test-queues-and-worker-lifecycle.md) is historical guidance where it differs from these accepted changes. Step 12 has since been generated, implemented, reviewed, and completed; see its completion record below.
 
 ## Step 12 — Fresh Setup and Full Regression
 
@@ -660,8 +660,34 @@ Run all suites from Steps 7–11 and the complete existing application suite aga
 
 Another developer can reproduce the working environment without relying on existing local state.
 
+### Step 12 Completion Record
+
+**Status:** Completed on 2026-10-05 following diff review with no blocking findings, developer-reported automated verification, and explicit confirmation that all manual browser checks passed. This completes the twelve-step tenant infrastructure feature.
+
+| Scope | Evidence |
+| --- | --- |
+| Real Nginx host filtering, protected files, PHP restrictions and shared compiled assets | `NginxBoundaryTest.php`; skipped placeholder replaced with real HTTP checks |
+| Tenant and platform Livewire updates/scripts, correct tenant database, cross-context snapshot rejection | `TenantLivewireRoutingTest.php` and real Nginx Livewire checks |
+| Automatic central migrations before Pest, manual seeding, repeat provisioning | `infrastructure-check.php prepare` |
+| PostgreSQL, Redis and private-file persistence; pending jobs after actual worker container replacement | `check-infrastructure.sh` container ID checks and `infrastructure-check.php verify` |
+| Initialization failure prevents PHP-FPM readiness | `infrastructure-check.php failure` |
+| Complete regression | Reported 114 tests, 2,803 assertions, no skipped tests |
+| Formatting and build | Pint and compiled asset build reported passing |
+| Browser wildcard subdomains, platform admin login/logout and rendered CSS/JavaScript | Developer explicitly confirmed all passed |
+
+Review independently checked syntax for 14 changed PHP files, Bash syntax, Compose configuration, and diff whitespace. The full runtime suite and browser checks were not independently rerun during review. The reported fresh-volume run used `--skip-build` with the existing testing PHP image; it proves fresh runtime/data initialization, not an independent clean image rebuild. Development data was preserved.
+
+Accepted implementation details:
+
+- One testing Compose file serves the entire suite and the disposable lifecycle check; application settings still inherit the main `.env`.
+- Testing-only `/test/ping`, `/test/context`, and `/test/livewire` routes provide stable Nginx probes. Browser verification covers actual tenant page rendering and assets separately.
+- Registered tenant hosts now permit the named Livewire script and update routes. This supersedes the earlier blanket Livewire restriction; platform administration remains platform-only. Updates use Stancl session scoping, and signed snapshot tenant identity rejects cross-context replay.
+- Development setup instructions distinguish ordinary shutdown from destructive resets. The non-blocking review note about the ordinary shutdown example in `tests/commands.md` remains a separate cleanup outside this documentation-only update.
+
+Earlier completion records remain historical evidence. Deferred encryption, tenant authentication, business modules and production deployment work are not part of this completion. No next feature has been selected.
+
 ## Completion and Later Work
 
-Use the [definition of done](README.md#definition-of-done) to determine whether the feature is complete. Step 1 is complete on the documented basis above, including the developer-authorized runtime assumptions. Step 2 is complete on the review and verification basis recorded above. Step 3 is complete with plaintext credentials explicitly accepted and all applicable checks confirmed by the developer. Step 4 is complete following diff review and developer confirmation of all checks, with the shared User model decision accepted. Step 5 is complete following diff review and developer confirmation of all isolation and regression checks. Step 6 is complete following diff review and developer confirmation of all queue and regression checks, with the non-functional follow-up recorded above. Step 7 is complete on the developer-confirmed basis recorded above, with its follow-ups resolved in Step 8. Step 8 is complete following diff review and developer confirmation that all tests passed. Step 9 is complete for its approved application-test scope; real Nginx coverage is deferred to Step 12. Step 10 is complete following diff review and developer confirmation that all tests passed. Step 11 is complete following review, the paused-marker fix, and developer-confirmed full-suite success. Step 12 remains pending, using the implemented single development-matching testing Compose file. Automated coverage and final fresh-setup verification are now required for feature completion. Assumed results must not be described as independently observed evidence.
+Use the [definition of done](README.md#definition-of-done) to determine whether the feature is complete. Step 1 is complete on the documented basis above, including the developer-authorized runtime assumptions. Step 2 is complete on the review and verification basis recorded above. Step 3 is complete with plaintext credentials explicitly accepted and all applicable checks confirmed by the developer. Step 4 is complete following diff review and developer confirmation of all checks, with the shared User model decision accepted. Step 5 is complete following diff review and developer confirmation of all isolation and regression checks. Step 6 is complete following diff review and developer confirmation of all queue and regression checks, with the non-functional follow-up recorded above. Step 7 is complete on the developer-confirmed basis recorded above, with its follow-ups resolved in Step 8. Step 8 is complete following diff review and developer confirmation that all tests passed. Step 9 is complete for its approved application-test scope; its deferred real Nginx coverage was completed in Step 12. Step 10 is complete following diff review and developer confirmation that all tests passed. Step 11 is complete following review, the paused-marker fix, and developer-confirmed full-suite success. Step 12 completed on 2026-10-05 using the single development-matching testing Compose file, with reported automated checks and confirmed manual browser verification. All twelve steps and the tenant infrastructure feature are complete. Assumed results must not be described as independently observed evidence.
 
 Production packaging, HTTPS, the load-balancer VPS, private networking between VPSs, and backup/restore verification remain later steps. They will build on these service boundaries without expanding this initial implementation.
