@@ -9,7 +9,7 @@ A developer must be able to create a tenant with one command and immediately acc
 ## Status
 
 - **Plan:** Approved.
-- **Implementation:** Steps 1–11 completed. Step 11 completed on 2026-10-04 following diff review, the worker paused-marker fix, and developer-confirmed full-suite success. Step 12 is not started; real Nginx coverage remains assigned to it.
+- **Implementation:** Steps 1–11 completed. Step 11 completed on 2026-10-04 following diff review, the worker paused-marker fix, and developer-confirmed full-suite success. Step 12 is implemented and automated verification passed; manual development browser checks remain outstanding. It is not marked complete.
 - **Next milestone:** [Step 12 — Fresh setup and full regression](implementation.md#step-12--fresh-setup-and-full-regression).
 - **Verification:** Seeding and Filament login were reported successful; remaining Step 1 runtime checks are assumed passing by explicit developer instruction, not independently observed. See the [Step 1 record](implementation.md#step-1-completion-record). Step 2 has supplied HTTP/asset results and confirmed browser, authentication, and restart checks; see its [completion record](implementation.md#step-2-completion-record).
 
@@ -17,7 +17,7 @@ The [implementation plan](implementation.md) contains the work, immediate checks
 
 ## Implementation Workflow
 
-ChatGPT Work generates one implementation Markdown file at a time in `implementations/tenant-infrastructure/`, using `step-NN-short-description.md`. The [Step 1 implementation file](../../../implementations/tenant-infrastructure/step-01-run-laravel-with-postgresql-in-docker.md) was generated and manually implemented with the accepted changes recorded below. Its earlier instructions are superseded where they differ from this record. The [Step 2 implementation file](../../../implementations/tenant-infrastructure/step-02-nginx-and-wildcard-subdomains.md) has been manually implemented and reviewed. The [Step 3 implementation file](../../../implementations/tenant-infrastructure/step-03-create-tenant-database-and-login.md) has also been manually implemented and reviewed, with its encryption requirement superseded by the decision below. The [Step 4 implementation file](../../../implementations/tenant-infrastructure/step-04-connect-tenant-subdomains-to-databases.md) has been manually implemented and reviewed, with the shared User model decision recorded below superseding its central-only User instructions. The [Step 5 implementation file](../../../implementations/tenant-infrastructure/step-05-isolate-cache-sessions-and-files.md) has been manually implemented and reviewed. The [Step 6 implementation file](../../../implementations/tenant-infrastructure/step-06-run-tenant-aware-background-jobs.md) has been manually implemented and reviewed. The [Step 7 implementation file](../../../implementations/tenant-infrastructure/step-07-isolated-testing-environment-and-platform-infrastructure.md) has been manually implemented and reviewed, with the accepted environment changes recorded below. The [Step 8 implementation file](../../../implementations/tenant-infrastructure/step-08-test-tenant-provisioning-and-database-isolation.md) has been manually implemented and reviewed. The [Step 9 implementation file](../../../implementations/tenant-infrastructure/step-09-test-subdomain-routing-and-request-isolation.md) has been manually implemented and reviewed for its application-test scope; its real Nginx checks move to Step 12. The [Step 10 implementation file](../../../implementations/tenant-infrastructure/step-10-test-cache-sessions-and-private-files.md) has been manually implemented and reviewed, with the Redis failure-test correction recorded below. The [Step 11 implementation file](../../../implementations/tenant-infrastructure/step-11-test-queues-and-worker-lifecycle.md) has been manually implemented and reviewed with the accepted worker coordination changes below. No Step 12 file has been generated.
+ChatGPT Work generates one implementation Markdown file at a time in `implementations/tenant-infrastructure/`, using `step-NN-short-description.md`. The [Step 1 implementation file](../../../implementations/tenant-infrastructure/step-01-run-laravel-with-postgresql-in-docker.md) was generated and manually implemented with the accepted changes recorded below. Its earlier instructions are superseded where they differ from this record. The [Step 2 implementation file](../../../implementations/tenant-infrastructure/step-02-nginx-and-wildcard-subdomains.md) has been manually implemented and reviewed. The [Step 3 implementation file](../../../implementations/tenant-infrastructure/step-03-create-tenant-database-and-login.md) has also been manually implemented and reviewed, with its encryption requirement superseded by the decision below. The [Step 4 implementation file](../../../implementations/tenant-infrastructure/step-04-connect-tenant-subdomains-to-databases.md) has been manually implemented and reviewed, with the shared User model decision recorded below superseding its central-only User instructions. The [Step 5 implementation file](../../../implementations/tenant-infrastructure/step-05-isolate-cache-sessions-and-files.md) has been manually implemented and reviewed. The [Step 6 implementation file](../../../implementations/tenant-infrastructure/step-06-run-tenant-aware-background-jobs.md) has been manually implemented and reviewed. The [Step 7 implementation file](../../../implementations/tenant-infrastructure/step-07-isolated-testing-environment-and-platform-infrastructure.md) has been manually implemented and reviewed, with the accepted environment changes recorded below. The [Step 8 implementation file](../../../implementations/tenant-infrastructure/step-08-test-tenant-provisioning-and-database-isolation.md) has been manually implemented and reviewed. The [Step 9 implementation file](../../../implementations/tenant-infrastructure/step-09-test-subdomain-routing-and-request-isolation.md) has been manually implemented and reviewed for its application-test scope; its real Nginx checks move to Step 12. The [Step 10 implementation file](../../../implementations/tenant-infrastructure/step-10-test-cache-sessions-and-private-files.md) has been manually implemented and reviewed, with the Redis failure-test correction recorded below. The [Step 11 implementation file](../../../implementations/tenant-infrastructure/step-11-test-queues-and-worker-lifecycle.md) has been manually implemented and reviewed with the accepted worker coordination changes below. The [Step 12 implementation file](../../../implementations/tenant-infrastructure/step-12-fresh-setup-and-full-regression.md) is implemented, including directly applied remaining checks authorized by the developer.
 
 The developer reads the file, implements it manually, runs its checks, and pastes the diff and verification results into the ChatGPT Work discussion. ChatGPT Work reviews the actual changes and advances only after findings are resolved and the required checks pass.
 
@@ -104,7 +104,7 @@ Step 7's follow-ups are resolved: rejected configuration values are redacted, wi
 
 Application HTTP tests cover platform and tenant hosts, endpoint restrictions, tenant database selection, central registry access, and restoration after successful requests, controller exceptions, and broken credentials. The developer confirmed all implemented tests passed; runtime tests were not independently rerun.
 
-Real Nginx checks were skipped and explicitly moved to Step 12 by agreement. The Nginx test placeholder is marked skipped, not counted as coverage. See the [Step 9 completion record](implementation.md#step-9-completion-record).
+Real Nginx checks were skipped and explicitly moved to Step 12 by agreement. The placeholder was skipped at Step 9; Step 12 now replaces it with real Nginx coverage. See the [Step 9 completion record](implementation.md#step-9-completion-record).
 
 ### Implemented in Step 10
 
@@ -177,3 +177,89 @@ The feature is complete when:
 - [Development roadmap](../../CrownFalcon%20Development%20Roadmap.md)
 
 The repository remains the implementation source of truth. Completed work is identified explicitly above; remaining scope describes approved intent, not implemented capabilities.
+
+## Development setup and verification
+
+Prerequisites: Docker with Compose v2, Git, and a Node version supported by the committed Vite dependency. Run commands from the repository root. Preserve `composer.lock` and `package-lock.json`.
+
+### First startup
+
+Create `.env` only if it does not exist. Preserve an existing `APP_KEY`.
+
+```bash
+test -f .env || cp .env.example .env
+npm ci
+npm run build
+docker compose up --build -d --wait --wait-timeout 240
+```
+
+For a new `.env` with an empty `APP_KEY`, generate it once:
+
+```bash
+docker compose exec app php artisan key:generate --no-interaction
+docker compose restart worker-central worker-tenant
+```
+
+The app entrypoint installs Composer dependencies and applies pending **central** migrations before PHP-FPM starts. PostgreSQL creates the platform database, restricted role and vector extension only on fresh database storage. Seeding is manual.
+
+On a fresh platform database only:
+
+```bash
+docker compose exec app php artisan db:seed --no-interaction
+docker compose exec app php artisan tenants:create-local acme --no-interaction
+docker compose exec app php artisan tenants:create-local beta --no-interaction
+```
+
+The current seeder creates `admin@gmail.com` with the factory's local password `password`; it is not idempotent. Do not seed repeatedly. Use these credentials only for local development. Tenant creation is repeat-safe for a healthy existing tenant.
+
+In a current Chrome or Firefox, open the platform at `http://localhost:8000`, log into `/admin`, then open `http://acme.localhost:8000` and `http://beta.localhost:8000`. Check that registered tenant pages render and an unregistered subdomain returns 404. Platform admin endpoints remain unavailable on tenant hosts. Livewire scripts and valid updates are available on registered tenant subdomains; snapshots from another tenant or the platform are rejected. Browser resolution is a manual check; internal Nginx tests supply the Host header and do not verify browser DNS.
+
+Shared CSS and JavaScript are built once with `npm run build`. Stop a running Vite dev server and remove its stale `public/hot` file before verifying the compiled build. No tenant-specific Vite configuration is needed.
+
+### Ordinary work and shutdown
+
+```bash
+docker compose up -d
+npm run build
+docker compose exec app php artisan migrate:status --database=central --no-interaction
+docker compose down
+```
+
+`down` preserves named PostgreSQL and Redis volumes. Restarting the app applies pending central migrations; seeding remains manual. After changing the PHP image or copied entrypoint use `docker compose up --build -d`. After changing job code restart the worker containers with `docker compose restart worker-central worker-tenant`.
+
+### Test checks
+
+Tests inherit application settings from the main `.env`; only isolated targets/credentials and test environment/delivery settings are overridden. Configuration drift should fail a test, not be hidden by extra overrides.
+
+Build assets, then run the existing single test stack:
+
+```bash
+npm run build
+docker compose -f docker-compose.testing.yaml up --build -d --force-recreate app nginx worker-central worker-tenant
+docker compose -f docker-compose.testing.yaml run --rm tests php artisan test --compact --fail-on-skipped
+docker compose -f docker-compose.testing.yaml down
+```
+
+The testing app copies source and assets when it starts. Restart/recreate it after source or asset changes. For a clean regression run without stale copied files, use `bash tests/Support/check-infrastructure.sh`. This creates its own fresh project, checks startup and persistence, recreates containers with queued work, then runs the whole suite. It removes its own test volumes on success and retains them on failure for diagnosis.
+
+### Destructive resets
+
+Delete only the disposable test stack's volumes when intentionally resetting tests:
+
+```bash
+docker compose -p crownfalcon-tests -f docker-compose.testing.yaml down --volumes --remove-orphans
+```
+
+**Development reset — destroys development PostgreSQL and Redis data, including tenant databases:**
+
+```bash
+docker compose -p crownfalcon -f docker-compose.yaml down --volumes --remove-orphans
+```
+
+Development private files are bind-mounted from the checkout and are not deleted by the volume reset. Never use a destructive reset as a persistence check. Editing `.env` passwords does not rotate passwords already stored in PostgreSQL; preserve them or deliberately rotate them separately.
+
+### Step 12 automated verification — 2026-10-05
+
+The disposable fresh-stack check passed automatic migrations before Pest, manual seeding, repeat provisioning, PostgreSQL/Redis/private-file persistence, replacement of both worker containers with jobs pending, correct job execution after recreation, and rejection of app startup with invalid database credentials. The complete suite passed: **114 tests, 2,803 assertions, no skipped tests**. Pint, PHP/Bash syntax checks and the compiled asset build passed. This run used `--skip-build` with the existing testing PHP image; every runtime check used fresh isolated volumes, removed on success. Development data was preserved.
+
+Nginx checks use testing-only routes for tenant identity/database assertions. Registered tenant hosts allow Livewire scripts and valid updates; cross-context snapshots remain rejected, and platform administration remains platform-only. Manual browser DNS, login/logout and rendered-asset checks remain required before Step 12 completion.

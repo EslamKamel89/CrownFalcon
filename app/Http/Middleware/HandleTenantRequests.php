@@ -38,10 +38,13 @@ class HandleTenantRequests
                 return $this->notFound();
             }
 
-            // Match without dispatching: domainless package routes must not run on tenant hosts.
+            // Match without dispatching; only the configured Livewire endpoints may be shared.
             $route = $this->router->getRoutes()->match($request);
 
-            if ($route->getDomain() !== '{tenant}.'.$platform) {
+            if (
+                $route->getDomain() !== '{tenant}.'.$platform
+                && ! $route->named('tenant-aware.livewire.update', 'tenant-aware.livewire.script')
+            ) {
                 return $this->notFound();
             }
 

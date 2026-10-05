@@ -1,6 +1,5 @@
 <?php
 
-use Livewire\Livewire;
 use Tests\Support\RequestProbe as Probe;
 
 it('serves the platform home and guest login only on the platform domain', function () {
@@ -20,21 +19,20 @@ it('serves dynamically registered tenant home pages with their own identities', 
 });
 
 it('returns 404 for an unregistered subdomain', function () {
-    $host = 'unknown-' . bin2hex(random_bytes(6)) . '.' . config('domains.platform');
-    $this->get('http://' . $host . '/')->assertNotFound();
+    $host = 'unknown-'.bin2hex(random_bytes(6)).'.'.config('domains.platform');
+    $this->get('http://'.$host.'/')->assertNotFound();
     Probe::assertCentral();
 });
 
 it('rejects hosts outside the single-level platform boundary', function (string $prefix) {
-    $host = $prefix . config('domains.platform');
-    $this->get('http://' . $host . '/')->assertNotFound();
+    $host = $prefix.config('domains.platform');
+    $this->get('http://'.$host.'/')->assertNotFound();
     Probe::assertCentral();
-})->with(['nested' => 'a.b.', 'leading hyphen' => '-bad.', 'trailing hyphen' => 'bad-.', 'too long' => str_repeat('a', 64) . '.', 'unrelated' => 'unrelated-']);
+})->with(['nested' => 'a.b.', 'leading hyphen' => '-bad.', 'trailing hyphen' => 'bad-.', 'too long' => str_repeat('a', 64).'.', 'unrelated' => 'unrelated-']);
 
-
-it('blocks platform and package endpoints before tenant dispatch', function () {
+it('blocks platform endpoints before tenant dispatch', function () {
     $tenant = $this->tenantFixtures->create();
-    foreach ([['GET', '/admin'], ['GET', '/admin/login'], ['POST', '/admin/login'], ['GET', '/up'], ['POST', Livewire::getUpdateUri()]] as [$method, $path]) {
+    foreach ([['GET', '/admin'], ['GET', '/admin/login'], ['POST', '/admin/login'], ['GET', '/up']] as [$method, $path]) {
         $this->call($method, Probe::url($path, $tenant))->assertNotFound();
         Probe::assertCentral();
     }

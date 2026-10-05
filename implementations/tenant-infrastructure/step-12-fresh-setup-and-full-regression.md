@@ -2,7 +2,7 @@
 
 Implement manually. Steps 1–11 are prerequisites. Follow the [approved milestone](../../docs/features/tenant-infrastructure/implementation.md#step-12--fresh-setup-and-full-regression). This document does not mark Step 12 complete.
 
-Use only `docker-compose.testing.yaml`. Keep its main `.env` inheritance, isolated volumes, existing worker gate, and development images/configuration. Nginx tests make real internal HTTP requests; they must not use HTTP fakes or `withoutVite()` in the FPM process. No new dependencies or application behavior are required.
+Use only `docker-compose.testing.yaml`. Keep its main `.env` inheritance, isolated volumes, existing worker gate, and development images/configuration. Nginx tests make real internal HTTP requests; they must not use HTTP fakes or `withoutVite()` in the FPM process. No new dependencies are required. The accepted tenant-aware Livewire routing and testing-only `/test/ping`, `/test/context`, and `/test/livewire` routes must already be registered. Use these probes instead of asserting tenant home-page content. Livewire updates and scripts are allowed on registered tenant hosts; platform administration remains restricted.
 
 ## 1. Start Nginx with the test runner
 
@@ -49,12 +49,20 @@ use RuntimeException;
 
 final class NginxProbe
 {
-    public static function request(string $host, string $path = '/', string $method = 'GET'): Response
-    {
-        return (new Factory)->connectTimeout(2)->timeout(10)
-            ->withOptions(['allow_redirects' => false, 'proxy' => ''])
+    public static function request(
+        string $host,
+        string $path = '/',
+        string $method = 'GET'
+    ): Response {
+        return (new Factory)
+            ->connectTimeout(2)
+            ->timeout(10)
+            ->withOptions([
+                'allow_redirects' => false,
+                'proxy' => '',
+            ])
             ->withHeaders(['Host' => $host])
-            ->send($method, 'http://nginx'.$path);
+            ->send($method, url: 'http://nginx'.$path);
     }
 
     public static function ready(): void
@@ -70,7 +78,6 @@ final class NginxProbe
             }
             usleep(100000);
         } while (microtime(true) < $deadline);
-
         throw new RuntimeException('Nginx did not serve the platform health route within 30 seconds.');
     }
 }
@@ -81,6 +88,8 @@ Replace **all** contents of `tests/Feature/TenantInfrastructure/Routing/NginxBou
 ```php
 <?php
 
+use GuzzleHttp\Cookie\CookieJar;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\Support\NginxProbe as Web;
@@ -98,31 +107,69 @@ it('serves the platform and dynamically registered tenants through Nginx', funct
     expect(Web::request($platform, '/admin/login')->status())->toBe(200);
     foreach ([$a, $b] as $tenant) {
         $host = $tenant->domains()->value('domain').'.'.$platform;
-        $response = Web::request($host);
+        $ping = Web::request($host, '/test/ping');
+        expect($ping->status())->toBe(200);
+        expect($ping->body())->toBe('pong');
+
+        $response = Web::request($host, '/test/context');
         expect($response->status())->toBe(200);
-        expect($response->body())->toContain($tenant->id)->not->toContain($tenant->is($a) ? $b->id : $a->id);
-        expect($response->header('Cache-Control'))->toContain('no-store');
+        expect($response->json('tenant_id'))->toBe($tenant->id);
+        expect($response->json('database'))->toBe($tenant->tenancy_db_name);
         foreach (['/admin', '/admin/login', '/up'] as $path) {
             expect(Web::request($host, $path)->status())->toBe(404);
         }
-        foreach (['/admin/login', Livewire::getUpdateUri()] as $path) {
-            expect(Web::request($host, $path, 'POST')->status())->toBe(404);
-        }
+        expect(Web::request($host, '/admin/login', 'POST')->status())->toBe(404);
     }
 });
 
 it('rejects unknown and invalid hosts through Nginx', function (): void {
     $platform = config('domains.platform');
-    foreach ([
-        'unknown-'.bin2hex(random_bytes(6)).'.'.$platform,
-        'a.b.'.$platform,
-        '-bad.'.$platform,
-        'bad-.'.$platform,
-        str_repeat('a', 64).'.'.$platform,
-        'unrelated.invalid',
-        '127.0.0.1',
-    ] as $host) {
-        expect(Web::request($host)->status())->toBe(404, $host);
+    foreach (
+        [
+            'unknown-'.bin2hex(random_bytes(6)).'.'.$platform,
+            'a.b.'.$platform,
+            '-bad.'.$platform,
+            'bad-.'.$platform,
+            str_repeat('a', 64).'.'.$platform,
+            'unrelated.invalid',
+            '127.0.0.1',
+        ] as $host
+    ) {
+        expect(Web::request($host, '/test/context')->status())->toBe(404, $host);
+    }
+});
+
+it('executes tenant and platform Livewire updates through Nginx', function (): void {
+    $a = $this->tenantFixtures->create();
+    $b = $this->tenantFixtures->create();
+
+    foreach ([$a, $b, null] as $tenant) {
+        $host = ($tenant === null ? '' : $tenant->domains()->value('domain').'.').config('domains.platform');
+        $script = Web::request($host, route('tenant-aware.livewire.script', [], false));
+        expect($script->status())->toBe(200);
+        expect($script->header('Content-Type'))->toContain('javascript');
+
+        $client = (new Factory)->connectTimeout(2)->timeout(10)
+            ->withOptions(['allow_redirects' => false, 'proxy' => '', 'cookies' => new CookieJar])
+            ->withHeaders(['Host' => $host]);
+        $initial = $client->get('http://nginx/test/livewire');
+        expect($initial->status())->toBe(200);
+        expect(preg_match('/wire:snapshot="([^"]+)"/', $initial->json('html'), $matches))->toBe(1);
+
+        $response = $client->withHeaders(['X-Livewire' => 'true'])->post('http://nginx'.Livewire::getUpdateUri(), [
+            '_token' => $initial->json('csrf_token'),
+            'components' => [[
+                'snapshot' => html_entity_decode($matches[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                'updates' => [],
+                'calls' => [['path' => '', 'method' => 'increment', 'params' => []]],
+            ]],
+        ]);
+
+        expect($response->status())->toBe(200);
+        $snapshot = json_decode($response->json('components.0.snapshot'), true, flags: JSON_THROW_ON_ERROR);
+        expect($snapshot['data']['tenantId'])->toBe($tenant?->id ?? 'central');
+        expect($snapshot['data']['databaseName'])->toBe($tenant?->tenancy_db_name ?? config('database.connections.central.database'));
+        expect($snapshot['data']['count'])->toBe(1);
     }
 });
 
@@ -151,15 +198,17 @@ it('protects existing dotfiles project files private storage and other PHP files
         }
         $privateUrl = '/'.ltrim(substr($privateRoot, strlen(base_path())), '/');
         foreach ([$platform, $tenant->domains()->value('domain').'.'.$platform] as $host) {
-            foreach ([
-                '/.'.$name => 403,
-                '/.env' => 403,
-                '/'.$name.'.php' => 404,
-                '/'.$name.'.txt' => 404,
-                '/composer.json' => 404,
-                '/storage/'.$name.'.txt' => 404,
-                $privateUrl => 404,
-            ] as $path => $status) {
+            foreach (
+                [
+                    '/.'.$name => 403,
+                    '/.env' => 403,
+                    '/'.$name.'.php' => 404,
+                    '/'.$name.'.txt' => 404,
+                    '/composer.json' => 404,
+                    '/storage/'.$name.'.txt' => 404,
+                    $privateUrl => 404,
+                ] as $path => $status
+            ) {
                 $response = Web::request($host, $path);
                 expect($response->status())->toBe($status, $host.$path);
                 expect($response->body())->not->toContain($secret)->not->toContain('executed-'.$name);
@@ -185,14 +234,11 @@ it('serves identical compiled assets on platform registered and unknown tenant h
     expect(is_file(public_path('build/manifest.json')))->toBeTrue('Run npm run build before starting the testing app.');
     $manifest = json_decode(file_get_contents(public_path('build/manifest.json')), true, flags: JSON_THROW_ON_ERROR);
     $tenantHost = $tenant->domains()->value('domain').'.'.$platform;
-    $page = Web::request($tenantHost);
-    expect($page->status())->toBe(200);
 
     foreach (['resources/css/app.css', 'resources/js/app.js'] as $entry) {
         $file = $manifest[$entry]['file'] ?? null;
         expect($file)->toBeString();
         $path = '/build/'.$file;
-        expect($page->body())->toContain($path);
         $expected = hash_file('sha256', public_path('build/'.$file));
         foreach ([$platform, $tenantHost, 'unknown-'.bin2hex(random_bytes(6)).'.'.$platform] as $host) {
             $response = Web::request($host, $path);
@@ -213,7 +259,7 @@ docker compose -p crownfalcon-tests -f docker-compose.testing.yaml down --volume
 docker compose -p crownfalcon-tests -f docker-compose.testing.yaml run --build --rm tests php artisan test --compact tests/Feature/TenantInfrastructure/Routing/NginxBoundaryTest.php
 ```
 
-Expected: four passing Nginx tests, no skipped placeholder. These requests traverse Nginx and PHP-FPM, not Laravel's in-process test client. Static assets on an unknown but syntactically valid tenant hostname remain intentionally shared.
+Expected: five passing Nginx tests, no skipped placeholder. These requests traverse Nginx and PHP-FPM, not Laravel's in-process test client. Static assets on an unknown but syntactically valid tenant hostname remain intentionally shared.
 
 ## 3. Add the fresh-stack check
 
@@ -269,14 +315,14 @@ function step12Paused(): void
 }
 
 if ($phase === 'failure') {
-    Assert::assertFalse(@fsockopen('127.0.0.1', 9000));
+    Assert::assertFalse(@fsockopen('127.0.0.1', 9000, timeout: 2));
     $process = new Process(['app-entrypoint', 'php-fpm'], base_path(), [
         'DB_PASSWORD' => 'step12-intentionally-invalid-password',
     ], timeout: 120);
     $process->run();
     Assert::assertFalse($process->isSuccessful(), 'Invalid credentials must stop app startup.');
     Assert::assertStringContainsString('SQLSTATE', $process->getOutput().$process->getErrorOutput());
-    Assert::assertFalse(@fsockopen('127.0.0.1', 9000), 'PHP-FPM must not serve after initialization fails.');
+    Assert::assertFalse(@fsockopen('127.0.0.1', 9000, timeout: 2), 'PHP-FPM must not serve after initialization fails.');
     echo "PASS: initialization failure prevents PHP-FPM readiness\n";
     exit(0);
 }
@@ -344,10 +390,11 @@ foreach ([null, ...$tenants] as $tenant) {
         Assert::assertSame($marker, Storage::disk('local')->get($run.'/seed.txt'));
     });
     $host = ($tenant === null ? '' : $tenant->domains()->value('domain').'.').config('domains.platform');
-    $response = NginxProbe::request($host);
+    $response = NginxProbe::request($host, $tenant === null ? '/up' : '/test/context');
     Assert::assertSame(200, $response->status(), $host);
     if ($tenant !== null) {
-        Assert::assertStringContainsString($tenant->id, $response->body());
+        Assert::assertSame($tenant->id, $response->json('tenant_id'));
+        Assert::assertSame($tenant->tenancy_db_name, $response->json('database'));
     }
 }
 Assert::assertSame(1, Queue::connection('central')->size('platform'));
@@ -411,7 +458,14 @@ trap cleanup EXIT
 printf 'Disposable project: %s\n' "$project"
 
 compose config --quiet
-compose up --build -d --wait --wait-timeout 240
+if [[ "${1:-}" == "--skip-build" && $# -eq 1 ]]; then
+    compose up -d --wait --wait-timeout 240
+elif [[ $# -eq 0 ]]; then
+    compose up --build -d --wait --wait-timeout 240
+else
+    echo "Usage: bash tests/Support/check-infrastructure.sh [--skip-build]" >&2
+    exit 2
+fi
 compose exec -T --user www-data app php tests/Support/infrastructure-check.php prepare
 
 before_central="$(compose ps -q worker-central)"
@@ -420,8 +474,10 @@ before_tenant="$(compose ps -q worker-tenant)"
 # Preserve every named volume while replacing all service containers.
 compose down --remove-orphans
 compose up -d --wait --wait-timeout 240
-[[ "$(compose ps -q worker-central)" != "$before_central" ]]
-[[ "$(compose ps -q worker-tenant)" != "$before_tenant" ]]
+after_central="$(compose ps -q worker-central)"
+after_tenant="$(compose ps -q worker-tenant)"
+[[ -n "$after_central" && "$after_central" != "$before_central" ]]
+[[ -n "$after_tenant" && "$after_tenant" != "$before_tenant" ]]
 echo 'PASS: both worker container IDs changed'
 compose exec -T --user www-data app php tests/Support/infrastructure-check.php verify
 
@@ -432,11 +488,11 @@ compose run --rm --no-deps app php tests/Support/infrastructure-check.php failur
 # The standalone persistence fixture intentionally survives across processes.
 # Delete only this script's disposable project data before running Pest.
 compose down --volumes --remove-orphans
-compose run --build --rm tests php artisan test --compact --fail-on-skipped
+compose run --rm tests php artisan test --compact --fail-on-skipped
 printf 'PASS: fresh setup, persistence, container recreation, failed startup and complete regression\n'
 ```
 
-No executable permission is required; invoke this script with Bash. It uses the same testing Compose file and creates no Docker socket mount. The cache probe expires after 30 minutes: run the script uninterrupted. Failure retains only its own volumes for diagnosis; success removes them.
+Use `--skip-build` only when the current testing PHP image is already built; fresh volumes and every runtime check still run. No executable permission is required; invoke this script with Bash. It uses the same testing Compose file and creates no Docker socket mount. The cache probe expires after 30 minutes: run the script uninterrupted. Failure retains only its own volumes for diagnosis; success removes them.
 
 ## 4. Format and run the complete check
 
@@ -495,7 +551,7 @@ docker compose exec app php artisan tenants:create-local beta --no-interaction
 
 The current seeder creates `admin@gmail.com` with the factory's local password `password`; it is not idempotent. Do not seed repeatedly. Use these credentials only for local development. Tenant creation is repeat-safe for a healthy existing tenant.
 
-In a current Chrome or Firefox, open the platform at `http://localhost:8000`, log into `/admin`, then open `http://acme.localhost:8000` and `http://beta.localhost:8000`. Each tenant page must show its own identity. An unregistered subdomain must return 404. Platform admin and Livewire endpoints must be unavailable on tenant hosts. Browser resolution is a manual check; internal Nginx tests supply the Host header and do not verify browser DNS.
+In a current Chrome or Firefox, open the platform at `http://localhost:8000`, log into `/admin`, then open `http://acme.localhost:8000` and `http://beta.localhost:8000`. Check that registered tenant pages render and an unregistered subdomain returns 404. Platform admin endpoints remain unavailable on tenant hosts. Livewire scripts and valid updates are available on registered tenant subdomains; snapshots from another tenant or the platform are rejected. Browser resolution is a manual check; internal Nginx tests supply the Host header and do not verify browser DNS.
 
 Shared CSS and JavaScript are built once with `npm run build`. Stop a running Vite dev server and remove its stale `public/hot` file before verifying the compiled build. No tenant-specific Vite configuration is needed.
 
@@ -588,13 +644,14 @@ Run the browser checks in the development guide separately. Report them as manua
 | Repeat creation preserves data, inconsistent tenant refusal, rollback and lock release | `ProvisioningFailureTest`, `CreateLocalTenantTest`, infrastructure `prepare` |
 | Concurrent provisioning | `ConcurrentProvisioningTest` |
 | Subdomain identification, platform/package restrictions, unknown tenants and active User/registry connections | `HostRoutingTest`, `RequestIsolationTest` |
+| Tenant Livewire updates/scripts and cross-context snapshot rejection | `TenantLivewireRoutingTest`, `NginxBoundaryTest` |
 | Central restoration after requests and failures | `RequestIsolationTest`, `StateRecoveryTest` |
 | Cache and context locks, session/cookie isolation, login/logout and private/shared files | `CacheIsolationTest`, `SessionIsolationTest`, `FilesystemIsolationTest` |
 | Stancl queue payloads, central/tenant isolation, after-commit/rollback | `QueueIsolationTest` |
 | Retries, failed jobs, bad tenant identity/credentials and post-attempt restoration | `QueueFailureTest` |
 | Graceful worker-process restart | `WorkerLifecycleTest` |
 | Actual container replacement with pending jobs; PostgreSQL, Redis and private-file persistence | `check-infrastructure.sh` container IDs plus `infrastructure-check.php verify` |
-| Nginx host filtering, platform restrictions, existing protected files, PHP execution restriction, compiled shared assets | Four tests in `NginxBoundaryTest` |
+| Nginx host filtering, platform restrictions, existing protected files, PHP execution restriction, compiled shared assets | Five tests in `NginxBoundaryTest` |
 | Browser wildcard resolution, admin login/logout and rendered shared assets | Manual development browser results |
 | Complete application regression | Final full-suite result with `--fail-on-skipped` |
 
