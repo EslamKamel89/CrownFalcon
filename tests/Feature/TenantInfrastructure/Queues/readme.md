@@ -1,6 +1,6 @@
 # Tenant-aware queues and worker lifecycle
 
-Planned coverage for Step 11 of the [tenant infrastructure plan](../../../../docs/features/tenant-infrastructure/implementation.md).
+Planned coverage for Step 11 of the [tenant infrastructure plan](../../../../docs/features/step-1-tenant-infrastructure/implementation.md).
 
 - Real Redis dispatch and worker execution using Stancl tenant identity and initialization.
 - Tenant A followed by B, central jobs dispatched from tenant context, and separate queue behavior.

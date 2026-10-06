@@ -2,11 +2,22 @@
 
 ## Status and Scope
 
-- This document records future architectural intent, not completed implementation.
+- This document records agreed future preferences and architectural intent, not completed implementation.
+- Tenant infrastructure is recorded as complete on 2026-10-05 in the feature documentation. The directions below concern subsequent work.
 - Do not change the current step or reorder the approved twelve-step infrastructure plan automatically.
-- Plan this work separately after completing tenant infrastructure, unless explicitly instructed otherwise.
+- Plan subsequent work separately from the completed tenant infrastructure feature.
 - Prefer simple implementations using the installed module package, Stancl Tenancy, Laravel, and Filament.
-- The future preferences below supersede conflicting earlier thoughts in this document, but do not amend the current infrastructure plan, roadmap, or business specification.
+- The agreed preferences and decisions below replace conflicting earlier thoughts in this document. They do not amend the infrastructure plan, roadmap, business specification, or shared development workflow; any required updates to those documents must be requested separately.
+
+## Small Implementation Steps and Immediate Testing
+
+- Keep every implementation small enough to understand, review manually, and test independently. Split large features into smaller behaviors.
+- Generate implementation instructions and new test code in separate outputs, one requested file at a time.
+- Follow each implementation immediately with its focused testing step before beginning another implementation. Run existing relevant regression tests and immediate checks during implementation review; do not defer all verification to the testing output.
+- Review the implementation diff and immediate checks before generating its testing instructions. Treat the implementation/testing pair as complete only after the test diff is reviewed and the required checks pass.
+- Keep each test small and focused on a single behavior. Use Pest browser testing when browser interaction is the behavior being verified and the project supports it.
+
+This is the preferred workflow for future plans. The shared workflow currently requires testing within each step and test code in the implementation output where required. Reconcile it and the selected feature plan explicitly before using separate implementation/testing steps; this thoughts document does not silently override those requirements or change historical steps.
 
 ## Module Ownership
 
@@ -91,6 +102,23 @@ When moving tenant migrations into Core:
 
 The current local provisioning command explicitly uses `database/migrations/tenant`; changing Stancl configuration alone is insufficient.
 
+## Database Scaling Direction
+
+Easy horizontal scaling of tenant databases is a primary future requirement and a reason for choosing a separate database per tenant.
+
+The current local setup uses one PostgreSQL service. Tenant records explicitly configure database names and credentials, while provisioning uses the shared configured PostgreSQL host and port. Isolation through separate databases is implemented; distributing tenant databases across multiple servers and relocating tenants has not been demonstrated by the completed infrastructure work.
+
+For future production planning:
+
+- Support placing different tenant databases on different PostgreSQL servers or clusters. Define how tenant placement resolves connection settings and how provisioning targets the selected server.
+- Define safe relocation of an existing tenant, including its data, connection metadata, queued work, and recovery after failure. Preserve isolation throughout.
+- Verify placement and connection switching across multiple database servers before claiming horizontal scaling support.
+- Keep this goal distinct from distributing one tenant's own database across servers. The latter requires a separate design if it becomes necessary.
+
+For the central database, plan a primary write connection and read-only replicas later. Replica routing, replication lag, and reads that must immediately observe writes need an explicit design and verification. Read replicas scale reads; they do not by themselves distribute writes. This capability is future work, not current configuration.
+
+These requirements should inform production provisioning and later architecture planning without expanding the completed local infrastructure scope.
+
 ## Production Provisioning
 
 Prefer reusing the existing `app/Console/Commands/CreateLocalTenant.php` provisioning implementation for production. Its detailed tests, restricted database logins, concurrency handling, repeated-attempt checks, and failure cleanup are a foundation to preserve rather than rebuild.
@@ -124,27 +152,30 @@ Reuse Stancl’s lifecycle and jobs where they satisfy these requirements. Exist
 - Treat tenant-facing panels and tenant authentication as separate work.
 - Basic module registration does not require implementing the full module activation system immediately.
 
-## Simple Website Modules Before Broader ERP Features
+## Selected Domain Model: Blog → Website from Aureus ERP
 
-The development roadmap currently proposes these later major features:
+**Decision: use Aureus ERP's Website and Blog plugins as the source for CrownFalcon's first business modules, with Blog depending on Website (`Blog → Website`).** This pair and dependency direction are settled; they replace the earlier unspecified supporting module and tentative Blog choice.
 
-- Business foundation modules: Products, Customers, Suppliers, and catalog features.
-- Inventory management.
-- Purchasing and receiving.
-- Sales and stock deduction.
-- MVP validation and release preparation.
+Aureus calls these plugins: `website` and `blogs`. CrownFalcon will adapt them as Website and Blog modules, preserving the declared dependency. Aureus's [Blog service provider](https://github.com/aureuserp/aureuserp/blob/master/plugins/webkul/blogs/src/BlogServiceProvider.php) explicitly declares `website` as a dependency; its [dependency documentation](https://devdocs.aureuserp.com/master/plugins/service-provider.html) uses this pair to explain installation ordering and blocked removal.
 
-For future replanning, prefer starting with a simple **Website module** and **one supporting module that Website depends on**. Use that real dependency to exercise the module dependency graph before expanding into the broader ERP features above. The supporting module's purpose and exact feature scope remain to be decided; do not invent them during tenant infrastructure.
+Implement Website first, then Blog, after the required Core and tenant module-management foundation exists. Both depend on mandatory Core. Website can operate without Blog; activating Blog requires Website to be active for that tenant. Block Website deactivation while Blog remains active. Keep this dependency one-way.
 
-These are major roadmap features, not Steps 8–12 of the current tenant-infrastructure plan. Complete the current infrastructure plan first. When revising the later roadmap separately, define the order of the two modules and their dependency tests, then decide where the broader business features and release validation belong. This document does not replace the roadmap's numbered steps by itself.
+Use this pair to exercise module discovery, tenant-specific activation, dependency ordering, access enforcement, migrations, and tenant isolation before expanding into Products, Customers, Suppliers, Inventory, Purchasing, and Sales. Verify that Website works alone, Blog requires Website, and module availability remains separate from user permissions.
 
-Keep the first implementation small. Demonstrate the dependency through discovery, tenant activation, and the relevant access/deactivation rules once those module-management features exist. Do not introduce the full ERP workflow merely to prove that modules can depend on one another.
+Study and adapt the Aureus implementations rather than copy the entire plugins unchanged. Keep the first scope small and reviewable; define the detailed entities, fields, UI, and adaptation boundaries during feature planning. Preserve CrownFalcon's Core ownership of authentication and its tenant database, session, cache, filesystem, and queue boundaries.
+
+These are future major roadmap features, separate from the completed twelve-step tenant-infrastructure plan. A later roadmap update must place Website before Blog and determine where broader business features and release validation belong. This decision does not itself change the roadmap's numbered milestones or the active feature pointer.
 
 ## Aureus ERP as a Design Reference
 
-Aureus ERP is an important reference for CrownFalcon's module system; the idea of installable modules is inspired by it.
+Aureus ERP is the primary architectural inspiration for CrownFalcon. Prefer following its existing architecture where it fits, with CrownFalcon adding tenant infrastructure and tenant-specific behavior. This is a design preference, not a claim that CrownFalcon is already a direct port.
 
-Before designing or implementing future module discovery, dependencies, activation, or related architecture, research Aureus ERP's official documentation and source code. Study its Website module specifically before planning CrownFalcon's Website module. Prefer adapting established patterns that fit CrownFalcon over inventing equivalent mechanisms from scratch.
+Consult these primary references first when planning features or understanding the architecture:
+
+- [Aureus ERP source repository](https://github.com/aureuserp/aureuserp).
+- [Aureus ERP documentation repository](https://github.com/aureuserp/dev-docs).
+
+Before designing or implementing future module discovery, dependencies, activation, or related architecture, research Aureus ERP's official documentation and source code. The selected first domain pair is Blog → Website. Study those Aureus implementations when defining detailed model structure and adaptation boundaries; retain the agreed dependency direction. Prefer adapting established patterns that fit CrownFalcon over inventing equivalent mechanisms from scratch.
 
 Record the relevant sources and explain any meaningful differences. Aureus is a reference, not evidence that CrownFalcon already implements those patterns. Preserve CrownFalcon's tenant isolation, mandatory Core module, and Stancl integration when adapting ideas.
 

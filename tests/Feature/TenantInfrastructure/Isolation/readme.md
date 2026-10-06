@@ -1,6 +1,6 @@
 # Cache, session, and private-file isolation
 
-Planned coverage for Step 10 of the [tenant infrastructure plan](../../../../docs/features/tenant-infrastructure/implementation.md).
+Planned coverage for Step 10 of the [tenant infrastructure plan](../../../../docs/features/step-1-tenant-infrastructure/implementation.md).
 
 - Identical cache keys and locks across central and tenant contexts; tenant-scoped clearing.
 - Session identifiers, cookie replay, host-only cookies, session scoping, and platform login/logout.

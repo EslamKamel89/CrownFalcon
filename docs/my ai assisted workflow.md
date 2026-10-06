@@ -20,11 +20,23 @@ If the current repository is unavailable in ChatGPT Work, ask for the relevant c
 
 ### Feature Documentation — Approved Intent and Progress
 
-Read `docs/CURRENT_FEATURE.md` first. Discover shared `docs/*.md` files and read the relevant documents, then the selected feature's `README.md` and `implementation.md` under `docs/features/{feature-name}/`.
+Read `docs/CURRENT_FEATURE.md` first. Discover shared `docs/*.md` files and read the relevant documents, then the selected feature's `README.md` and `implementation.md` under `docs/features/step-{roadmap-number}-{feature-name}/`.
 
 Use the business specification for requirements and architectural intent, and the development roadmap for feature order. Reading either does not authorize work beyond the current task.
 
 Feature documentation stores the approved plan, scope, decisions, progress, and verification evidence. It is not proof that planned behavior is implemented.
+
+The shared documents incorporate the subsequent decisions from tenant infrastructure's thoughts document. Preserve `docs/features/step-1-tenant-infrastructure/` as completed history; its earlier workflow and statements that shared-document updates are pending do not govern new feature plans.
+
+Aureus ERP is the primary architectural reference. Before designing a feature, inspect relevant implementations in its [source repository](https://github.com/aureuserp/aureuserp) and [documentation repository](https://github.com/aureuserp/dev-docs). Record useful sources and explain adaptations for CrownFalcon's mandatory Core and tenant isolation. The product focus is the BOS. Website and Blog are the selected small domain modules used to validate it after the platform foundation, preserving `Blog → Website`. Broader domain products are later work and must not become prerequisites for BOS MVP completion.
+
+### Agreed Package Architecture
+
+Future plans use the `islamdev` Composer vendor and `IslamDev` PHP namespace root, with Aureus-style packages under `plugins/islamdev/<plugin>/`, with package Composer manifests merged by the root Composer configuration and a shared provider extending Spatie Laravel Package Tools. Step 2 transitions from the currently installed Nwidart loader; inspect the repository to distinguish planned structure from implemented structure. Specify compatible dependency changes, provider registration, autoloading, migration paths, and test discovery as explicit implementation work, followed by verification.
+
+Keep one mandatory Core with internal Security, Tenancy, Module Management, and Settings responsibilities. Preserve the shared User model with separate central/tenant records. Separate central/tenant migrations and platform/tenant panel registration. Tenant-specific optional activation and state belong to Step 3, independent of package loading. These approved decisions supersede the historical thoughts document’s preference for the installed module package.
+
+Feature directory prefixes identify roadmap milestones: `docs/features/step-1-tenant-infrastructure/` and `docs/features/step-2-core-foundation-and-access-management/`. They are separate from the small implementation/test step numbers inside each feature. This documentation-directory naming does not rename the existing `implementations/{feature-name}/` output directories.
 
 ### Implementation Files — Instructions for One Step
 
@@ -42,7 +54,7 @@ implementations/tenant-infrastructure/step-01-run-laravel-with-postgresql-in-doc
 
 This is a naming example, not a claim that the file already exists.
 
-Keep the overall feature plan in `docs/features/{feature-name}/implementation.md`. Put the detailed code and manual instructions for each individual step in `implementations/{feature-name}/`. Do not duplicate the full feature plan into every step file.
+Keep the overall feature plan in `docs/features/step-{roadmap-number}-{feature-name}/implementation.md`. Put the detailed code and manual instructions for each individual step in `implementations/{feature-name}/`. Do not duplicate the full feature plan into every step file.
 
 ## 3. Default File-Change Boundary
 
@@ -66,7 +78,11 @@ ChatGPT Work and the developer agree on:
 - A clear, testable output for every step.
 - Immediate verification checks for each output.
 
-Testing belongs within each step. Avoid sequences that defer the first useful check until most implementation work is complete.
+Keep each implementation small enough for manual review and independent verification. Plan an implementation step followed immediately by a dedicated testing step, with separate outputs and consecutive step numbers. Both use the existing `step-NN-short-description.md` convention; testing filenames should describe the behavior being tested.
+
+Implementation outputs contain working application changes and commands for existing regression tests and immediate checks. Testing outputs contain new or updated test code and any test setup. Do not combine those outputs or batch-generate them. Changes to test namespaces or discovery required to keep existing regression tests runnable during a code move belong with that move; new behavior coverage follows in the testing output.
+
+Keep tests focused on a single behavior. Use Pest browser testing when browser interaction is the behavior under test and the project supports it. An implementation/testing pair must pass review and required checks before another implementation begins. This sequence applies to future work and does not rewrite completed infrastructure steps.
 
 Once the plan is approved, prepare only its first step. Subsequent steps depend on review and verification of the developer's actual implementation.
 
@@ -104,7 +120,7 @@ If evidence is missing, request the specific check or output needed. Do not mark
 
 ### E. Advance Only After Review and Verification
 
-Once the reviewed implementation meets the acceptance criteria and its checks have passed, report that the step is complete. Reinspect the current repository before generating the next numbered implementation file.
+Once the implementation diff and immediate checks are accepted, report it as ready for its testing step, with the pair still incomplete. Reinspect the repository and generate only the requested testing file next. After its test diff is reviewed and required checks pass, report the pair complete; only then may the next implementation begin.
 
 Continue the same cycle, one file at a time. The final step ends with feature completion rather than generating additional work. Do not advance because a document was generated, code was pasted, or a previous plan predicted success.
 
@@ -117,13 +133,13 @@ Each file must stand alone and contain:
 3. **Affected files:** exact paths and whether to create the file, replace its entire contents, or replace a precisely identified block.
 4. **Manual implementation:** complete, copy-ready code and all required commands in execution order, following existing conventions.
 5. **Expected output:** observable behavior when the step works.
-6. **Immediate verification:** focused tests, manual checks, and expected results.
+6. **Immediate verification:** existing focused regression tests and manual checks for implementation steps; new or updated focused tests, execution commands, and expected results for testing steps.
 7. **Failure handling:** relevant pitfalls, cleanup, and any destructive commands clearly identified.
 8. **Completion criteria and review handoff:** what diff and verification evidence the developer should provide before advancing.
 
 ### Complete Code, Minimal Explanation
 
-- Include all working code added or changed in this step: imports, namespaces, registration, configuration, supporting files, and tests where required. Do not use pseudocode, TODOs, omitted sections, or instructions such as "implement the remaining logic" or "repeat for the other files".
+- Include all working code added or changed in this step: imports, namespaces, registration, configuration, supporting files, and, for the dedicated testing step, complete test code and test setup. Do not use pseudocode, TODOs, omitted sections, or instructions such as "implement the remaining logic" or "repeat for the other files".
 - Give the complete contents of every new file. For existing files, prefer the complete final file when practical; otherwise provide an exact existing block to locate and its complete replacement, or a unique insertion anchor with an explicit before/after instruction. Never make the developer guess where to paste code or merge disconnected fragments. Do not use a diff as the only copy-ready implementation.
 - Include every setup, generation, migration, build, formatting, and verification command needed for the step, with the working directory or container and expected result. Clearly distinguish commands from file contents and explain how generated files relate to the supplied code.
 - The developer must be able to complete the step by following the document in order, without inventing missing code, discovering undocumented setup, or depending on a future step. Previously verified steps may be listed as prerequisites rather than repeated.
@@ -142,7 +158,7 @@ For this Laravel project, include focused tests and Pint when PHP changes requir
 
 Keep test results specific: identify the check, its outcome, and any limitation. Never invent passing evidence. Record durable progress in the feature documents when the developer authorizes that documentation update; keep `docs/CURRENT_FEATURE.md` a short pointer.
 
-A step is complete only when its implementation has been reviewed and its required checks have passed. A feature is complete only when all steps and its definition of done are satisfied.
+An implementation/testing pair is complete only when both diffs have been reviewed and all required checks pass. Acceptance of the implementation output alone is not feature completion. A feature is complete only when all pairs and its definition of done are satisfied.
 
 ## 8. Operating Loop
 
@@ -159,7 +175,13 @@ ChatGPT Work: review against the acceptance criteria
   ↓
 Corrections or missing evidence? Stay on this step and review again
   ↓
-Step verified: inspect the updated repository and generate the next file
+Implementation accepted: inspect the repository and generate ONE testing file
+  ↓
+Developer: implement tests, run checks, and provide diff/results
+  ↓
+ChatGPT Work: review tests and evidence; resolve findings
+  ↓
+Pair verified: inspect the repository before the next implementation
 ```
 
 ChatGPT Work proposes and reviews. The developer decides, implements, and verifies.

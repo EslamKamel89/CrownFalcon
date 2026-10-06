@@ -1,6 +1,6 @@
 # Tenant provisioning and database isolation
 
-Planned coverage for Step 8 of the [tenant infrastructure plan](../../../../docs/features/tenant-infrastructure/implementation.md).
+Planned coverage for Step 8 of the [tenant infrastructure plan](../../../../docs/features/step-1-tenant-infrastructure/implementation.md).
 
 - Tenant database, restricted role, domain registration, pgvector, and tenant-only migrations.
 - Valid and invalid labels, environment restrictions, central-context requirements, and invalid configuration.

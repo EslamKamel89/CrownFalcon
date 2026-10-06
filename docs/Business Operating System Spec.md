@@ -17,7 +17,9 @@ An LLM receiving this specification MUST treat the architectural decisions expli
 
 The system is intended to evolve into a reusable, modular, multi-tenant SaaS platform capable of hosting multiple business-management capabilities.
 
-The first business domain/product built on top of the BOS is an **Inventory Management system**, but the BOS itself must remain business-domain-agnostic.
+The product being built is the **Business Operating System**. After its platform foundation, use small **Website and Blog** modules adapted from Aureus ERP's `website` and `blogs` plugins to validate it, preserving **Blog → Website**. Broader domain modules are later work, outside the BOS MVP. The BOS remains business-domain-agnostic.
+
+This specification describes intended architecture, not implementation status. Tenant infrastructure is complete; use [CURRENT_FEATURE.md](CURRENT_FEATURE.md) and feature verification records for actual progress. The [development roadmap](CrownFalcon%20Development%20Roadmap.md) defines the feature order, and the [development workflow](my%20ai%20assisted%20workflow.md) defines separate implementation/testing outputs. These shared documents incorporate the subsequent decisions from the completed tenant-infrastructure thoughts document; that historical folder remains unchanged.
 
 ---
 
@@ -25,7 +27,7 @@ The first business domain/product built on top of the BOS is an **Inventory Mana
 
 ## 1.1 Core idea
 
-The product is a **Business Operating System**, not merely an inventory application.
+The product is a reusable **Business Operating System**. Website and Blog supply a small, real domain for proving its capabilities; they do not turn the project into a full website suite or define the platform around publishing.
 
 The BOS provides reusable infrastructure for business applications:
 
@@ -45,10 +47,12 @@ The BOS provides reusable infrastructure for business applications:
 - shared business infrastructure
 - extensibility
 
-Business capabilities are implemented as independent modules.
+Business capabilities are implemented as independent modules. Website and Blog are the selected validation pair. Other domain names used throughout this specification illustrate future extensibility, dependency graphs, or integration; they do not require implementing those modules for the BOS MVP.
 
 Examples:
 
+- Website
+- Blog
 - Products
 - Customers
 - Suppliers
@@ -124,7 +128,15 @@ The application is intended to use:
 - Redis where appropriate
 - Docker for development/deployment where appropriate
 
-The exact infrastructure choices can evolve, but the architecture must remain compatible with Laravel's conventions.
+Use Aureus-style package organization, Composer manifest merging, a shared provider extending Spatie Laravel Package Tools, Stancl Tenancy, Laravel, and Filament. Step 2 replaces the current Nwidart module-loading approach; this is an approved implementation direction, not a completed dependency change. Confirm installed package versions before relying on APIs. The exact infrastructure choices can evolve, but the architecture must remain compatible with Laravel's conventions.
+
+## 3.2 Aureus ERP Reference
+
+Aureus ERP is the primary architectural inspiration. Consult its [source repository](https://github.com/aureuserp/aureuserp) and [documentation repository](https://github.com/aureuserp/dev-docs) before designing relevant features; adapt established implementations where they fit. Record source references and explain material differences for CrownFalcon's mandatory Core and tenant-specific operation.
+
+The selected first pair comes from Aureus's Website (`website`) and Blog (`blogs`) plugins. Its [Blog provider](https://github.com/aureuserp/aureuserp/blob/master/plugins/webkul/blogs/src/BlogServiceProvider.php) declares Website as a dependency, and its [provider documentation](https://devdocs.aureuserp.com/master/plugins/service-provider.html) explains dependency-first installation and blocked removal. CrownFalcon adapts these as tenant-activated modules; application-wide plugin installation alone is insufficient.
+
+Aureus is a reference, not proof of CrownFalcon implementation or a requirement to copy entire plugins. Preserve CrownFalcon's database and access boundaries. Supported module code remains included in the deployment; activation does not download Composer packages.
 
 ---
 
@@ -212,21 +224,31 @@ The first implementation should therefore focus on **activation**, not package d
 
 All supported modules are included in the application's codebase/deployment.
 
-Conceptually:
+The agreed package layout is:
 
 ```text
-app/
-modules/
-    Core/
-    Products/
-    Customers/
-    Inventory/
-    Sales/
+plugins/islamdev/
+    core/
+        composer.json
+        src/
+        database/
+            migrations/
+                central/
+                tenant/
+        resources/
+        routes/
+        tests/
+    website/
+    blogs/
 ```
 
-or an equivalent structure.
+Use `islamdev` as CrownFalcon’s package vendor: Composer names such as `islamdev/core`, `islamdev/website`, and `islamdev/blogs`, with PHP namespace roots `IslamDev\Core`, `IslamDev\Website`, and `IslamDev\Blog`. Package manifests must define the corresponding PSR-4 mappings. Aureus’s `webkul` vendor is an upstream name, not a required part of its architecture; retain it only in upstream source references.
 
-The exact filesystem structure is not yet fixed and may be decided during implementation.
+Each package owns its Composer manifest, source, migrations, resources, routes, and tests. Website and Blog follow the same package convention as they are introduced. Modules are the product concept; packages are their code organization.
+
+The root Composer configuration merges `plugins/*/*/composer.json` using `wikimedia/composer-merge-plugin`. A shared package provider in Core extends Spatie Laravel Package Tools. Step 2 defines the provider registration convention and tests it against duplicate registration. This replaces Nwidart loading and configuration rather than adding a second loader. Compatible dependency changes and autoload/test-discovery updates are implemented and verified in that step.
+
+Composer manifest merging happens during dependency/autoload setup. Tenant activation uses already-deployed code and does not invoke Composer. Code/provider registration is separate from tenant-specific module availability; Step 3 adds the latter using Core’s established infrastructure.
 
 The important invariant is:
 
@@ -262,7 +284,7 @@ There should not initially be a runtime marketplace/package downloader.
 
 There should not initially be a custom package repository.
 
-There should not initially be a package-management system.
+Do not build a runtime package-management system for tenant activation. Build-time Composer manifest merging is part of the agreed package setup.
 
 The application is deployed with its supported modules already present.
 
@@ -533,27 +555,20 @@ The first implementation may use a simplified version system if necessary, but t
 
 ## DECIDED
 
-The first module is the **Core module**.
+The foundation is **one mandatory Core package** at `plugins/islamdev/core/`. Security, Tenancy, Module Management, and Settings are separate internal responsibilities, not independently installed or activated foundation modules.
 
-Core is inspired conceptually by the way systems such as Frappe separate foundational platform functionality from business modules.
+Core adapts Aureus’s mandatory-foundation pattern while consolidating its relevant responsibilities into one package. The shared package provider lives in Core; a separate mandatory Security or Plugin Manager package is not part of this decision.
 
 Core is the root dependency of the system.
 
-Conceptually:
+The first business dependency chain is:
 
 ```text
-                    Core
-                     │
-        ┌────────────┼────────────┐
-        ↓            ↓            ↓
-    Products      Customers    Suppliers
-        │            │
-        └──────┬─────┘
-               ↓
-           Inventory
-               ↓
-             Sales
+Blog → Website → Core
+Blog → Core
 ```
+
+The arrows mean “depends on.” Website can operate without Blog. Core remains available before optional activation and cannot depend on either business module.
 
 Every business module should depend on Core, either explicitly or implicitly.
 
@@ -563,7 +578,9 @@ Every business module should depend on Core, either explicitly or implicitly.
 
 Core should contain platform capabilities that make sense independently of business domains.
 
-Potential Core responsibilities:
+Required Core ownership includes tenant identification, isolation, registry, provisioning, platform administration, platform and tenant authentication, users, roles, permissions, shared settings, and module coordination. Their commands, jobs, middleware, migrations, Filament resources, and application tests belong with Core.
+
+Core capabilities, introduced as their features require them:
 
 ```text
 Core
@@ -577,13 +594,18 @@ Core
 ├── Notifications infrastructure
 ├── Attachments/files
 ├── Localization infrastructure
-├── Common application configuration
 ├── Shared UI/navigation infrastructure
 ├── Base contracts/interfaces
 └── Shared application services
 ```
 
 Core MUST NOT become a dumping ground for business functionality.
+
+All application functionality belongs to an owning module. Docker/Nginx, shared application configuration, minimal module bootstrap code, and environment-level verification tooling may remain outside modules. Keep application tests with their owning modules and shared application test support in Core.
+
+Follow Aureus’s organization of models, policies, resources, and settings. Preserve the shared User model and separate central/tenant records; do not copy business-domain relationships such as partners, employees, and companies into Core merely because Aureus’s User model contains them.
+
+Move existing foundation code into Core incrementally, preserving behavior. Update namespaces, registration, discovery, migration paths, and test discovery together, and run relevant regression tests after each move. Establish authentication in its final module location before optional module activation work.
 
 ---
 
@@ -600,6 +622,8 @@ If the capability exists specifically because of a business domain, it should ge
 Examples:
 
 ```text
+Website pages  → Website
+Blog posts     → Blog
 Users          → Core
 Roles          → Core
 Permissions    → Core
@@ -769,7 +793,7 @@ Modules should expose stable APIs/services when another module needs their funct
 
 # 20. Permissions
 
-Core owns the authorization infrastructure.
+Core owns the authorization infrastructure. Module availability and user permission are separate checks: activation never grants every tenant user access.
 
 Business modules register their own permissions.
 
@@ -832,6 +856,18 @@ The platform database contains global/platform-level information.
 
 Each tenant has its own tenant database containing tenant-specific application and business data.
 
+Module location does not determine database ownership. Preserve the shared User model's active-connection behavior while keeping central accounts, tenant users, and their authentication contexts separate. Restrict platform management routes to the platform domain and authorized platform administrators.
+
+## Database Scaling Requirements
+
+Step 2 implements explicit placement of tenant databases across a configured set of PostgreSQL servers with stable identifiers. Persist the tenant’s assignment centrally and use it for provisioning, migrations, requests, commands, health checks, and queued jobs. Assign existing tenants to the current default server without moving their databases. Keep restricted tenant credentials separate from server administration credentials. Verify routing, isolation, retries, cleanup, failure handling without fallback, and worker context switching using two independent PostgreSQL instances with separate storage.
+
+Automatic balancing, failover, and relocation of existing tenants remain later work. Relocation requires its own design for data transfer, metadata, queued work, recovery, and isolation. Production provisioning must reuse Step 2’s server selection rather than introduce another routing mechanism.
+
+The completed local setup uses one PostgreSQL service. Separate databases provide isolation but do not demonstrate multi-server placement or relocation. Scaling one tenant's own database across servers is a separate design if needed.
+
+Plan central database write-primary and read-only replica connections later, with deliberate routing, replication-lag handling, and reads that must immediately observe writes. Read replicas do not distribute writes. Central replicas and production operational readiness remain later work. Explicit multi-server placement is planned in Step 2; none of these capabilities is claimed as completed or imposed retroactively on tenant infrastructure.
+
 ---
 
 # 22. Platform Database Responsibilities
@@ -861,7 +897,7 @@ The exact schema will be designed during implementation.
 
 Each tenant database contains tenant-owned data.
 
-At minimum:
+As features are introduced, tenant-owned schema includes:
 
 ```text
 Core
@@ -873,6 +909,8 @@ Core
 └── module state as appropriate
 
 Business modules
+├── website pages
+├── blog posts and categories
 ├── products
 ├── customers
 ├── inventory
@@ -881,6 +919,12 @@ Business modules
 ```
 
 The exact division between platform-level and tenant-level module state must be carefully designed.
+
+Add tables only when their features require them. During Core access management, create dedicated tenant authentication migrations for `users` and, if database-backed password reset is enabled, `password_reset_tokens`. Add roles, permissions, relationships, and settings with their features. Apply new migrations to both existing and new tenants; verify authentication and password-reset isolation when introduced.
+
+Do not copy central migrations wholesale. The default users migration also creates `sessions`; Redis sessions do not need that tenant table. Redis cache/locks and queue transport do not require tenant `cache`, `cache_locks`, or `jobs` tables. Under the current configuration, `failed_jobs` and `job_batches` remain central. Preserve existing platform migrations and their identities during later modularization.
+
+Revise tests that assert tenant users or permissions are absent when those features arrive, preserving the guarantee that only intended tenant migrations run.
 
 ---
 
@@ -898,7 +942,7 @@ tenant database connection
 tenant application data
 ```
 
-Tenant context switching must be explicit, reliable, and testable.
+Tenant context switching must be explicit, reliable, and testable. Preserve database, session, cache, filesystem, and queue isolation throughout modularization.
 
 ---
 
@@ -939,6 +983,10 @@ User redirected to tenant
 ```
 
 No human intervention should be required for successful normal provisioning.
+
+Reuse the tested provisioning algorithm currently in `app/Console/Commands/CreateLocalTenant.php`. Its local/testing environment restriction is an entry-point constraint to review deliberately for production, not a reason to rebuild the algorithm. Extract shared logic into Core where platform UI, commands, and background jobs need the same operation; avoid duplication and retain or rename a local wrapper as appropriate.
+
+Preserve separate databases and restricted logins, pgvector, required migrations, safe repeated/concurrent attempts, and cleanup that preserves pre-existing resources. Add authorized production access, credential handling, status/failure reporting, controlled retries, initial tenant setup, and readiness checks before access. Reuse Stancl lifecycle mechanisms and jobs where they meet these requirements, and add coverage for production entry points.
 
 ---
 
@@ -1127,78 +1175,37 @@ Subscription/billing state belongs to platform-level infrastructure.
 
 ---
 
-# 32. First Business Product
+# 32. BOS Validation Modules: Website and Blog
 
-The first concrete business product built using the BOS is an **Inventory Management system**.
+## DECIDED
 
-The first target domain is small/medium businesses, initially with relevance to Egypt and the GCC.
+Adapt a small scope from Aureus ERP's **Website** (`website`) and **Blog** (`blogs`) plugins as CrownFalcon's first domain modules for validating the BOS. Implement Website first, then Blog. Both depend on mandatory Core; Blog additionally depends on Website. The pair and direction are settled.
 
-Initial business capabilities include:
+Website must work independently of Blog. Blog activation requires Website for that tenant; Website deactivation is blocked while Blog remains active. Define detailed entities, fields, UI, and adaptation boundaries during feature planning, keeping each implementation small and reviewable. Core continues to own authentication and access management.
 
-```text
-Products
-Categories
-Units
-Brands
-Stock management
-Stock adjustments
-Stock history
-Suppliers
-Purchasing
-Receiving
-Customers
-Sales
-Returns
-Reports
-```
-
-These should be implemented as modules where architecturally appropriate rather than automatically placing everything into one giant Inventory module.
-
-Potential decomposition:
-
-```text
-Core
-Products
-Customers
-Suppliers
-Inventory
-Purchasing
-Sales
-```
-
-The final boundaries should be determined during implementation.
+Inventory Management and related Products, Customers, Suppliers, Purchasing, and Sales modules are possible later domain expansions. Their selection, target users, scope, and sequence require separate planning. They are not BOS MVP requirements; no stock, sales, purchasing, or accounting workflow is required to validate the platform.
 
 ---
 
-# 33. First Complete Business Workflow
+# 33. BOS Validation Workflow
 
-Do not attempt to implement the entire ERP first.
-
-The first meaningful vertical slice should demonstrate:
+After the platform foundation, the small Website/Blog workflow provides observable proof that the BOS can host dependent domain modules:
 
 ```text
-Product
+Tenant activates Website
    ↓
-Purchase
+Tenant manages and publishes website content
    ↓
-Receive stock
+Tenant activates Blog with Website as a dependency
    ↓
-Inventory increases
+Authorized user manages and publishes blog content
    ↓
-Sale
-   ↓
-Inventory decreases
+Visitors access published content on that tenant's website
 ```
 
-This validates:
+Verify independent Website operation, dependency ordering, safe repeated activation, blocked prerequisite deactivation, module permissions, intended migrations, and tenant isolation. Inactive modules must not expose their functionality. Keep public content access separate from editing permissions.
 
-- module boundaries
-- dependencies
-- database architecture
-- tenant isolation
-- business events
-- permissions
-- module integration
+A possible later ERP slice could follow Products → Purchasing → receiving stock → inventory increase → Sales → inventory decrease. Plan that domain separately if selected; it does not gate BOS completion or release.
 
 ---
 
@@ -1234,33 +1241,20 @@ This is NOT required to be fully implemented in the first milestone, but the ini
 
 # 35. Module Migrations
 
-Each module owns its database schema.
+Each package owns its database schema. Use separate `database/migrations/central/` and `database/migrations/tenant/` locations inside packages as needed. Establish and test this separation during Core foundation. Core status or a global installed flag alone must never cause both migration scopes to run on the same connection. When moving existing tenant migrations into Core, preserve migration identities and update Stancl paths, provisioning, migration commands, health checks, and tests together. The current local provisioning command explicitly uses `database/migrations/tenant`; changing Stancl configuration alone is insufficient. Apply new migrations to existing and newly provisioned tenants.
 
-Conceptually:
-
-```text
-Products
-└── migrations/
-
-Inventory
-└── migrations/
-
-Sales
-└── migrations/
-```
+Run central migrations only on the central connection. Run tenant migrations explicitly for the intended tenant on its assigned database server. Preserve migration filenames/identities when moving existing migrations so they are not executed again. Optional package migrations must obey tenant activation state, not Aureus’s application-wide installation state.
 
 When activating a module for a tenant:
 
 ```text
 Resolve dependencies
     ↓
-Activate dependency
+Run dependency migrations/setup and mark dependency active
     ↓
-Run dependency migrations
+Run target migrations/setup
     ↓
-Activate target
-    ↓
-Run target migrations
+Register target functionality and mark target active
 ```
 
 Migration ownership must remain clear.
@@ -1313,7 +1307,7 @@ The initial implementation may simplify this representation, but the conceptual 
 
 # 37. Module Manager
 
-The Module Manager is the central infrastructure component.
+The Module Manager is an internal Core responsibility. It is not an independently mandatory package. Aureus’s global installed-state flags and static lookups keyed only by plugin name must be adapted to tenant-aware availability and state; clear or scope in-memory state across tenant changes and reused workers.
 
 Responsibilities:
 
@@ -1513,7 +1507,7 @@ Avoid turning the Core module into a giant business workflow engine unless a rea
 
 # 44. Filament Integration
 
-Filament is expected to be the primary administrative UI framework.
+Filament is expected to be the primary administrative UI framework. Follow Aureus’s separation between a package service provider and a Filament plugin. Register platform and tenant administration explicitly according to panel, host, authentication context, and database; Aureus’s `admin` and `customer` identities are not substitutes for these boundaries. Use the existing platform panel for tenant management, with resources and supporting application code in Core. Configure module resource discovery explicitly. UI actions should call the shared provisioning operation and display its status. Tenant-facing panels and tenant authentication are separate work; basic module registration does not require the complete activation system.
 
 Modules should be able to provide:
 
@@ -1622,176 +1616,30 @@ The first objective is to prove the architecture.
 
 # 49. Development Milestones
 
-## Milestone 1 — Module System
+Follow the [development roadmap](CrownFalcon%20Development%20Roadmap.md) for the authoritative feature sequence:
 
-Build:
+1. Tenant infrastructure — completed; preserve its historical twelve-step plan and verification records.
+2. Core foundation and access management — Aureus-style package loading replacing Nwidart; one internally organized Core; separate central/tenant migration paths; incremental foundation moves; explicit multi-server tenant placement and dedicated tests; then platform/tenant access management preserving the shared User model.
+3. Tenant module management — extend Core’s existing package structure with optional discovery, dependency resolution, tenant-aware state/caches, activation/deactivation, migrations on the assigned server, and access enforcement. Do not introduce another package loader or mandatory foundation module.
+4. Automated tenant provisioning — reuse tested provisioning and add production entry points and readiness.
+5. Plans and subscriptions.
+6. Payments and billing.
+7. Customer onboarding.
+8. Website — adapt Aureus's `website` plugin.
+9. Blog — adapt Aureus's `blogs` plugin, preserving `Blog → Website`.
+10. BOS MVP validation and release preparation using the small Website/Blog pair.
 
-```text
-Core
-Products
-```
+Broader domain modules, including the previously proposed ERP sequence, are deferred to separately selected and scoped work after BOS validation. They are not additional prerequisites for this MVP.
 
-with:
+Each Core phase must produce a verified result before the next: Core loads without optional activation and migration scopes remain separate; moved functionality preserves behavior; tenants route correctly across two database servers; accounts and access rules respect panel, host, and database boundaries. Module management must test dependency order, safe repeated activation, missing/circular dependencies, blocked prerequisite deactivation, tenant-specific availability, and permissions separately from activation.
 
-- module metadata
-- module discovery
-- dependency declaration
-- dependency resolver
-- activation
-- deactivation
-- migration handling
-- module state
-
-Success criterion:
-
-```text
-Products → Core
-```
-
-works correctly.
+Use small implementation/testing pairs as defined by the shared workflow. Generate one requested file at a time; review the implementation and immediate checks before its testing output, then complete testing review before another implementation. These milestones describe future work except where explicitly recorded complete; updating documentation does not implement them or start a new active feature.
 
 ---
 
-## Milestone 2 — Dependency Chains
+# 50. BOS MVP Success Definition
 
-Add:
-
-```text
-Customers
-Inventory
-Sales
-```
-
-and demonstrate:
-
-```text
-Sales
-├── Inventory
-│   └── Products
-└── Customers
-```
-
-Success criteria:
-
-- dependencies activate automatically
-- duplicate activation is safe
-- missing dependencies fail clearly
-- circular dependencies fail clearly
-- deactivation protects dependents
-
----
-
-## Milestone 3 — Core Module
-
-Implement:
-
-- users
-- roles
-- permissions
-- settings
-- module registry
-- audit foundation
-
----
-
-## Milestone 4 — Tenant Infrastructure
-
-Implement:
-
-```text
-Platform DB
-Tenant DB
-```
-
-and:
-
-```text
-Create tenant
-Create tenant database
-Run Core migrations
-Initialize tenant
-```
-
----
-
-## Milestone 5 — Module/Tenant Integration
-
-Implement:
-
-```text
-Tenant
- ↓
-Active modules
- ↓
-Module activation
- ↓
-Tenant-specific migrations
-```
-
-A tenant must be able to have a different set of active modules from another tenant.
-
----
-
-## Milestone 6 — Automated Provisioning
-
-Implement:
-
-```text
-Registration
- ↓
-Payment
- ↓
-Tenant provisioning
- ↓
-Database
- ↓
-Core
- ↓
-Modules
- ↓
-READY
-```
-
-Use asynchronous jobs for long-running operations.
-
----
-
-## Milestone 7 — First Business Workflow
-
-Implement:
-
-```text
-Products
-Purchasing
-Inventory
-Sales
-```
-
-and prove an end-to-end workflow.
-
----
-
-## Milestone 8 — Subscription Enforcement
-
-Connect:
-
-```text
-Plan
- ↓
-Subscription
- ↓
-Allowed modules
- ↓
-Tenant module activation
-```
-
----
-
-# 50. First MVP Success Definition
-
-The BOS MVP is NOT "a complete ERP."
-
-The MVP succeeds when this entire flow works automatically:
+The MVP validates the Business Operating System through the small Website/Blog pair. Success requires the platform journey below, with automatic onboarding and provisioning followed by normal user publishing actions:
 
 ```text
 Customer registers
@@ -1816,12 +1664,12 @@ Owner account created
        ↓
 Customer redirected to tenant
        ↓
-Customer creates a product
+Customer publishes website and blog content
        ↓
-Customer performs a business workflow
+Tenant-specific module dependencies and access rules hold
 ```
 
-No human operator should be required.
+No human operator should be required for normal onboarding. Validate this workflow when Website and Blog are ready, including tenant isolation, module migration and activation behavior, dependency enforcement, permissions, failure recovery, and operational readiness. The BOS MVP ends at this platform validation; broader domain products and their release checks follow only when separately selected.
 
 ---
 
@@ -1840,6 +1688,8 @@ Business modules depend on Core.
 Core does not depend on business modules.
 
 ## Principle 3 — Modules own their domains
+
+Website owns website content. Blog owns blogging and depends on Website.
 
 Inventory owns inventory behavior.
 
@@ -1877,7 +1727,7 @@ Provisioning, activation, and background workflows should be designed for failur
 
 ## Principle 11 — Avoid premature abstraction
 
-Do not implement a marketplace, package manager, distributed architecture, or sophisticated plugin ecosystem before the core use case requires it.
+Do not build a runtime marketplace, package downloader, automatic balancing, or sophisticated plugin ecosystem before the core use case requires it. The agreed Composer package setup and explicit multi-server tenant placement remain Step 2 requirements.
 
 ## Principle 12 — Build vertical slices
 
@@ -1887,7 +1737,7 @@ Every major milestone should produce working software.
 
 # 52. Recommended Mental Model
 
-The entire architecture can be understood as four layers:
+The entire architecture can be understood as four runtime layers. These describe responsibilities and database context, not separate code ownership: platform administration and tenancy application code belong to Core; domain code belongs to business modules.
 
 ```text
 ┌─────────────────────────────────────────────┐
@@ -1911,7 +1761,7 @@ The entire architecture can be understood as four layers:
 ┌──────────────────────▼──────────────────────┐
 │               Business Modules              │
 │                                             │
-│ Products / Inventory / Sales / Accounting   │
+│ Website / Blog / Later domain modules       │
 └─────────────────────────────────────────────┘
 ```
 
@@ -1941,6 +1791,11 @@ When an LLM is asked to implement this project:
 18. When changing an existing subsystem, preserve unrelated behavior.
 19. Prefer incremental implementation over creating the entire system at once.
 20. Treat this specification as the architectural baseline, but explicitly identify conflicts or ambiguities rather than silently inventing requirements.
+21. Research relevant Aureus ERP source and documentation before feature design; preserve Blog → Website as the first business pair.
+22. Keep application functionality and tests with their owning modules; preserve all isolation boundaries during incremental moves.
+23. Follow the shared workflow: separate implementation and testing outputs, immediate existing checks, then focused test creation and review before another implementation.
+24. Use Pest browser testing where browser behavior requires it and the project supports it; keep tests focused on single behaviors.
+25. Preserve the completed tenant-infrastructure folder as history. Use updated shared documents for future requirements and workflow.
 
 ---
 
@@ -1967,10 +1822,11 @@ These are expected future concerns but are NOT first-milestone requirements:
 - advanced audit logs
 - observability
 - distributed queues
-- horizontal scaling
+- automatic tenant database balancing, failover, and safe relocation (explicit multi-server placement is part of Step 2)
+- central write-primary/read-replica routing and consistency
 - large-scale tenant management
 
-The architecture should avoid blocking these capabilities, but they should not drive premature complexity in the first implementation.
+Plan these capabilities in small production-focused steps. Explicit tenant database distribution and its dedicated tests belong to Step 2. Advanced scaling and production operational verification remain later work, separate from completed local infrastructure. Other future concerns should not expand the first business module pair unnecessarily.
 
 ---
 
@@ -1991,7 +1847,7 @@ The intended BOS is:
                                                 │
                                       ┌─────────┼─────────┐
                                       ↓         ↓         ↓
-                                  Products  Inventory   Sales
+                                  Website     Blog     Future domains
 ```
 
 The module model is:
@@ -2037,9 +1893,9 @@ The ultimate customer experience is:
 ```text
 Register
   ↓
-Pay
+Choose plan
   ↓
-Choose/use plan
+Pay
   ↓
 Tenant automatically provisioned
   ↓
@@ -2052,17 +1908,13 @@ Modules automatically activated
 Platform immediately usable
 ```
 
-The first technical priority is therefore:
+Tenant infrastructure is complete. The next technical sequence is:
 
-> **Build the module system and dependency-aware activation mechanism first.**
+> **Establish mandatory Core and its module structure, move foundation behavior incrementally, and implement access management in Core. Then build tenant-specific optional module management.**
 
-The second technical priority is:
+Production provisioning, subscriptions, billing, and onboarding follow the roadmap. The small domain pair used to validate the BOS is:
 
-> **Build the hybrid multi-tenant infrastructure and automated tenant provisioning on top of the module system.**
-
-The first business capability is:
-
-> **Inventory Management**, implemented as a collection of properly bounded business modules rather than as one monolithic application.
+> **Website, then Blog**, adapted from Aureus ERP with **Blog → Website** and both depending on Core. BOS MVP validation follows this pair. Broader domain modules are separate later work.
 
 The long-term objective is:
 
