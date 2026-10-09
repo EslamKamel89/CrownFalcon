@@ -96,7 +96,7 @@ Identify existing behavior, affected files, installed package versions, dependen
 
 ### B. Generate One Implementation File
 
-Write the current step's file in `implementations/{feature-name}/`. Include complete, copy-ready working code and every command needed to finish and verify that step. Specify exactly where each code block belongs. Keep explanations minimal and include only what is necessary to apply the changes correctly.
+Write the current step's file in `implementations/{feature-name}/` as a guided walkthrough in the natural order a developer would implement it. Introduce each change when it is needed, briefly explain its purpose, then provide its complete, copy-ready code or commands and the expected result. Specify exactly where each code block belongs. Include every command needed to finish and verify the step.
 
 Then stop and wait for the developer's implementation. Do not execute the instructions, modify other files, or generate the next step.
 
@@ -131,20 +131,28 @@ Each file must stand alone and contain:
 1. **Step and objective:** its number, purpose, and link to the approved feature milestone.
 2. **Prerequisites and current behavior:** what already exists and which previous results it depends on.
 3. **Affected files:** exact paths and whether to create the file, replace its entire contents, or replace a precisely identified block.
-4. **Manual implementation:** complete, copy-ready code and all required commands in execution order, following existing conventions.
+4. **Manual implementation:** a guided walkthrough in natural developer execution order, with brief explanations, complete copy-ready code, all required commands, and useful checkpoints, following existing conventions.
 5. **Expected output:** observable behavior when the step works.
 6. **Immediate verification:** existing focused regression tests and manual checks for implementation steps; new or updated focused tests, execution commands, and expected results for testing steps.
 7. **Failure handling:** relevant pitfalls, cleanup, and any destructive commands clearly identified.
 8. **Completion criteria and review handoff:** what diff and verification evidence the developer should provide before advancing.
 
-### Complete Code, Minimal Explanation
+### Guided Walkthrough and Natural Implementation Order
+
+- Organize the document around the sequence of actions a developer would naturally take, rather than grouping all file contents or commands together. Respect dependencies: prepare prerequisites before using them, introduce files before referencing them, and run checks when the required changes are ready.
+- Use numbered, action-oriented sections. Before each meaningful action, briefly explain what the developer is about to do and why it belongs at that point. Place the relevant code or command immediately after that explanation.
+- Add checkpoints at meaningful transitions so the developer knows what should now exist or work before continuing. Explain any temporary broken state and exactly when the application can safely be run again.
+- Keep setup, edits, dependency updates, registration, verification, and cleanup in the order required by the actual step. Do not impose a fixed template when a different sequence is more natural for that task.
+- The required contents above are a coverage checklist, not a mandatory section order. Introduce paths and create/replace/insert instructions where the developer uses them; place supporting inventories and references where they do not interrupt the walkthrough.
+
+### Complete Code and Focused Explanations
 
 - Include all working code added or changed in this step: imports, namespaces, registration, configuration, supporting files, and, for the dedicated testing step, complete test code and test setup. Do not use pseudocode, TODOs, omitted sections, or instructions such as "implement the remaining logic" or "repeat for the other files".
 - Give the complete contents of every new file. For existing files, prefer the complete final file when practical; otherwise provide an exact existing block to locate and its complete replacement, or a unique insertion anchor with an explicit before/after instruction. Never make the developer guess where to paste code or merge disconnected fragments. Do not use a diff as the only copy-ready implementation.
 - Include every setup, generation, migration, build, formatting, and verification command needed for the step, with the working directory or container and expected result. Clearly distinguish commands from file contents and explain how generated files relate to the supplied code.
 - The developer must be able to complete the step by following the document in order, without inventing missing code, discovering undocumented setup, or depending on a future step. Previously verified steps may be listed as prerequisites rather than repeated.
 - Resolve missing information that affects correctness before generating the file. For secrets or environment-specific inputs, provide a concrete generation or configuration instruction; never invent credentials or present unresolved placeholders as working code.
-- Keep prose short and limited to necessary prerequisites, paste locations, execution order, non-obvious decisions, and relevant failure handling. Omit tutorials, repeated summaries, and explanations of obvious code. Brevity must not remove required code or verification instructions.
+- Use concise explanations that connect each action to its purpose and expected outcome. Explain prerequisites, paste locations, execution order, non-obvious decisions, and relevant failure handling where needed. Avoid a code dump, lengthy tutorials, repeated summaries, and line-by-line explanations of obvious code. Brevity must not remove the guidance, complete code, or verification instructions needed to follow the walkthrough.
 
 Provide code only for the current step. Avoid unrelated refactoring, speculative abstractions, dependency changes outside the approved scope, and instructions that assume future steps already exist. Complete code is a requirement for the proposed implementation, not a claim that it has already been executed or verified.
 
