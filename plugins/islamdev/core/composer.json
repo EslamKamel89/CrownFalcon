@@ -1,0 +1,12 @@
+{
+    "name": "islamdev/core",
+    "description": "Mandatory CrownFalcon foundation package.",
+    "type": "library",
+    "license": "MIT",
+    "require": {},
+    "autoload": {
+        "psr-4": {
+            "IslamDev\\Core\\": "src/"
+        }
+    }
+}
