@@ -2,19 +2,19 @@
 
 ## Status and purpose
 
-**Status:** Planned; no implementation or verification is claimed by this document. This is the detailed plan for roadmap milestone 2, not a set of executable implementation instructions. Step numbers below belong to this feature, not to the roadmap's twelve task numbers.
+**Status:** In progress. Step 01 — Establish the package loader is completed on 2026-10-09 following diff review and the developer's confirmation that all Step 01 tests passed. Step 02 — Test package loading is next and remains not started. This is the detailed plan and progress record for roadmap milestone 2, not a set of executable implementation instructions. Step numbers below belong to this feature, not to the roadmap's twelve task numbers.
 
 Build a usable mandatory Core that owns the existing infrastructure, provides shared tenant provisioning, operates tenants across configured database servers, and supports isolated platform and tenant administration. Establish configurable multilingual localization and RTL/LTR support early, before authentication and administration screens. Complete the foundation before optional module management. Website and Blog are later adaptations of Aureus ERP plugins, with `Blog → Website`; neither is needed here.
 
-Sources of intent: [Development roadmap](../../CrownFalcon%20Development%20Roadmap.md#step-2--core-foundation-and-access-management), [Business specification](../../Business%20Operating%20System%20Spec.md), and [Development workflow](../../my%20ai%20assisted%20workflow.md). The completed tenant-infrastructure folder remains historical and unchanged. This plan does not advance [the active-feature pointer](../../CURRENT_FEATURE.md).
+Sources of intent: [Development roadmap](../../CrownFalcon%20Development%20Roadmap.md#step-2--core-foundation-and-access-management), [Business specification](../../Business%20Operating%20System%20Spec.md), and [Development workflow](../../my%20ai%20assisted%20workflow.md). The completed tenant-infrastructure folder remains historical and unchanged. The [active-feature pointer](../../CURRENT_FEATURE.md) now identifies this feature and its next pending step, following the developer's requested documentation update.
 
 ## Repository starting point
 
-The inspected repository still has Nwidart in `composer.json` and `config/modules.php`. Root Composer has no package-manifest merge configuration. Tenant models, middleware, listeners, commands, jobs, and providers currently live under `app/`; application infrastructure tests live under `tests/Feature/TenantInfrastructure/` with shared support under `tests/Support/`. Root PHPUnit/Pest discovery currently targets the root test folders.
+This section records the pre-Step-01 baseline; the [Step 01 completion record](#step-01-completion-record) describes the implemented transition. At that baseline, the repository had Nwidart in `composer.json` and `config/modules.php`. Root Composer had no package-manifest merge configuration. Tenant models, middleware, listeners, commands, jobs, and providers currently live under `app/`; application infrastructure tests live under `tests/Feature/TenantInfrastructure/` with shared support under `tests/Support/`. Root PHPUnit/Pest discovery currently targets the root test folders.
 
 `app/Console/Commands/CreateLocalTenant.php` already performs provisioning, uses a central advisory lock, checks existing tenants, and restores central context. It contains the local/testing restriction. Its migration execution and health checks reference `database/migrations/tenant`. Preserve the tested behavior during extraction before adding server selection.
 
-`app/Models/User.php` is shared through the active database connection; `config/auth.php` currently defines the `web` guard. The central database already has user and permission migrations. These facts do not prove that tenant authentication, tenant permissions, Core packaging, or multi-server routing exists. The completed infrastructure's reported results are a regression baseline, not verification of this feature.
+`app/Models/User.php` is shared through the active database connection; `config/auth.php` currently defines the `web` guard. The central database already has user and permission migrations. These baseline facts did not prove tenant authentication, tenant permissions, Core packaging, or multi-server routing. Step 01 establishes Core package loading only; the other capabilities remain planned. The completed infrastructure's reported results are a regression baseline, not verification of this feature.
 
 Before generating each step, inspect its actual current files, installed dependency versions, and preceding reviewed changes. Resolve differences from this starting point in that step's instructions.
 
@@ -91,7 +91,7 @@ Update status only from reviewed implementation and verification evidence. Use *
 
 | Step | Milestone | Status | Verification evidence |
 | ---- | --------- | ------ | --------------------- |
-| 1 | [Establish the package loader](#step-01--establish-the-package-loader) | Not started | Pending |
+| 1 | [Establish the package loader](#step-01--establish-the-package-loader) | Completed — 2026-10-09 | [Completion record](#step-01-completion-record) |
 | 2 | [Test package loading](#step-02--test-package-loading) | Not started | Pending |
 | 3 | [Establish mandatory Core responsibilities](#step-03--establish-mandatory-core-responsibilities) | Not started | Pending |
 | 4 | [Test mandatory Core availability](#step-04--test-mandatory-core-availability) | Not started | Pending |
@@ -166,7 +166,7 @@ Update status only from reviewed implementation and verification evidence. Use *
 
 ## Detailed steps
 
-All steps start as **not started**. Unless stated otherwise, each implementation depends on the preceding pair being verified; each test step depends on the immediately preceding implementation being reviewed.
+The progress tracker records current status; future steps remain **not started**. Unless stated otherwise, each implementation depends on the preceding pair being verified; each test step depends on the immediately preceding implementation being reviewed.
 
 ### Step 01 — Establish the package loader
 
@@ -179,6 +179,28 @@ All steps start as **not started**. Unless stated otherwise, each implementation
 **Acceptance:** Composer autoload generation and application/Artisan boot succeed; existing routes and tests remain available. No tenant-state lookup is required to load code.
 
 **Immediate checks:** Run the existing focused checks for the affected areas and demonstrate the acceptance behavior. New coverage is delivered separately in Step 02.
+
+### Step 01 completion record
+
+**Completed:** 2026-10-09. **Next:** Step 02 — Test package loading; not started. The implementation/testing pair remains incomplete until Step 02 is reviewed and verified.
+
+**Implementation guide:** [Step 01 — Establish the package loader](../../../implementations/step-2-core-foundation-and-access-management/step-01-establish-the-package-loader.md).
+
+**Review and verification:** The developer supplied the implementation diff, which was reviewed against the current checkout. Root and Core Composer manifest validation, Core provider PHP syntax, and whitespace checks passed during review. The developer subsequently confirmed that all Step 01 tests passed and requested this completion record. Detailed runtime logs, test counts, and individual command outputs were not supplied in the discussion; the test result is developer-reported, not an independently rerun suite.
+
+**Implemented changes and decisions:**
+
+- Core is one mandatory local package at `plugins/islamdev/core/`, with Composer name `islamdev/core` and namespace `IslamDev\Core`. Its manifest maps that namespace to `src/`.
+- Root Composer owns the runtime loader dependencies: `wikimedia/composer-merge-plugin` at `^2.1` and `spatie/laravel-package-tools` at `^1.93`. The lock removes Nwidart and updates Package Tools from 1.93.2 to 1.93.3; no other package versions changed in the reviewed lock diff.
+- Root Composer merges `plugins/*/*/composer.json`. Recursion, replacement, duplicate ignoring, extra merging, and script merging are disabled; development merging is enabled. Root scripts remain authoritative.
+- Local package providers are registered explicitly in `bootstrap/providers.php`. Core is first and appears once; existing application providers remain. Merged local manifest metadata is not relied upon for provider discovery.
+- `CoreServiceProvider` extends Spatie Package Tools and configures the package name `core`. It has no activation-state query, migration registration, or Filament panel registration. A shared provider base remains work for Step 03.
+- Nwidart is removed from root dependencies and the lock. Its configuration and unused Vite module loader are deleted; Nwidart stubs are absent from the inspected checkout. There is one active package-loading approach.
+- Core owns `src/`, `database/`, `resources/`, `routes/`, and `tests/`. Empty central and tenant migration directories are separate from the outset, but existing migrations and their configured paths have not moved.
+- Security, Tenancy, Settings, Module Management, and Localization have documented internal folder scaffolds. These are organizational boundaries, not implemented services or independently activated packages. Their presence does not complete later steps.
+- Existing application tenancy behavior, authentication, provisioning, and root test discovery remain in their current locations. Optional activation, infrastructure moves, and dedicated package-loader tests remain in their scheduled steps.
+
+**Dependency ownership note:** The implemented Core manifest currently has an empty `require` object and consumes dependencies supplied by the root application. Review recommended declaring PHP, Illuminate Support, and Package Tools in Core as well. That recommendation has not been applied in the inspected checkout; it is a package metadata improvement, not a demonstrated runtime blocker. Do not assume the standalone dependency contract from the guide was implemented.
 
 ### Step 02 — Test package loading
 
