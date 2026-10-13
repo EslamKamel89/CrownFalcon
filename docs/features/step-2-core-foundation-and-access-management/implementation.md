@@ -2,7 +2,7 @@
 
 ## Status and purpose
 
-**Status:** In progress. Step 01 — Establish the package loader is completed on 2026-10-09 following diff review and the developer's confirmation that all Step 01 tests passed. Step 02 — Test package loading is next and remains not started. This is the detailed plan and progress record for roadmap milestone 2, not a set of executable implementation instructions. Step numbers below belong to this feature, not to the roadmap's twelve task numbers.
+**Status:** In progress. Step 01 — Establish the package loader is completed on 2026-10-09 following diff review and the developer's confirmation that all Step 01 tests passed. Step 02 — Test package loading is completed on 2026-10-13 following diff review and developer-confirmed passing tests. The first implementation/testing pair is complete; Step 03 — Establish mandatory Core responsibilities is next and remains not started. This is the detailed plan and progress record for roadmap milestone 2, not a set of executable implementation instructions. Step numbers below belong to this feature, not to the roadmap's twelve task numbers.
 
 Build a usable mandatory Core that owns the existing infrastructure, provides shared tenant provisioning, operates tenants across configured database servers, and supports isolated platform and tenant administration. Establish configurable multilingual localization and RTL/LTR support early, before authentication and administration screens. Complete the foundation before optional module management. Website and Blog are later adaptations of Aureus ERP plugins, with `Blog → Website`; neither is needed here.
 
@@ -60,7 +60,7 @@ For every implementation step:
 For every test step:
 
 1. Create or extend focused Pest tests for the preceding behavior, including its specified failure cases. Reuse existing meaningful coverage instead of duplicating it.
-2. Keep application tests in Core once discovery is established. Before that, loader tests may use the existing root suite and move with discovery. Keep environment-level checks at the root where appropriate.
+2. Keep package-loader tests and their support code in Core from Step 02, with the minimum explicit discovery/bootstrap wiring needed to run them. Step 05 establishes full Core Unit/Feature discovery and shared bootstrap. Steps 19–24 move tenancy infrastructure application tests and relevant support alongside their application behavior. Keep environment-level tooling at the root where appropriate.
 3. Exercise actual PostgreSQL connections for provisioning, migrations, permissions, and server isolation. Use real workers/processes when proving worker reuse or concurrency. Fakes cannot establish these boundaries.
 4. Use isolated testing infrastructure, deterministic fixture identifiers, explicit cleanup, and bounded process waits. Never reset development data. Preserve the existing infrastructure test harness conventions.
 5. Run the narrowest applicable checks, supply the diff and results, and resolve failures before advancing. Run Pint for changed PHP. At phase boundaries request the complete regression suite through the project's documented testing environment.
@@ -92,7 +92,7 @@ Update status only from reviewed implementation and verification evidence. Use *
 | Step | Milestone | Status | Verification evidence |
 | ---- | --------- | ------ | --------------------- |
 | 1 | [Establish the package loader](#step-01--establish-the-package-loader) | Completed — 2026-10-09 | [Completion record](#step-01-completion-record) |
-| 2 | [Test package loading](#step-02--test-package-loading) | Not started | Pending |
+| 2 | [Test package loading](#step-02--test-package-loading) | Completed — 2026-10-13 | [Completion record](#step-02-completion-record) |
 | 3 | [Establish mandatory Core responsibilities](#step-03--establish-mandatory-core-responsibilities) | Not started | Pending |
 | 4 | [Test mandatory Core availability](#step-04--test-mandatory-core-availability) | Not started | Pending |
 | 5 | [Enable package test discovery](#step-05--enable-package-test-discovery) | Not started | Pending |
@@ -182,7 +182,7 @@ The progress tracker records current status; future steps remain **not started**
 
 ### Step 01 completion record
 
-**Completed:** 2026-10-09. **Next:** Step 02 — Test package loading; not started. The implementation/testing pair remains incomplete until Step 02 is reviewed and verified.
+**Completed:** 2026-10-09. Its testing step was completed on 2026-10-13; see the [Step 02 completion record](#step-02-completion-record). The first implementation/testing pair is now complete.
 
 **Implementation guide:** [Step 01 — Establish the package loader](../../../implementations/step-2-core-foundation-and-access-management/step-01-establish-the-package-loader.md).
 
@@ -206,9 +206,32 @@ The progress tracker records current status; future steps remain **not started**
 
 **Type:** Tests for Step 01. **Prerequisite:** Its implementation diff and immediate checks accepted.
 
-**New or extended coverage:** Create boot tests that resolve a Core class and exercise its provider binding. Detect duplicate registration through observable registration behavior. Exercise boot without optional module tables and with cached configuration where supported; retain existing platform smoke coverage.
+**New or extended coverage:** Create package-owned boot tests that resolve a Core class and verify actual provider registration and initialized package metadata. Core currently has no business-service binding; do not introduce one solely for testing. Detect duplicate declarations and registered instances. Exercise boot independent of database-backed activation state and cached boot in a fresh process; retain existing platform regression. Include narrowly scoped Composer development autoloading, PHPUnit discovery, and Pest base-class wiring while preserving root safety checks.
 
 **Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
+
+### Step 02 completion record
+
+**Completed:** 2026-10-13. **Pair status:** Steps 01–02 complete. **Next:** Step 03 — Establish mandatory Core responsibilities; not started.
+
+**Study lesson:** [Step 02 — Test package loading](../../../implementations/step-2-core-foundation-and-access-management/step-02-test-package-loading.md).
+
+**Review and verification:** The developer supplied the Step 02 diff and confirmed that the step is completed and all tests passed. The package-owned files and runner wiring were inspected against the current checkout and the lesson; no blocking functional finding was identified. This completion records developer-reported passing results, not an independently rerun suite. Detailed command logs, discovery listings, test counts, and separate formatting results were not supplied in this message.
+
+**Implemented changes and decisions:**
+
+- Loader tests live at `plugins/islamdev/core/tests/Feature/PackageLoading/CoreServiceProviderTest.php`; their support class and executable boot fixture live in Core's `tests/Helpers/`. No existing root infrastructure test or support code was moved.
+- Core's Composer `autoload-dev` maps `IslamDev\Core\Tests\` to `tests/`. Root Composer's existing development manifest merging supplies that mapping; no additional runtime service or test-only binding was added.
+- Root PHPUnit adds one explicit `CorePackageLoader` file suite. Existing Unit/Feature suites and `bootstrap="tests/bootstrap.php"` remain intact.
+- Root Pest binds the loader directory to the existing `Tests\TestCase`, preserving the original root Feature binding. Full package discovery and a shared Core bootstrap remain Step 05 work.
+- `CoreLoaderProbe` starts actual PHP subprocesses with a 30-second timeout. Each probe owns private configuration, service, package, route, and event cache paths under a unique `/work/core-loader-*` directory, removed through `finally` cleanup.
+- The executable fixture includes the unchanged root environment safety bootstrap before loading the real application. The database-manager guard is installed before provider registration and denies configured database-driver connection creation. Successful inspection establishes startup independence from database-backed activation state through that manager; it does not replace real tenancy/database isolation coverage or prove arbitrary direct-PDO behavior.
+- Tests verify a booted application, container resolution of a Core class, actual registered provider metadata named `core`, one explicit/effective declaration, and one registered instance. Declaration counts catch duplicates that Laravel's provider deduplication could otherwise hide. Nwidart must no longer be autoloadable.
+- Cached coverage generates a private configuration cache, then consumes it in a separate process. The inspection process is guarded; Laravel's internal fresh application used by `config:cache` is not claimed to share the fixture's guard. Shared worker cache files remain untouched.
+- The test layout adapts the inspected Aureus revision `070cacc4ec39939ac3ddbf3f62cbad8bbd0000a9`: package-owned Feature tests and development namespaces, explicit root discovery/Pest binding, and package-owned helpers. It does not import ERP installation, global installed-plugin flags, destructive bootstrap routines, or company assumptions. Source links and inspection details remain in the study lesson.
+- Steps 19–24 retain responsibility for moving tenancy infrastructure application tests and relevant support with the code they exercise. Environment-level tooling remains at the root where appropriate.
+
+**Scope note:** The supplied diff also changes `playground.php` for local experimentation. It is not loader-test coverage or a new Core capability, and is excluded from this step's completion scope. Formatting-only differences in the supplied PHP/XML do not change the tested behavior; the project's Pint requirement still applies to changed PHP.
 
 ### Step 03 — Establish mandatory Core responsibilities
 
@@ -236,7 +259,7 @@ The progress tracker records current status; future steps remain **not started**
 
 **Affected areas:** Core test namespace, `phpunit.xml`, `tests/Pest.php`, `tests/bootstrap.php`, and package development autoloading.
 
-**Work:** Add Core Unit/Feature discovery and the required application TestCase binding. Preserve the existing isolated infrastructure bootstrap. Move only initial package-loading tests into Core; leave the larger infrastructure test move for steps 19–24. Ensure no suite runs the same file twice.
+**Work:** Expand the narrow loader-file discovery established in Step 02 to full Core Unit/Feature discovery and shared bootstrap with the required application TestCase binding. Preserve the existing isolated infrastructure safety checks. Loader tests and their helpers already reside in Core; do not move or duplicate them. Replace overlapping single-file discovery when introducing broader suites so each test runs once. Leave the tenancy infrastructure application test/support moves for steps 19–24; keep environment-level tooling at the root where appropriate.
 
 **Acceptance:** A focused Core test and a root infrastructure test both execute through the normal runner; filtering and bootstrap protections continue to work.
 
@@ -246,7 +269,7 @@ The progress tracker records current status; future steps remain **not started**
 
 **Type:** Tests for Step 05. **Prerequisite:** Its implementation diff and immediate checks accepted.
 
-**New or extended coverage:** Add a small meaningful Core application smoke test using the package namespace. Verify test listing includes it exactly once and still includes the root suite. Exercise the existing test-environment guard rather than inventing a second harness.
+**New or extended coverage:** Add a small meaningful Core application smoke test using the package namespace. Verify full Core discovery and shared bootstrap include the existing loader tests and new smoke test exactly once, and retain the root suite. Reuse existing loader coverage rather than duplicating it. Exercise the existing test-environment guard rather than inventing a second harness.
 
 **Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
 
