@@ -96,7 +96,7 @@ Identify existing behavior, affected files, installed package versions, dependen
 
 ### B. Generate One Implementation File
 
-Write the current step's file in `implementations/{feature-name}/` as a study lesson that guides the developer through implementing and understanding the code. Follow the natural order a developer would write and connect the implementation. Introduce concepts when they become relevant, explain the supplied code and its purpose, and give advanced concepts more depth. Include complete, copy-ready code, exact paste locations, every required command, and expected results so the same lesson supports both studying and direct implementation. This applies to implementation and dedicated testing steps.
+Write the current step's file in `implementations/{feature-name}/` with complete, copy-ready final contents for every file created or modified, each in a code block labeled with its exact path and create/replace instruction. Present files and commands in the logical, natural order a developer would implement them. Include only explanations needed to apply and verify the changes correctly; do not write a study lesson or explain basic syntax. Include every required setup, formatting, verification, and cleanup command and its expected result. This applies to implementation and dedicated testing steps.
 
 Then stop and wait for the developer's implementation. Do not execute the instructions, modify other files, or generate the next step.
 
@@ -130,32 +130,30 @@ Each file must stand alone and contain:
 
 1. **Step and objective:** its number, purpose, and link to the approved feature milestone.
 2. **Prerequisites and current behavior:** what already exists and which previous results it depends on.
-3. **Affected files:** exact paths and whether to create the file, replace its entire contents, or replace a precisely identified block.
-4. **Implementation lesson:** a guided study lesson in natural developer coding order, explaining all supplied code and relevant concepts, with greater depth for advanced topics, complete copy-ready code, all required commands, and useful checkpoints, following existing conventions.
+3. **Affected files:** exact paths and explicit instructions to create, replace the entire file, or delete it.
+4. **Implementation:** complete final file contents in code blocks, ordered as a developer would naturally create and connect them, with all required commands and necessary explanations only.
 5. **Expected output:** observable behavior when the step works.
 6. **Immediate verification:** existing focused regression tests and manual checks for implementation steps; new or updated focused tests, execution commands, and expected results for testing steps.
 7. **Failure handling:** relevant pitfalls, cleanup, and any destructive commands clearly identified.
 8. **Completion criteria and review handoff:** what diff and verification evidence the developer should provide before advancing.
 
-### Study Lesson and Natural Implementation Order
+### Natural Implementation Order
 
-- Organize the document around the sequence of actions a developer would naturally take, rather than grouping all file contents or commands together. Respect dependencies: prepare prerequisites before using them, introduce files before referencing them, and run checks when the required changes are ready.
-- Use numbered sections that guide both learning and implementation. Before each meaningful action, explain what the developer is about to build, the concepts needed to understand it, and why it belongs at that point. Place the relevant complete code or command beside its explanation.
-- Explain all code supplied in the lesson: imports and namespaces, classes and methods, arguments and return values, configuration, registration, control flow, setup commands, and test assertions. Explain straightforward parts concisely or together; give advanced mechanisms, lifecycle interactions, isolation boundaries, and non-obvious failure handling enough detail to understand how and why they work. Do not leave a code block unexplained or substitute a source link for its explanation.
-- Connect explanations to the actual implementation. Show how files and components interact, how execution or data flows through them, and what breaks if an important dependency or ordering rule is missed. Keep the teaching within the current step's scope.
-- Add checkpoints at meaningful transitions so the developer knows what should now exist or work before continuing. Explain any temporary broken state and exactly when the application can safely be run again.
-- Keep setup, edits, dependency updates, registration, verification, and cleanup in the order required by the actual step. Do not impose a fixed template when a different sequence is more natural for that task.
-- The required contents above are a coverage checklist, not a mandatory section order. Introduce paths and create/replace/insert instructions where the developer uses them; place supporting inventories and references where they do not interrupt the walkthrough.
+- Order files and commands by their dependencies and the actual developer workflow: prerequisites and setup, files that other code depends on, integration and registration, verification, then cleanup. Adapt this order to the current step.
+- Introduce each file with its exact path and an unambiguous create or replace instruction. Put its complete final contents immediately afterward in a correctly labeled code block.
+- Keep explanations limited to necessary prerequisites, non-obvious decisions, execution order, failure handling, and expected results. Do not add teaching sections, basic syntax explanations, or line-by-line commentary.
+- Identify any temporary broken state and when it is safe to run the application again. Include meaningful checks where needed without interrupting the implementation with repeated summaries.
+- The required contents above are a coverage checklist, not a mandatory section order. Keep supporting inventories and references from interrupting the implementation sequence.
 
-### Complete Code for Study and Copying
+### Complete Code and Necessary Explanations
 
-- Include all working code added or changed in this step: imports, namespaces, registration, configuration, supporting files, and, for the dedicated testing step, complete test code and test setup. Do not use pseudocode, TODOs, omitted sections, or instructions such as "implement the remaining logic" or "repeat for the other files".
-- Give the complete contents of every new file. For existing files, prefer the complete final file when practical; otherwise provide an exact existing block to locate and its complete replacement, or a unique insertion anchor with an explicit before/after instruction. Never make the developer guess where to paste code or merge disconnected fragments. Do not use a diff as the only copy-ready implementation.
-- Include every setup, generation, migration, build, formatting, and verification command needed for the step, with the working directory or container and expected result. Clearly distinguish commands from file contents and explain how generated files relate to the supplied code.
+- Supply complete working code for every file created or modified in the current step, including configuration, registration, supporting files, and dedicated test code/setup. Give the full final contents of existing files as well as new files; do not substitute partial snippets, insertion instructions, or a diff for the complete file.
+- Keep each file's final contents together in a code block that can be copied directly. Do not split a file into teaching excerpts or require the developer to assemble fragments.
+- Do not use pseudocode, TODOs, omitted sections, or instructions such as "implement the remaining logic" or "repeat for the other files". Identify file deletions explicitly. For generated artifacts such as lock files, provide the exact regeneration command rather than fabricated file contents.
+- Include every setup, generation, migration, build, formatting, verification, and cleanup command needed for the step, with the working directory or container and expected result. Clearly separate commands from file contents and state how generated files relate to the supplied final code.
 - The developer must be able to complete the step by following the document in order, without inventing missing code, discovering undocumented setup, or depending on a future step. Previously verified steps may be listed as prerequisites rather than repeated.
 - Resolve missing information that affects correctness before generating the file. For secrets or environment-specific inputs, provide a concrete generation or configuration instruction; never invent credentials or present unresolved placeholders as working code.
-- Keep complete code blocks easy to find and copy without extracting code from prose or assembling unexplained fragments. If an explanation breaks a file into smaller teaching excerpts, also provide its complete final contents or the exact complete replacement blocks and insertion anchors required above. Clearly distinguish explanatory excerpts from code to apply.
-- Use as much explanation as understanding the current step requires, especially for advanced concepts. Avoid repeated summaries and unrelated tutorials, but do not prioritize brevity over teaching the supplied code. The lesson must leave no required implementation detail unfinished: explanations, complete working code, setup, verification, and cleanup must all be present.
+- Keep prose concise. Brevity must not remove complete code, required commands, necessary failure handling, or verification evidence requirements.
 
 Provide code only for the current step. Avoid unrelated refactoring, speculative abstractions, dependency changes outside the approved scope, and instructions that assume future steps already exist. Complete code is a requirement for the proposed implementation, not a claim that it has already been executed or verified.
 
