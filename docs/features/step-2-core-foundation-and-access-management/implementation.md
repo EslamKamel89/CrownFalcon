@@ -2,7 +2,7 @@
 
 ## Status and purpose
 
-**Status:** In progress. Step 01 — Establish the package loader is completed on 2026-10-09 following diff review and the developer's confirmation that all Step 01 tests passed. Step 02 — Test package loading is completed on 2026-10-13 following diff review and developer-confirmed passing tests. The first implementation/testing pair is complete; Step 03 — Establish mandatory Core responsibilities is next and remains not started. This is the detailed plan and progress record for roadmap milestone 2, not a set of executable implementation instructions. Step numbers below belong to this feature, not to the roadmap's twelve task numbers.
+**Status:** In progress. Step 01 — Establish the package loader is completed on 2026-10-09 following diff review and the developer's confirmation that all Step 01 tests passed. Step 02 — Test package loading is completed on 2026-10-13 following diff review and developer-confirmed passing tests. The first implementation/testing pair is complete. Step 03 — Establish mandatory Core responsibilities is completed on 2026-10-13 following diff review and developer-confirmed passing tests; Step 04 — Test mandatory Core availability is next and remains not started. The second implementation/testing pair is incomplete. This is the detailed plan and progress record for roadmap milestone 2, not a set of executable implementation instructions. Step numbers below belong to this feature, not to the roadmap's twelve task numbers.
 
 Build a usable mandatory Core that owns the existing infrastructure, provides shared tenant provisioning, operates tenants across configured database servers, and supports isolated platform and tenant administration. Establish configurable multilingual localization and RTL/LTR support early, before authentication and administration screens. Complete the foundation before optional module management. Website and Blog are later adaptations of Aureus ERP plugins, with `Blog → Website`; neither is needed here.
 
@@ -93,7 +93,7 @@ Update status only from reviewed implementation and verification evidence. Use *
 | ---- | --------- | ------ | --------------------- |
 | 1 | [Establish the package loader](#step-01--establish-the-package-loader) | Completed — 2026-10-09 | [Completion record](#step-01-completion-record) |
 | 2 | [Test package loading](#step-02--test-package-loading) | Completed — 2026-10-13 | [Completion record](#step-02-completion-record) |
-| 3 | [Establish mandatory Core responsibilities](#step-03--establish-mandatory-core-responsibilities) | Not started | Pending |
+| 3 | [Establish mandatory Core responsibilities](#step-03--establish-mandatory-core-responsibilities) | Completed — 2026-10-13 | [Completion record](#step-03-completion-record) |
 | 4 | [Test mandatory Core availability](#step-04--test-mandatory-core-availability) | Not started | Pending |
 | 5 | [Enable package test discovery](#step-05--enable-package-test-discovery) | Not started | Pending |
 | 6 | [Test package discovery and bootstrap](#step-06--test-package-discovery-and-bootstrap) | Not started | Pending |
@@ -212,7 +212,7 @@ The progress tracker records current status; future steps remain **not started**
 
 ### Step 02 completion record
 
-**Completed:** 2026-10-13. **Pair status:** Steps 01–02 complete. **Next:** Step 03 — Establish mandatory Core responsibilities; not started.
+**Completed:** 2026-10-13. **Pair status:** Steps 01–02 complete. Step 03 was subsequently completed; see its [completion record](#step-03-completion-record).
 
 **Study lesson:** [Step 02 — Test package loading](../../../implementations/step-2-core-foundation-and-access-management/step-02-test-package-loading.md).
 
@@ -244,6 +244,25 @@ The progress tracker records current status; future steps remain **not started**
 **Acceptance:** Core is available before any tenant or optional-module state exists and has no dependency on Website/Blog. Package registration stays separate from Filament registration.
 
 **Immediate checks:** Run the existing focused checks for the affected areas and demonstrate the acceptance behavior. New coverage is delivered separately in Step 04.
+
+### Step 03 completion record
+
+**Completed:** 2026-10-13. **Next:** Step 04 — Test mandatory Core availability; not started. Step 03's implementation is accepted; the Steps 03–04 pair remains incomplete until its dedicated testing step is reviewed and verified.
+
+**Implementation lesson:** [Step 03 — Establish mandatory Core responsibilities](../../../implementations/step-2-core-foundation-and-access-management/step-03-establish-mandatory-core-responsibilities.md).
+
+**Review and verification:** The supplied diff matches the two provider files in the current checkout and the intended implementation. No blocking functional finding was identified. The developer confirmed Step 03 is completed and all tests passed. This records developer-reported results; the assistant did not rerun the suite. Detailed command outputs, test counts, and separate Pint results were not supplied in this message.
+
+**Implemented changes and decisions:**
+
+- Added abstract `IslamDev\Core\PackageServiceProvider` inside mandatory Core. It extends Spatie's provider without overriding registration, boot, resource processing, or lifecycle hooks.
+- `CoreServiceProvider` now extends the package-owned shared base. It declares `public const string NAME = 'core'` and passes `self::NAME` to its existing `configurePackage()` method; the configured metadata name remains unchanged.
+- The abstract base is an inheritance boundary, not an additional registered provider or business service. Existing single, unconditional registration of the concrete Core provider remains the startup convention.
+- Reused the existing internal Security, Tenancy, Module Management, Settings, and Localization organization. No empty service abstractions or separate mandatory foundation packages were introduced.
+- No activation-state query, optional-module table, dependency on Website/Blog, additional application binding, or Filament plugin was added. Migration/resource registration and application behavior moves remain in their scheduled steps.
+- This applies the shared-provider organization researched in Aureus revision `070cacc4ec39939ac3ddbf3f62cbad8bbd0000a9`, while retaining the installed Spatie lifecycle rather than copying Aureus's global installed-state gates or custom lifecycle overrides. The lesson contains pinned source links.
+
+Existing loader coverage remains the immediate regression baseline. New central/fresh-install/tenant-context mandatory-Core coverage belongs to Step 04; passing existing tests does not mark that future testing step complete. Formatting in the supplied PHP differs from the lesson, without changing behavior; the project's Pint requirement remains applicable.
 
 ### Step 04 — Test mandatory Core availability
 

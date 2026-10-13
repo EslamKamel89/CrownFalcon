@@ -3,12 +3,10 @@
 namespace IslamDev\Core;
 
 use Spatie\LaravelPackageTools\Package;
-use Spatie\LaravelPackageTools\PackageServiceProvider;
 
-class CoreServiceProvider extends PackageServiceProvider
-{
-    public function configurePackage(Package $package): void
-    {
-        $package->name('core');
+class CoreServiceProvider extends PackageServiceProvider {
+    public const string NAME = 'core';
+    public function configurePackage(Package $package): void {
+        $package->name(self::NAME);
     }
 }
