@@ -8,5 +8,10 @@
         "psr-4": {
             "IslamDev\\Core\\": "src/"
         }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "IslamDev\\Core\\Tests\\": "tests/"
+        }
     }
 }

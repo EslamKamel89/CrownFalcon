@@ -3,14 +3,14 @@
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Storage;
 
-require __DIR__.'/vendor/autoload.php';
+require __DIR__ . '/vendor/autoload.php';
 
-$app = require __DIR__.'/bootstrap/app.php';
-$app->make(Kernel::class)->bootstrap();
+$app = require __DIR__ . '/bootstrap/app.php';
+$kernel = $app->make(Kernel::class);
+$kernel->bootstrap();
 
 //
-$platform = config('domains.platform');
-dump($platform);
+prd($kernel->call('route:list'));
 
 /*
 docker-compose exec app php playground.php
