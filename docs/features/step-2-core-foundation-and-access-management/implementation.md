@@ -2,7 +2,7 @@
 
 ## Status and purpose
 
-**Status:** In progress. Step 01 — Establish the package loader is completed on 2026-10-09 following diff review and the developer's confirmation that all Step 01 tests passed. Step 02 — Test package loading is completed on 2026-10-13 following diff review and developer-confirmed passing tests. The first implementation/testing pair is complete. Step 03 — Establish mandatory Core responsibilities is completed on 2026-10-13 following diff review and developer-confirmed passing tests; Step 04 — Test mandatory Core availability is next and remains not started. The second implementation/testing pair is incomplete. This is the detailed plan and progress record for roadmap milestone 2, not a set of executable implementation instructions. Step numbers below belong to this feature, not to the roadmap's twelve task numbers.
+**Status:** In progress. Step 01 — Establish the package loader is completed on 2026-10-09 following diff review and the developer's confirmation that all Step 01 tests passed. Step 02 — Test package loading is completed on 2026-10-13 following diff review and developer-confirmed passing tests. The first implementation/testing pair is complete. Step 03 — Establish mandatory Core responsibilities is completed on 2026-10-13 following diff review and developer-confirmed passing tests; Step 04 — Test mandatory Core availability is completed on 2026-10-13 following diff review and supplied full-suite evidence: 118 tests passed with 2,877 assertions. Steps 01–04 and both implementation/testing pairs are complete; Step 05 — Enable package test discovery is next and remains not started. This is the detailed plan and progress record for roadmap milestone 2, not a set of executable implementation instructions. Step numbers below belong to this feature, not to the roadmap's twelve task numbers.
 
 Build a usable mandatory Core that owns the existing infrastructure, provides shared tenant provisioning, operates tenants across configured database servers, and supports isolated platform and tenant administration. Establish configurable multilingual localization and RTL/LTR support early, before authentication and administration screens. Complete the foundation before optional module management. Website and Blog are later adaptations of Aureus ERP plugins, with `Blog → Website`; neither is needed here.
 
@@ -94,7 +94,7 @@ Update status only from reviewed implementation and verification evidence. Use *
 | 1 | [Establish the package loader](#step-01--establish-the-package-loader) | Completed — 2026-10-09 | [Completion record](#step-01-completion-record) |
 | 2 | [Test package loading](#step-02--test-package-loading) | Completed — 2026-10-13 | [Completion record](#step-02-completion-record) |
 | 3 | [Establish mandatory Core responsibilities](#step-03--establish-mandatory-core-responsibilities) | Completed — 2026-10-13 | [Completion record](#step-03-completion-record) |
-| 4 | [Test mandatory Core availability](#step-04--test-mandatory-core-availability) | Not started | Pending |
+| 4 | [Test mandatory Core availability](#step-04--test-mandatory-core-availability) | Completed — 2026-10-13 | [Completion record](#step-04-completion-record) |
 | 5 | [Enable package test discovery](#step-05--enable-package-test-discovery) | Not started | Pending |
 | 6 | [Test package discovery and bootstrap](#step-06--test-package-discovery-and-bootstrap) | Not started | Pending |
 | 7 | [Establish Core translations and language conventions](#step-07--establish-core-translations-and-language-conventions) | Not started | Pending |
@@ -247,7 +247,7 @@ The progress tracker records current status; future steps remain **not started**
 
 ### Step 03 completion record
 
-**Completed:** 2026-10-13. **Next:** Step 04 — Test mandatory Core availability; not started. Step 03's implementation is accepted; the Steps 03–04 pair remains incomplete until its dedicated testing step is reviewed and verified.
+**Completed:** 2026-10-13. Its dedicated testing step is also completed; see the [Step 04 completion record](#step-04-completion-record). The Steps 03–04 pair is complete.
 
 **Implementation lesson:** [Step 03 — Establish mandatory Core responsibilities](../../../implementations/step-2-core-foundation-and-access-management/step-03-establish-mandatory-core-responsibilities.md).
 
@@ -271,6 +271,25 @@ Existing loader coverage remains the immediate regression baseline. New central/
 **New or extended coverage:** Create tests for central boot, fresh-install boot before optional tables, and tenant boot using existing fixtures. Verify Core services remain available across context changes without consulting optional activation state.
 
 **Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
+
+### Step 04 completion record
+
+**Completed:** 2026-10-13. **Pair status:** Steps 03–04 complete; Steps 01–04 are complete overall. **Next:** Step 05 — Enable package test discovery; not started.
+
+**Implementation instructions:** [Step 04 — Test mandatory Core availability](../../../implementations/step-2-core-foundation-and-access-management/step-04-test-mandatory-core-availability.md).
+
+**Reviewed changes:** Extended Core's existing `tests/Feature/PackageLoading/CoreServiceProviderTest.php` with two cases; retained both original fresh-process loader cases and all existing root tests. The supplied diff matches the inspected checkout. Review found no blocking issues.
+
+**Coverage established:**
+
+- Central application boot registers the concrete Core provider through the shared abstract package-provider base. The abstract base itself is not an additional registered provider, and Core's identity remains `core`.
+- Real PostgreSQL central → tenant A → tenant B → central transitions verify both the default connection and the database reached by an actual query. The same Core provider remains registered exactly once with unchanged package metadata throughout.
+- Existing fresh-process coverage remains passing for startup without database-backed activation state through Laravel's database manager and cached boot in a separate process. No application binding or service was added solely for testing.
+- Existing tenant fixtures own the two deterministic labels and their generated databases/logins; `finally` cleanup remains active, with the root TestCase teardown as a fallback. No existing infrastructure tests/support were moved and no discovery or safety-bootstrap changes were needed.
+
+**Supplied verification evidence:** The developer ran `docker compose -f docker-compose.testing.yaml run --rm tests php artisan test --fail-on-skipped`. The pasted output reports **118 tests passed, 2,877 assertions, 26.34 seconds**, including all four Core cases, root environment safeguards, real PostgreSQL/Redis platform/provisioning/isolation checks, queue/worker checks, and routing/Nginx coverage. No failed or skipped tests were shown. The subsequent testing-project `down --volumes --remove-orphans` output confirms removal of its containers, volumes, and network.
+
+These are reviewed developer-supplied execution results, not an assistant rerun. Separate Pint output and the additional `check-infrastructure.sh` startup/persistence harness output were not supplied; do not claim either from the suite transcript. The suite and diff support acceptance of Step 04 and completion of the pair. Full Core Unit/Feature discovery and shared bootstrap remain Step 05; loader tests already reside in Core.
 
 ### Step 05 — Enable package test discovery
 
