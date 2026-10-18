@@ -2,7 +2,7 @@
 
 ## Status and purpose
 
-**Status:** In progress. Step 01 — Establish the package loader is completed on 2026-10-09 following diff review and the developer's confirmation that all Step 01 tests passed. Step 02 — Test package loading is completed on 2026-10-13 following diff review and developer-confirmed passing tests. The first implementation/testing pair is complete. Step 03 — Establish mandatory Core responsibilities is completed on 2026-10-13 following diff review and developer-confirmed passing tests; Step 04 — Test mandatory Core availability is completed on 2026-10-13 following diff review and supplied full-suite evidence: 118 tests passed with 2,877 assertions. Steps 01–04 and both implementation/testing pairs are complete. Step 05 — Enable package test discovery is completed on 2026-10-18 following diff review and developer-confirmed passing checks. Step 06 — Test package discovery and bootstrap is next and remains not started; the Steps 05–06 pair is incomplete. This is the detailed plan and progress record for roadmap milestone 2, not a set of executable implementation instructions. Step numbers below belong to this feature, not to the roadmap's twelve task numbers.
+**Status:** In progress. Step 01 — Establish the package loader is completed on 2026-10-09 following diff review and the developer's confirmation that all Step 01 tests passed. Step 02 — Test package loading is completed on 2026-10-13 following diff review and developer-confirmed passing tests. The first implementation/testing pair is complete. Step 03 — Establish mandatory Core responsibilities is completed on 2026-10-13 following diff review and developer-confirmed passing tests; Step 04 — Test mandatory Core availability is completed on 2026-10-13 following diff review and supplied full-suite evidence: 118 tests passed with 2,877 assertions. Steps 01–04 and both implementation/testing pairs are complete. Step 05 — Enable package test discovery is completed on 2026-10-18 following diff review and developer-confirmed passing checks. Step 06 — Test package discovery and bootstrap is completed on 2026-10-18 following diff review and developer-confirmed passing checks. Steps 01–06 and the first three implementation/testing pairs are complete; Step 07 — Establish Core translations and language conventions is next and remains not started. This is the detailed plan and progress record for roadmap milestone 2, not a set of executable implementation instructions. Step numbers below belong to this feature, not to the roadmap's twelve task numbers.
 
 Build a usable mandatory Core that owns the existing infrastructure, provides shared tenant provisioning, operates tenants across configured database servers, and supports isolated platform and tenant administration. Establish configurable multilingual localization and RTL/LTR support early, before authentication and administration screens. Complete the foundation before optional module management. Website and Blog are later adaptations of Aureus ERP plugins, with `Blog → Website`; neither is needed here.
 
@@ -96,7 +96,7 @@ Update status only from reviewed implementation and verification evidence. Use *
 | 3 | [Establish mandatory Core responsibilities](#step-03--establish-mandatory-core-responsibilities) | Completed — 2026-10-13 | [Completion record](#step-03-completion-record) |
 | 4 | [Test mandatory Core availability](#step-04--test-mandatory-core-availability) | Completed — 2026-10-13 | [Completion record](#step-04-completion-record) |
 | 5 | [Enable package test discovery](#step-05--enable-package-test-discovery) | Completed — 2026-10-18 | [Completion record](#step-05-completion-record) |
-| 6 | [Test package discovery and bootstrap](#step-06--test-package-discovery-and-bootstrap) | Not started | Pending |
+| 6 | [Test package discovery and bootstrap](#step-06--test-package-discovery-and-bootstrap) | Completed — 2026-10-18 | [Completion record](#step-06-completion-record) |
 | 7 | [Establish Core translations and language conventions](#step-07--establish-core-translations-and-language-conventions) | Not started | Pending |
 | 8 | [Test translation loading and fallback](#step-08--test-translation-loading-and-fallback) | Not started | Pending |
 | 9 | [Establish locale resolution and guest preference persistence](#step-09--establish-locale-resolution-and-guest-preference-persistence) | Not started | Pending |
@@ -305,7 +305,7 @@ These are reviewed developer-supplied execution results, not an assistant rerun.
 
 ### Step 05 completion record
 
-**Completed:** 2026-10-18. **Next:** Step 06 — Test package discovery and bootstrap; not started. Steps 01–05 are complete; the Steps 05–06 implementation/testing pair remains incomplete.
+**Completed:** 2026-10-18. Its dedicated testing step is also completed; see the [Step 06 completion record](#step-06-completion-record). The Steps 05–06 pair is complete.
 
 **Implementation instructions:** [Step 05 — Enable package test discovery](../../../implementations/step-2-core-foundation-and-access-management/step-05-enable-package-test-discovery.md).
 
@@ -322,7 +322,7 @@ These are reviewed developer-supplied execution results, not an assistant rerun.
 - Coverage-source configuration now includes `plugins/islamdev/core/src` alongside `app`. This adds source eligibility, not a coverage dependency or a claim that coverage was measured.
 - Loader tests and their helpers stay in Core. No existing infrastructure tests/support or Docker/Nginx tooling moved. Tenancy application tests and relevant support still move with their production behavior in steps 19–24; environment-level tools remain at the root where appropriate.
 
-Dedicated verification of broader discovery, shared bootstrap, and a meaningful package smoke test belongs to Step 06. Passing Step 05 checks does not complete that future testing step. Formatting-only differences in the supplied PHP do not change behavior; the project Pint requirement remains applicable.
+Dedicated verification of broader discovery, shared bootstrap, and a meaningful package smoke test was subsequently completed in [Step 06](#step-06-completion-record). Formatting-only differences in the supplied PHP do not change behavior; the project Pint requirement remains applicable.
 
 ### Step 06 — Test package discovery and bootstrap
 
@@ -331,6 +331,25 @@ Dedicated verification of broader discovery, shared bootstrap, and a meaningful 
 **New or extended coverage:** Add a small meaningful Core application smoke test using the package namespace. Verify full Core discovery and shared bootstrap include the existing loader tests and new smoke test exactly once, and retain the root suite. Reuse existing loader coverage rather than duplicating it. Exercise the existing test-environment guard rather than inventing a second harness.
 
 **Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
+
+### Step 06 completion record
+
+**Completed:** 2026-10-18. **Pair status:** Steps 05–06 complete; Steps 01–06 and the first three pairs are complete overall. **Next:** Step 07 — Establish Core translations and language conventions; not started.
+
+**Implementation instructions:** [Step 06 — Test package discovery and bootstrap](../../../implementations/step-2-core-foundation-and-access-management/step-06-test-package-discovery-and-bootstrap.md).
+
+**Review and verification:** The supplied three-file diff matches the inspected checkout and the intended coverage. No blocking functional finding was identified. The developer confirmed completion and that all checks passed. This records developer-reported results, not an independently rerun suite. Detailed execution logs, current test/assertion counts, discovery listings, Pint output, and harness output were not supplied in this message; do not promote the guide's predicted counts to measured results.
+
+**Implemented coverage and decisions:**
+
+- Added package-owned `tests/Feature/Bootstrap/CoreApplicationTest.php`: asserts the broader Core Feature binding supplies `IslamDev\Core\Tests\TestCase`, then serves the existing named `platform.home` route successfully. Its location outside PackageLoading exercises the expanded discovery/binding rather than duplicating the loader scenarios.
+- Added package-owned `tests/Unit/Bootstrap/CoreTestDiscoveryTest.php`: verifies a plain Unit context without Core's application base, then launches the real default runner with `--list-tests-xml`. Listing does not execute test bodies, preventing recursive test execution.
+- The discovery case parses PHPUnit XML, expects the existing four loader cases, one package application smoke case, one discovery case, and the existing root Feature example once each. It also checks all listed method IDs for duplicates. These explicit fixture expectations must be reviewed when the referenced test classes change; do not silently weaken them.
+- The discovery subprocess has a 30-second timeout; its unique `/work/core-discovery-*` listing is deleted in `finally`. DOM parsing disables network access through `LIBXML_NONET`. No custom discovery implementation or application binding was added.
+- Added package-owned `tests/Unit/Bootstrap/CoreBootstrapSafetyTest.php`: two bounded subprocess cases exercise the real package bootstrap and existing root guard. They reject development `APP_ENV` and a `DB_URL` override; combined stdout/stderr must not disclose the supplied URL password.
+- All three files use the Core test namespace and existing development autoloading. The four loader tests, shared bootstrap, base classes, runner configuration, root tests, and infrastructure support remain unchanged. No dependency or production-code change was needed.
+
+The added coverage completes the discovery/shared-bootstrap pair without moving tenancy infrastructure tests or introducing new business services. The planned next work is translations/language conventions in Step 07; this record does not claim localization is implemented.
 
 ### Step 07 — Establish Core translations and language conventions
 
