@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
-         bootstrap="tests/bootstrap.php"
+         bootstrap="plugins/islamdev/core/tests/bootstrap.php"
          colors="true"
 >
     <testsuites>
@@ -11,13 +11,17 @@
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
         </testsuite>
-         <testsuite name="CorePackageLoader">
-            <file>plugins/islamdev/core/tests/Feature/PackageLoading/CoreServiceProviderTest.php</file>
+        <testsuite name="CoreUnit">
+            <directory>plugins/islamdev/core/tests/Unit</directory>
+        </testsuite>
+        <testsuite name="CoreFeature">
+            <directory>plugins/islamdev/core/tests/Feature</directory>
         </testsuite>
     </testsuites>
     <source>
         <include>
             <directory>app</directory>
+            <directory>plugins/islamdev/core/src</directory>
         </include>
     </source>
     <!-- <php>

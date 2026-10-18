@@ -2,7 +2,7 @@
 
 ## Status and purpose
 
-**Status:** In progress. Step 01 — Establish the package loader is completed on 2026-10-09 following diff review and the developer's confirmation that all Step 01 tests passed. Step 02 — Test package loading is completed on 2026-10-13 following diff review and developer-confirmed passing tests. The first implementation/testing pair is complete. Step 03 — Establish mandatory Core responsibilities is completed on 2026-10-13 following diff review and developer-confirmed passing tests; Step 04 — Test mandatory Core availability is completed on 2026-10-13 following diff review and supplied full-suite evidence: 118 tests passed with 2,877 assertions. Steps 01–04 and both implementation/testing pairs are complete; Step 05 — Enable package test discovery is next and remains not started. This is the detailed plan and progress record for roadmap milestone 2, not a set of executable implementation instructions. Step numbers below belong to this feature, not to the roadmap's twelve task numbers.
+**Status:** In progress. Step 01 — Establish the package loader is completed on 2026-10-09 following diff review and the developer's confirmation that all Step 01 tests passed. Step 02 — Test package loading is completed on 2026-10-13 following diff review and developer-confirmed passing tests. The first implementation/testing pair is complete. Step 03 — Establish mandatory Core responsibilities is completed on 2026-10-13 following diff review and developer-confirmed passing tests; Step 04 — Test mandatory Core availability is completed on 2026-10-13 following diff review and supplied full-suite evidence: 118 tests passed with 2,877 assertions. Steps 01–04 and both implementation/testing pairs are complete. Step 05 — Enable package test discovery is completed on 2026-10-18 following diff review and developer-confirmed passing checks. Step 06 — Test package discovery and bootstrap is next and remains not started; the Steps 05–06 pair is incomplete. This is the detailed plan and progress record for roadmap milestone 2, not a set of executable implementation instructions. Step numbers below belong to this feature, not to the roadmap's twelve task numbers.
 
 Build a usable mandatory Core that owns the existing infrastructure, provides shared tenant provisioning, operates tenants across configured database servers, and supports isolated platform and tenant administration. Establish configurable multilingual localization and RTL/LTR support early, before authentication and administration screens. Complete the foundation before optional module management. Website and Blog are later adaptations of Aureus ERP plugins, with `Blog → Website`; neither is needed here.
 
@@ -95,7 +95,7 @@ Update status only from reviewed implementation and verification evidence. Use *
 | 2 | [Test package loading](#step-02--test-package-loading) | Completed — 2026-10-13 | [Completion record](#step-02-completion-record) |
 | 3 | [Establish mandatory Core responsibilities](#step-03--establish-mandatory-core-responsibilities) | Completed — 2026-10-13 | [Completion record](#step-03-completion-record) |
 | 4 | [Test mandatory Core availability](#step-04--test-mandatory-core-availability) | Completed — 2026-10-13 | [Completion record](#step-04-completion-record) |
-| 5 | [Enable package test discovery](#step-05--enable-package-test-discovery) | Not started | Pending |
+| 5 | [Enable package test discovery](#step-05--enable-package-test-discovery) | Completed — 2026-10-18 | [Completion record](#step-05-completion-record) |
 | 6 | [Test package discovery and bootstrap](#step-06--test-package-discovery-and-bootstrap) | Not started | Pending |
 | 7 | [Establish Core translations and language conventions](#step-07--establish-core-translations-and-language-conventions) | Not started | Pending |
 | 8 | [Test translation loading and fallback](#step-08--test-translation-loading-and-fallback) | Not started | Pending |
@@ -274,7 +274,7 @@ Existing loader coverage remains the immediate regression baseline. New central/
 
 ### Step 04 completion record
 
-**Completed:** 2026-10-13. **Pair status:** Steps 03–04 complete; Steps 01–04 are complete overall. **Next:** Step 05 — Enable package test discovery; not started.
+**Completed:** 2026-10-13. **Pair status:** Steps 03–04 complete; Steps 01–04 are complete overall. Step 05 was subsequently completed; see its [completion record](#step-05-completion-record).
 
 **Implementation instructions:** [Step 04 — Test mandatory Core availability](../../../implementations/step-2-core-foundation-and-access-management/step-04-test-mandatory-core-availability.md).
 
@@ -289,7 +289,7 @@ Existing loader coverage remains the immediate regression baseline. New central/
 
 **Supplied verification evidence:** The developer ran `docker compose -f docker-compose.testing.yaml run --rm tests php artisan test --fail-on-skipped`. The pasted output reports **118 tests passed, 2,877 assertions, 26.34 seconds**, including all four Core cases, root environment safeguards, real PostgreSQL/Redis platform/provisioning/isolation checks, queue/worker checks, and routing/Nginx coverage. No failed or skipped tests were shown. The subsequent testing-project `down --volumes --remove-orphans` output confirms removal of its containers, volumes, and network.
 
-These are reviewed developer-supplied execution results, not an assistant rerun. Separate Pint output and the additional `check-infrastructure.sh` startup/persistence harness output were not supplied; do not claim either from the suite transcript. The suite and diff support acceptance of Step 04 and completion of the pair. Full Core Unit/Feature discovery and shared bootstrap remain Step 05; loader tests already reside in Core.
+These are reviewed developer-supplied execution results, not an assistant rerun. Separate Pint output and the additional `check-infrastructure.sh` startup/persistence harness output were not supplied; do not claim either from the suite transcript. The suite and diff support acceptance of Step 04 and completion of the pair. Full Core Unit/Feature discovery and shared bootstrap were subsequently established in [Step 05](#step-05-completion-record); loader tests remain in Core.
 
 ### Step 05 — Enable package test discovery
 
@@ -302,6 +302,27 @@ These are reviewed developer-supplied execution results, not an assistant rerun.
 **Acceptance:** A focused Core test and a root infrastructure test both execute through the normal runner; filtering and bootstrap protections continue to work.
 
 **Immediate checks:** Run the existing focused checks for the affected areas and demonstrate the acceptance behavior. New coverage is delivered separately in Step 06.
+
+### Step 05 completion record
+
+**Completed:** 2026-10-18. **Next:** Step 06 — Test package discovery and bootstrap; not started. Steps 01–05 are complete; the Steps 05–06 implementation/testing pair remains incomplete.
+
+**Implementation instructions:** [Step 05 — Enable package test discovery](../../../implementations/step-2-core-foundation-and-access-management/step-05-enable-package-test-discovery.md).
+
+**Review and verification:** The developer supplied the implementation diff and confirmed all Step 05 checks passed. The relevant files were inspected against the checkout and intended wiring; no blocking functional finding was identified. This records developer-reported passing checks, not an independently rerun suite. Detailed listings, execution logs, test counts, formatting output, and harness output were not supplied for this step. The Step 04 count of 118 tests / 2,877 assertions remains historical evidence, not a newly measured Step 05 result.
+
+**Implemented change index and decisions:**
+
+- Root `phpunit.xml` replaces the single-file `CorePackageLoader` suite with directory-based `CoreUnit` and `CoreFeature` suites. Existing root `Unit` and `Feature` suites remain, with no overlapping loader-file registration.
+- Added empty `plugins/islamdev/core/tests/Unit/` with `.gitkeep`. This establishes discovery for future Unit tests; it does not add Unit behavior coverage.
+- PHPUnit now enters through `plugins/islamdev/core/tests/bootstrap.php`. That file delegates directly to the unchanged root `tests/bootstrap.php`, preserving environment/workspace checks before Composer autoloading. The root guard remains environment-owned tooling rather than a copied second guard.
+- Core's fresh-process loader fixture now includes the same package bootstrap. Its provider observations, database-denial guard, private-cache behavior, and application-bootstrap path are otherwise unchanged.
+- Added abstract `IslamDev\Core\Tests\TestCase`, inheriting root `Tests\TestCase`. Core reuses existing safe application setup, real PostgreSQL checks, fixture ownership, and teardown without duplicating them.
+- Root Pest keeps root Feature tests on `Tests\TestCase` and binds all Core Feature tests to Core's base. Core Unit tests have no application-base binding by default. The existing package development namespace mapping remains sufficient; no dependency or Composer manifest change was required.
+- Coverage-source configuration now includes `plugins/islamdev/core/src` alongside `app`. This adds source eligibility, not a coverage dependency or a claim that coverage was measured.
+- Loader tests and their helpers stay in Core. No existing infrastructure tests/support or Docker/Nginx tooling moved. Tenancy application tests and relevant support still move with their production behavior in steps 19–24; environment-level tools remain at the root where appropriate.
+
+Dedicated verification of broader discovery, shared bootstrap, and a meaningful package smoke test belongs to Step 06. Passing Step 05 checks does not complete that future testing step. Formatting-only differences in the supplied PHP do not change behavior; the project Pint requirement remains applicable.
 
 ### Step 06 — Test package discovery and bootstrap
 

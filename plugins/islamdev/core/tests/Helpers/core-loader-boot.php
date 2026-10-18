@@ -9,7 +9,7 @@ use Illuminate\Foundation\Bootstrap\RegisterProviders;
 use IslamDev\Core\CoreServiceProvider;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
 
-require dirname(__DIR__, 5) . '/tests/bootstrap.php';
+require dirname(__DIR__) . '/bootstrap.php';
 
 $mode = $argv[1] ?? '';
 
