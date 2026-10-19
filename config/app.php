@@ -1,5 +1,7 @@
 <?php
 
+use IslamDev\Core\Localization\Services\LocaleConfiguration;
+
 return [
 
     /*
@@ -84,6 +86,20 @@ return [
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
 
+    'supported_locales' => LocaleConfiguration::registry([
+        [
+            'locale' => 'en',
+            'label' => 'English',
+            'native' => 'English',
+            'rtl' => false,
+        ],
+        [
+            'locale' => 'ar',
+            'label' => 'Arabic',
+            'native' => 'العربية',
+            'rtl' => true,
+        ],
+    ]),
     /*
     |--------------------------------------------------------------------------
     | Encryption Key

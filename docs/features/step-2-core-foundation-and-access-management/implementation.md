@@ -2,7 +2,7 @@
 
 ## Status and purpose
 
-**Status:** In progress. Step 01 — Establish the package loader is completed on 2026-10-09 following diff review and the developer's confirmation that all Step 01 tests passed. Step 02 — Test package loading is completed on 2026-10-13 following diff review and developer-confirmed passing tests. The first implementation/testing pair is complete. Step 03 — Establish mandatory Core responsibilities is completed on 2026-10-13 following diff review and developer-confirmed passing tests; Step 04 — Test mandatory Core availability is completed on 2026-10-13 following diff review and supplied full-suite evidence: 118 tests passed with 2,877 assertions. Steps 01–04 and both implementation/testing pairs are complete. Step 05 — Enable package test discovery is completed on 2026-10-18 following diff review and developer-confirmed passing checks. Step 06 — Test package discovery and bootstrap is completed on 2026-10-18 following diff review and developer-confirmed passing checks. Steps 01–06 and the first three implementation/testing pairs are complete; Step 07 — Establish Core translations and language conventions is next and remains not started. This is the detailed plan and progress record for roadmap milestone 2, not a set of executable implementation instructions. Step numbers below belong to this feature, not to the roadmap's twelve task numbers.
+**Status:** In progress. Step 01 — Establish the package loader is completed on 2026-10-09 following diff review and the developer's confirmation that all Step 01 tests passed. Step 02 — Test package loading is completed on 2026-10-13 following diff review and developer-confirmed passing tests. The first implementation/testing pair is complete. Step 03 — Establish mandatory Core responsibilities is completed on 2026-10-13 following diff review and developer-confirmed passing tests; Step 04 — Test mandatory Core availability is completed on 2026-10-13 following diff review and supplied full-suite evidence: 118 tests passed with 2,877 assertions. Steps 01–04 and both implementation/testing pairs are complete. Step 05 — Enable package test discovery is completed on 2026-10-18 following diff review and developer-confirmed passing checks. Step 06 — Test package discovery and bootstrap is completed on 2026-10-18 following diff review and developer-confirmed passing checks. Steps 01–06 and the first three implementation/testing pairs are complete. Step 07 — Establish Core translations and language conventions is completed on 2026-10-19 following diff review and developer-confirmed passing checks. Step 08 — Test translation loading and fallback is next and remains not started; the Steps 07–08 pair is incomplete. This is the detailed plan and progress record for roadmap milestone 2, not a set of executable implementation instructions. Step numbers below belong to this feature, not to the roadmap's twelve task numbers.
 
 Build a usable mandatory Core that owns the existing infrastructure, provides shared tenant provisioning, operates tenants across configured database servers, and supports isolated platform and tenant administration. Establish configurable multilingual localization and RTL/LTR support early, before authentication and administration screens. Complete the foundation before optional module management. Website and Blog are later adaptations of Aureus ERP plugins, with `Blog → Website`; neither is needed here.
 
@@ -50,7 +50,7 @@ Inspect Aureus Security's models, policies, resources, plugin registration, and 
 
 ### Aureus localization research and adoption
 
-**Research recorded:** 2026-10-18. **Inspected source revision:** `44862a7d7d373ca4a37ab887e1c7fe50ff04caf7`. The developer requested staying close to Aureus's actual localization structure. This is an adopted design and source-research record, not implementation or passing-test evidence. Step 07 remains not started. The pinned sources below govern this localization comparison; earlier completion records retain their own historical upstream revisions.
+**Research recorded:** 2026-10-18. **Inspected source revision:** `44862a7d7d373ca4a37ab887e1c7fe50ff04caf7`. The developer requested staying close to Aureus's actual localization structure. This is an adopted design and source-research record, not implementation or passing-test evidence. At the time of this research, Step 07 had not started; its subsequent implementation is recorded in the [Step 07 completion record](#step-07-completion-record). The pinned sources below govern this localization comparison; earlier completion records retain their own historical upstream revisions.
 
 | Concern | Observed Aureus implementation | CrownFalcon adoption |
 | --- | --- | --- |
@@ -96,6 +96,8 @@ For every test step:
 
 Use HTTP/component tests for access-management behavior and manual browser checks for rendered interaction. Do not assume a browser-testing dependency is installed. Do not install additional testing dependencies merely to follow this plan.
 
+Temporary executable PHP checks use only the root `playground.php`, following the [shared workflow decision](../../my%20ai%20assisted%20workflow.md#temporary-checks-use-playgroundphp). Supply complete temporary file contents, direct execution commands in the isolated testing project, and backup/restoration and probe cleanup instructions. Do not use inline PHP, Tinker snippets, or separate temporary scripts. Keep permanent coverage in Pest and retain existing permanent test helpers; this decision does not change step order or completion status.
+
 ## Roadmap coverage
 
 | Approved task | Detailed steps |
@@ -126,7 +128,7 @@ Update status only from reviewed implementation and verification evidence. Use *
 | 4 | [Test mandatory Core availability](#step-04--test-mandatory-core-availability) | Completed — 2026-10-13 | [Completion record](#step-04-completion-record) |
 | 5 | [Enable package test discovery](#step-05--enable-package-test-discovery) | Completed — 2026-10-18 | [Completion record](#step-05-completion-record) |
 | 6 | [Test package discovery and bootstrap](#step-06--test-package-discovery-and-bootstrap) | Completed — 2026-10-18 | [Completion record](#step-06-completion-record) |
-| 7 | [Establish Core translations and language conventions](#step-07--establish-core-translations-and-language-conventions) | Not started | Pending |
+| 7 | [Establish Core translations and language conventions](#step-07--establish-core-translations-and-language-conventions) | Completed — 2026-10-19 | [Completion record](#step-07-completion-record) |
 | 8 | [Test translation loading and fallback](#step-08--test-translation-loading-and-fallback) | Not started | Pending |
 | 9 | [Establish locale resolution and guest preference persistence](#step-09--establish-locale-resolution-and-guest-preference-persistence) | Not started | Pending |
 | 10 | [Test locale precedence and guest persistence](#step-10--test-locale-precedence-and-guest-persistence) | Not started | Pending |
@@ -391,6 +393,27 @@ The added coverage completes the discovery/shared-bootstrap pair without moving 
 **Acceptance:** Core translations resolve without optional modules or settings/user tables. Missing keys use the configured translation fallback; required Core interface keys have translations for the initially shipped languages. A third locale can be enabled through configuration and resources without code changes. Configuration cannot claim that untranslated content has been translated.
 
 **Immediate checks:** Run existing focused checks and demonstrate the acceptance behavior. New coverage follows in Step 08.
+
+### Step 07 completion record
+
+**Completed:** 2026-10-19. **Pair status:** Step 07 implementation is accepted; Step 08 dedicated testing is not started. Steps 01–07 are complete, with the first three implementation/testing pairs complete. The Steps 07–08 pair remains incomplete.
+
+**Implementation instructions:** [Step 07 — Establish Core translations and language conventions](../../../implementations/step-2-core-foundation-and-access-management/step-07-establish-core-translations-and-language-conventions.md).
+
+**Review and verification:** The developer supplied the implementation diff and confirmed Step 07 is completed and all its tests passed. The relevant configuration, provider, validator, and four catalogues match the inspected checkout. No blocking functional finding was identified. Passing checks are developer-reported; the assistant did not independently execute the application checks or rerun the suite. Detailed command logs, current test/assertion counts, formatting output, and separate diagnostic/cache-check outputs were not supplied in this message. Do not treat the guide's expected outputs or historical suite counts as newly measured results. This acceptance does not complete the dedicated Step 08 testing scope.
+
+**Implemented changes and decisions:**
+
+- `config/app.php` now defines `app.supported_locales` using Aureus's runtime locale-keyed metadata shape. English (`en`) and Arabic (`ar`) initially supply `label`, `native`, and strict boolean `rtl`. Existing environment-backed `app.locale`, `app.fallback_locale`, and Faker configuration remain unchanged; optional flag assets and selectors are not introduced.
+- Added `IslamDev\Core\Localization\Services\LocaleConfiguration`. `registry()` assembles the metadata map from a non-empty list, rejects duplicate identifiers before associative overwrite, and validates identifiers and metadata. `validate()` also checks non-empty registry configuration and enabled default/fallback membership. Required display/native names must be non-empty strings; `rtl` must be boolean; optional `flag`, when supplied, must be a non-empty string. Regional/script identifiers use underscore-separated subtags.
+- `CoreServiceProvider` declares `->hasTranslations()` through the existing shared Spatie provider inheritance. Its `bootingPackage()` calls the parent hook and validates configuration before resources load. The developer used `#[Override]` and configuration helpers; these preserve the intended behavior. No custom loader lifecycle, optional activation gate, database lookup, or additional provider registration was added.
+- Added English and Arabic `resources/lang/{locale}/messages.php` and `validation.php` under Core. They contain shared welcome/saved messages, placeholder support, required/email/in validation messages, and name/email/language attributes under `core::` keys. Namespaced validation messages and attributes must be passed to the relevant validator; they do not globally replace Laravel's validation catalogue or establish complete third-party Arabic coverage. No pluralized Core string is introduced by this increment.
+- Removed the now-unneeded empty `resources/.gitkeep` and `src/Localization/Services/.gitkeep`. Other organizational scaffolds remain. No dependency, migration, authentication, settings, session, request/worker lifecycle, or rendered RTL implementation was introduced.
+- The implementation follows the localization structure researched at Aureus revision `44862a7d7d373ca4a37ab887e1c7fe50ff04caf7`, with CrownFalcon's approved strict configuration validation and duplicate-safe assembly. Catalogue registration remains independent of future user/settings tables and optional module state.
+
+**Temporary diagnostics and workflow:** The supplied `playground.php` changes exercise initial translations, placeholders, Arabic validation, a temporary third-locale catalogue, non-English fallback, unknown-key behavior, and a separate cached-configuration mode through the existing isolated test bootstrap. The temporary probe is removed in `finally` and in-process configuration/locale values are restored. These are diagnostic checks, not permanent Pest coverage or production behavior, and their source alone is not runtime evidence. The developer also recorded the [shared playground-only workflow decision](../../my%20ai%20assisted%20workflow.md#temporary-checks-use-playgroundphp); future guides must preserve/restore existing playground contents and refresh copied testing source as specified there. The playground is excluded from Core's permanent implementation scope. Existing historical implementation instructions remain unchanged.
+
+**Next:** Generate Step 08 only when requested, after rereading the actual implementation. Cover configuration validation, package translation loading/fallback, key parity, third locales/regional identifiers, and configuration caches with durable tests. Locale selection, preference persistence, request/worker restoration, and presentation remain in their scheduled later steps.
 
 ### Step 08 — Test translation loading and fallback
 

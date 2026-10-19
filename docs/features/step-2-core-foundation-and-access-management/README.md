@@ -9,15 +9,18 @@ Roadmap milestone 2 establishes mandatory Core package loading, moves the existi
 - **Completed:** Step 04 — Test mandatory Core availability, on 2026-10-13. Diff review found no blocking issues; supplied full-suite output confirms 118 tests passed with 2,877 assertions. Steps 01–04 and both pairs are complete.
 - **Completed:** Step 05 — Enable package test discovery, on 2026-10-18. The diff was reviewed and the developer confirmed all checks passed.
 - **Completed:** Step 06 — Test package discovery and bootstrap, on 2026-10-18. The diff was reviewed and the developer confirmed all checks passed; Steps 01–06 and the first three pairs are complete.
-- **Next step:** Step 07 — Establish Core translations and language conventions; not started.
+- **Completed:** Step 07 — Establish Core translations and language conventions, on 2026-10-19. The diff was reviewed and the developer confirmed all checks passed; the Steps 07–08 pair remains incomplete.
+- **Next step:** Step 08 — Test translation loading and fallback; not started.
 - **Plan and progress:** [Detailed implementation plan](implementation.md).
-- **Localization baseline:** Adopt Aureus ERP's `app.supported_locales` metadata, package-owned `resources/lang/{locale}/` PHP catalogues, namespaced functional keys, and provider `->hasTranslations()` registration. The [pinned research and adoption record](implementation.md#aureus-localization-research-and-adoption) documents actual upstream behavior and the adaptations for CrownFalcon's preference precedence, configuration validation, and tenant/worker isolation. This is planned work; Step 07 remains not started.
+- **Localization baseline:** Adopt Aureus ERP's `app.supported_locales` metadata, package-owned `resources/lang/{locale}/` PHP catalogues, namespaced functional keys, and provider `->hasTranslations()` registration. The [pinned research and adoption record](implementation.md#aureus-localization-research-and-adoption) documents actual upstream behavior and the adaptations for CrownFalcon's preference precedence, configuration validation, and tenant/worker isolation. Step 07 implements the registry, initial catalogues, validation, and translation registration; dedicated testing and later locale/presentation capabilities remain pending.
 - **Step 01 changes, decisions, and verification:** [Completion record](implementation.md#step-01-completion-record).
 - **Step 02 changes, decisions, and verification:** [Completion record](implementation.md#step-02-completion-record).
 - **Step 03 changes, decisions, and verification:** [Completion record](implementation.md#step-03-completion-record).
 - **Step 04 changes and verification:** [Completion record](implementation.md#step-04-completion-record).
 - **Step 05 changes, decisions, and verification:** [Completion record](implementation.md#step-05-completion-record).
 - **Step 06 changes and verification:** [Completion record](implementation.md#step-06-completion-record).
+- **Step 07 changes, decisions, and verification:** [Completion record](implementation.md#step-07-completion-record).
+- **Localization implementation instructions:** [Step 07](../../../implementations/step-2-core-foundation-and-access-management/step-07-establish-core-translations-and-language-conventions.md).
 - **Discovery/bootstrap testing instructions:** [Step 06](../../../implementations/step-2-core-foundation-and-access-management/step-06-test-package-discovery-and-bootstrap.md).
 - **Package discovery instructions:** [Step 05](../../../implementations/step-2-core-foundation-and-access-management/step-05-enable-package-test-discovery.md).
 - **Mandatory Core testing instructions:** [Step 04](../../../implementations/step-2-core-foundation-and-access-management/step-04-test-mandatory-core-availability.md).

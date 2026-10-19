@@ -163,6 +163,20 @@ The repository takes precedence if it differs from the generated file. Adapt the
 
 The developer runs the applicable tests, formatting, build, and manual checks. Follow the project's verification rules and use the narrowest meaningful checks first.
 
+### Temporary Checks Use `playground.php`
+
+**Decision recorded: 2026-10-19.** Always put temporary executable PHP checks, experiments, and diagnostic code in the repository-root `playground.php`. Keep this file for temporary checks only. Do not introduce application behavior, permanent regression coverage, or a required production/deployment dependency there. Permanent tests belong in the appropriate Pest test suite.
+
+Do not supply temporary PHP through shell heredocs, `php -r`, Tinker snippets, or separate throwaway script files. Run the saved file directly with `php playground.php`, using explicit arguments when several temporary check modes are needed. Ordinary Artisan, test-runner, formatting, build, and infrastructure commands remain appropriate; this decision governs temporary PHP check code, not every verification command. Existing permanent test helpers and subprocess fixtures remain part of their test suites.
+
+Before proposing changes, read the current playground. Every implementation guide that needs a temporary check must provide its complete temporary `playground.php` contents, the exact execution command and container/project, expected output and exit status, and cleanup instructions. Do not add a playground check when existing tests already prove the behavior.
+
+Preserve the developer's existing playground contents and uncommitted edits with a backup before replacement. Include restoration on both success and failure; restore the exact backup rather than resetting the file to Git. Temporary probes and generated resources must also be cleaned up. Playground changes are diagnostic work, not feature completion evidence by themselves, and must not become part of the production implementation.
+
+Run checks that touch database, queue, cache, filesystem isolation, or tenant state only in the project's isolated testing environment, using its existing safety bootstrap. State the testing project explicitly and guard against an unset project variable. When containers use copied source, refresh that copy after saving the playground and after restoring it. Do not weaken environment guards or run these checks against development data. A successful playground check does not replace the dedicated testing step or required regression suite.
+
+This decision applies to future guides and revisions of the current guide. Keep completed feature records and historical implementation instructions as history; do not rewrite unrelated steps.
+
 For this Laravel project, include focused tests and Pint when PHP changes require it, and request the complete test suite as the final regression check. Other steps may need container, database, routing, or browser verification instead.
 
 Keep test results specific: identify the check, its outcome, and any limitation. Never invent passing evidence. Record durable progress in the feature documents when the developer authorizes that documentation update; keep `docs/CURRENT_FEATURE.md` a short pointer.
