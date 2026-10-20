@@ -13,7 +13,7 @@ This directory is an organizational scaffold. It does not claim that the describ
 
 ## Boundaries
 
-Support an extensible configured locale registry, including direction metadata. Preference resolution and missing-translation fallback are separate contracts. Isolate guest preferences by session boundary and restore locale state across requests, exceptions, and reused workers. Translation resources live in the package resources directory, outside src; this area does not provide a translation editor.
+Support an extensible configured locale registry, including direction metadata. Preference resolution and missing-translation fallback are separate contracts. The planned request flow follows Aureus: supported query `lang` → session `locale` → current-user `language` → default. Query switching persists only in the current boundary's session; unsupported query values are ignored. Later owning-scope defaults apply before the application default, while profile saves separately persist user preferences. Retain strict deployment configuration validation. These selection/persistence capabilities are planned, not implemented by this scaffold. Isolate guest preferences by session boundary and restore locale state across requests, exceptions, and reused workers. Translation resources live in the package resources directory, outside src; this area does not provide a translation editor.
 
 PHP classes use the `IslamDev\Core\Localization` namespace prefix. Core owns registration; these folders are internal responsibilities of one mandatory package, not independently installed plugins.
 
