@@ -1,9 +1,9 @@
 # Current Feature
 
 - **Active feature:** [Core foundation and access management](features/step-2-core-foundation-and-access-management/README.md).
-- **Current step:** [Step 08 — Test translation loading and fallback](features/step-2-core-foundation-and-access-management/implementation.md#step-08--test-translation-loading-and-fallback) — not started.
-- **Last completed:** Step 07 — Establish Core translations and language conventions, on 2026-10-19. Reviewed implementation and developer-confirmed passing checks are recorded in the [completion record](features/step-2-core-foundation-and-access-management/implementation.md#step-07-completion-record). Steps 01–07 and the first three pairs are complete; the Steps 07–08 pair remains incomplete.
-- **Immediate objective:** Prepare Step 08 when requested; add dedicated tests for translation loading, fallback, locale configuration validation, and cache behavior.
+- **Current step:** [Step 09 — Establish locale resolution and guest preference persistence](features/step-2-core-foundation-and-access-management/implementation.md#step-09--establish-locale-resolution-and-guest-preference-persistence) — not started.
+- **Last completed:** Step 08 — Test translation loading and fallback, on 2026-10-20. Reviewed coverage and developer-confirmed passing tests are recorded in the [completion record](features/step-2-core-foundation-and-access-management/implementation.md#step-08-completion-record). Steps 01–08 and the first four pairs are complete.
+- **Immediate objective:** Prepare Step 09 when requested; establish locale resolution and validated guest language selection with persistence in the current platform/tenant session boundary.
 
 Read this entry point first when starting feature work. Keep detailed scope, progress, decisions, and verification in the feature folder. An explicit user request to work on another feature takes precedence.
 
