@@ -2,6 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::domain(config('domains.platform'))->group(function () {
-    Route::view('/', 'welcome')->name('platform.home');
+Route::domain(config('domains.platform'))->group(function (): void {
+    Route::view('/', 'core::localization.platform-home')->name('platform.home');
 });

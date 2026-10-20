@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
     <meta charset="utf-8">
@@ -10,9 +10,10 @@
 
 <body>
     <main>
+        @include('core::components.language-switcher')
         <h1>{{ $label }}</h1>
-        <p>Tenant ID: {{ $tenantId }}</p>
-        <p>Your tenant database is connected.</p>
+        <p>{{ __('core::messages.tenant_id', ['id' => $tenantId]) }}</p>
+        <p>{{ __('core::messages.tenant_connected') }}</p>
     </main>
 </body>
 
