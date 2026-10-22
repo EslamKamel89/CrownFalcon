@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Session;
 use LogicException;
+use IslamDev\Core\Localization\Services\LocaleContext;
 use Stancl\Tenancy\Resolvers\DomainTenantResolver;
 
 class TenancyServiceProvider extends ServiceProvider {
@@ -120,6 +121,12 @@ class TenancyServiceProvider extends ServiceProvider {
             return [];
         });
         Queue::before(function (JobProcessing $event): void {
+            if (! in_array($event->connectionName, ['central', 'tenant'], true)) {
+                return;
+            }
+
+            app(LocaleContext::class)->reset();
+
             if ($event->connectionName === 'tenant' && ! tenancy()->initialized) {
                 throw new LogicException('A tenant queue job must have a resolvable tenant.');
             }
@@ -131,11 +138,15 @@ class TenancyServiceProvider extends ServiceProvider {
             try {
                 tenancy()->end();
             } finally {
-                DomainTenantResolver::$currentDomain = null;
-                app('session')->forgetDrivers();
-                app()->forgetInstance('session.store');
-                Session::clearResolvedInstance('session');
-                Auth::forgetGuards();
+                try {
+                    DomainTenantResolver::$currentDomain = null;
+                    app('session')->forgetDrivers();
+                    app()->forgetInstance('session.store');
+                    Session::clearResolvedInstance('session');
+                    Auth::forgetGuards();
+                } finally {
+                    app(LocaleContext::class)->reset();
+                }
             }
         });
     }

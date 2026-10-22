@@ -8,17 +8,21 @@ use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
+use IslamDev\Core\Localization\Services\LocaleContext;
 use Stancl\Tenancy\Contracts\TenantCouldNotBeIdentifiedException;
 use Stancl\Tenancy\Middleware\InitializeTenancyBySubdomain;
 use Stancl\Tenancy\Resolvers\DomainTenantResolver;
 use Symfony\Component\HttpFoundation\Response;
 
-class HandleTenantRequests
-{
-    public function __construct(private Router $router) {}
+class HandleTenantRequests {
+    public function __construct(
+        private Router $router,
+        private LocaleContext $locales,
+    ) {
+    }
 
-    public function handle(Request $request, Closure $next): Response
-    {
+    public function handle(Request $request, Closure $next): Response {
+        $this->locales->reset();
         $this->forgetRequestState();
         tenancy()->end();
         DomainTenantResolver::$currentDomain = null;
@@ -32,7 +36,7 @@ class HandleTenantRequests
             }
 
             $pattern = '/\A[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.'
-                .preg_quote($platform, '/').'\z/';
+                . preg_quote($platform, '/') . '\z/';
 
             if (preg_match($pattern, $host) !== 1) {
                 return $this->notFound();
@@ -42,7 +46,7 @@ class HandleTenantRequests
             $route = $this->router->getRoutes()->match($request);
 
             if (
-                $route->getDomain() !== '{tenant}.'.$platform
+                $route->getDomain() !== '{tenant}.' . $platform
                 && ! $route->named('tenant-aware.livewire.update', 'tenant-aware.livewire.script')
             ) {
                 return $this->notFound();
@@ -63,22 +67,24 @@ class HandleTenantRequests
             try {
                 tenancy()->end();
             } finally {
-                DomainTenantResolver::$currentDomain = null;
-                $this->forgetRequestState();
+                try {
+                    DomainTenantResolver::$currentDomain = null;
+                    $this->forgetRequestState();
+                } finally {
+                    $this->locales->reset();
+                }
             }
         }
     }
 
-    private function forgetRequestState(): void
-    {
+    private function forgetRequestState(): void {
         app('session')->forgetDrivers();
         app()->forgetInstance('session.store');
         Session::clearResolvedInstance('session');
         Auth::forgetGuards();
     }
 
-    private function notFound(): Response
-    {
+    private function notFound(): Response {
         return response('Not Found', 404, [
             'Content-Type' => 'text/plain; charset=utf-8',
         ]);
