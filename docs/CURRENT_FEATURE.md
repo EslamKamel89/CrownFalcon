@@ -1,9 +1,9 @@
 # Current Feature
 
 - **Active feature:** [Core foundation and access management](features/step-2-core-foundation-and-access-management/README.md).
-- **Current step:** [Step 11 — Isolate locale across requests and background work](features/step-2-core-foundation-and-access-management/implementation.md#step-11--isolate-locale-across-requests-and-background-work) — not started.
-- **Last completed:** Step 10 — Test locale precedence and guest persistence, on 2026-10-22. Reviewed coverage and developer-confirmed passing tests are recorded in the [completion record](features/step-2-core-foundation-and-access-management/implementation.md#step-10-completion-record). Steps 01–10 and the first five pairs are complete.
-- **Immediate objective:** Prepare Step 11 when requested; establish request/exception and background-worker locale restoration using the existing tenant/session boundaries and queue lifecycle.
+- **Current step:** [Step 12 — Test request and worker locale restoration](features/step-2-core-foundation-and-access-management/implementation.md#step-12--test-request-and-worker-locale-restoration) — not started.
+- **Last completed:** Step 11 — Isolate locale across requests and background work, on 2026-10-22. Reviewed implementation and developer-confirmed passing tests are recorded in the [completion record](features/step-2-core-foundation-and-access-management/implementation.md#step-11-completion-record). Steps 01–11 are complete individually; five pairs are complete, and the sixth awaits Step 12.
+- **Immediate objective:** Prepare Step 12 when requested; add permanent request/exception and real reused-worker locale-restoration coverage, including explicit and stale recipient locales.
 
 Read this entry point first when starting feature work. Keep detailed scope, progress, decisions, and verification in the feature folder. An explicit user request to work on another feature takes precedence.
 
