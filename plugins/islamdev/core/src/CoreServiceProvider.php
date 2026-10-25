@@ -2,6 +2,11 @@
 
 namespace IslamDev\Core;
 
+use Filament\Support\Facades\FilamentView;
+use Filament\View\PanelsRenderHook;
+use Illuminate\Foundation\Events\LocaleUpdated;
+use Illuminate\Support\Facades\Event;
+use IslamDev\Core\Localization\Services\FilamentLocaleDirection;
 use IslamDev\Core\Localization\Services\LocaleConfiguration;
 use IslamDev\Core\Localization\Services\LocaleContext;
 use IslamDev\Core\Localization\Services\LocaleResolver;
@@ -37,5 +42,16 @@ class CoreServiceProvider extends PackageServiceProvider {
         );
 
         $this->app->make(LocaleContext::class);
+
+        Event::listen(LocaleUpdated::class, function (LocaleUpdated $event): void {
+            $this->app->make(FilamentLocaleDirection::class)->synchronize($event->locale);
+        });
+
+        $this->app->make(FilamentLocaleDirection::class)->synchronize($this->app->getLocale());
+
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::HEAD_END,
+            fn(): string => view('core::components.presentation-styles')->render(),
+        );
     }
 }

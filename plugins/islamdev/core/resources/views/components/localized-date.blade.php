@@ -1,0 +1,2 @@
+@inject('presentation', 'IslamDev\Core\Localization\Services\LocalePresentation')
+<time datetime="{{ $value->format(DateTimeInterface::ATOM) }}"><bdi>{{ ($withTime ?? false) ? $presentation->dateTime($value, $locale ?? null) : $presentation->date($value, $locale ?? null) }}</bdi></time>

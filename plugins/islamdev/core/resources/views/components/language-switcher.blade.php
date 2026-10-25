@@ -1,3 +1,4 @@
+@inject('presentation', 'IslamDev\Core\Localization\Services\LocalePresentation')
 @php
 $locales = config('app.supported_locales');
 $currentLocale = app()->getLocale();
@@ -10,8 +11,9 @@ $currentLocale = app()->getLocale();
         <li>
             <a
                 href="{{ request()->fullUrlWithQuery(['lang' => $code]) }}"
-                lang="{{ str_replace('_', '-', $code) }}"
-                @if ($currentLocale===$code) aria-current="true" @endif>{{ $metadata['native'] }}</a>
+                lang="{{ $presentation->languageTag($code) }}"
+                dir="{{ $presentation->direction($code) }}"
+                @if ($currentLocale===$code) aria-current="true" @endif><bdi>{{ $metadata['native'] }}</bdi></a>
         </li>
         @endforeach
     </ul>

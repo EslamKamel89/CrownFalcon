@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html @include('core::components.document-attributes')>
 
 <head>
     <meta charset="utf-8">
+    @include('core::components.presentation-styles')
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ config('app.name') }}</title>
 </head>
