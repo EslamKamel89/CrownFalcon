@@ -1,9 +1,9 @@
 # Current Feature
 
 - **Active feature:** [Core foundation and access management](features/step-2-core-foundation-and-access-management/README.md).
-- **Current step:** [Step 13 — Establish RTL/LTR and localized presentation conventions](features/step-2-core-foundation-and-access-management/implementation.md#step-13--establish-rtlltr-and-localized-presentation-conventions) — not started.
-- **Last completed:** Step 12 — Test request and worker locale restoration, on 2026-10-25. Reviewed coverage and developer-confirmed passing checks are recorded in the [completion record](features/step-2-core-foundation-and-access-management/implementation.md#step-12-completion-record). Steps 01–12 and the first six pairs are complete.
-- **Immediate objective:** Prepare Step 13 when requested; establish metadata-driven document language/direction and shared localized presentation/formatting conventions.
+- **Current step:** [Step 14 — Test localized presentation and direction](features/step-2-core-foundation-and-access-management/implementation.md#step-14--test-localized-presentation-and-direction) — not started.
+- **Last completed:** Step 13 — Establish RTL/LTR and localized presentation conventions, on 2026-10-25. Reviewed implementation and developer-confirmed passing checks are recorded in the [completion record](features/step-2-core-foundation-and-access-management/implementation.md#step-13-completion-record). Steps 01–13 are complete; the first six pairs are complete and the Step 13–14 pair remains open.
+- **Immediate objective:** Prepare Step 14 when requested; verify document language/direction, localized formatting, translated UI, unchanged underlying values, and manual RTL/LTR behavior.
 
 Read this entry point first when starting feature work. Keep detailed scope, progress, decisions, and verification in the feature folder. An explicit user request to work on another feature takes precedence.
 
