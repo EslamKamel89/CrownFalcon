@@ -75,7 +75,7 @@ The [official resources documentation](https://devdocs.aureuserp.com/master/plug
 
 **CrownFalcon compatibility contract:** Keep `IslamDev\Core` ownership, package translation resources, the existing strict `LocaleConfiguration` validation, and current platform/tenant session, authentication, and host boundaries. Aureus's defensive default chain is supported `app.locale` → supported `app.fallback_locale` → first enabled locale → `en`; CrownFalcon rejects invalid deployment configuration at boot, so valid operation reaches its application default without needing silent repair or hard-coded language fallback. Do not weaken the completed configuration contract to copy those defensive branches. Step 09 introduces no user/settings schema and reads no future preference column. Later user integration supplies the current boundary's saved preference. In Steps 65–68, insert a supported owning-scope default after user preference and before the application default: supported query → supported session → supported current-user preference → supported owning-scope default → application default. Until then the scope default equals the application default. Request/exception/worker restoration remains CrownFalcon-specific work in Steps 11–12; do not claim Aureus's middleware already provides it.
 
-**Step boundaries:** Step 07 adopts the registry, catalogue layout, key convention, and translation-provider declaration; Step 08 tests them. Selector/resolution, lifecycle isolation, and presentation remain in Steps 09–14. Later user/settings integration remains in its existing scheduled steps. No unrelated step or completion status changes follow from this research.
+**Step boundaries:** Step 07 adopts the registry, catalogue layout, key convention, and translation-provider declaration; Step 08 tests them. Selector/resolution, lifecycle isolation, and presentation are assigned to Steps 09–14; current completion status is recorded in the progress tracker. Later user/settings integration remains in its existing scheduled steps. No unrelated step or completion status changes follow from this research.
 
 ## Delivery and verification rules
 
@@ -138,7 +138,7 @@ Update status only from reviewed implementation and verification evidence. Use *
 | 10 | [Test locale precedence and guest persistence](#step-10--test-locale-precedence-and-guest-persistence) | Completed — 2026-10-22 | [Completion record](#step-10-completion-record) |
 | 11 | [Isolate locale across requests and background work](#step-11--isolate-locale-across-requests-and-background-work) | Completed — 2026-10-22 | [Completion record](#step-11-completion-record) |
 | 12 | [Test request and worker locale restoration](#step-12--test-request-and-worker-locale-restoration) | Completed — 2026-10-25 | [Completion record](#step-12-completion-record) |
-| 13 | [Establish RTL/LTR and localized presentation conventions](#step-13--establish-rtlltr-and-localized-presentation-conventions) | Not started | Pending |
+| 13 | [Establish RTL/LTR and localized presentation conventions](#step-13--establish-rtlltr-and-localized-presentation-conventions) | Completed — 2026-10-25 | [Completion record](#step-13-completion-record) |
 | 14 | [Test localized presentation and direction](#step-14--test-localized-presentation-and-direction) | Not started | Pending |
 | 15 | [Move central migrations into Core](#step-15--move-central-migrations-into-core) | Not started | Pending |
 | 16 | [Test central migration compatibility](#step-16--test-central-migration-compatibility) | Not started | Pending |
@@ -369,7 +369,7 @@ Dedicated verification of broader discovery, shared bootstrap, and a meaningful 
 
 ### Step 06 completion record
 
-**Completed:** 2026-10-18. **Pair status:** Steps 05–06 complete; Steps 01–06 and the first three pairs are complete overall. **Next:** Step 07 — Establish Core translations and language conventions; not started.
+**Completed:** 2026-10-18. **Pair status:** Steps 05–06 complete; Steps 01–06 and the first three pairs are complete overall. **Next at completion (historical):** Step 07 — Establish Core translations and language conventions; not started.
 
 **Implementation instructions:** [Step 06 — Test package discovery and bootstrap](../../../implementations/step-2-core-foundation-and-access-management/step-06-test-package-discovery-and-bootstrap.md).
 
@@ -417,7 +417,7 @@ The added coverage completes the discovery/shared-bootstrap pair without moving 
 
 **Temporary diagnostics and workflow:** The supplied `playground.php` changes exercise initial translations, placeholders, Arabic validation, a temporary third-locale catalogue, non-English fallback, unknown-key behavior, and a separate cached-configuration mode through the existing isolated test bootstrap. The temporary probe is removed in `finally` and in-process configuration/locale values are restored. These are diagnostic checks, not permanent Pest coverage or production behavior, and their source alone is not runtime evidence. The developer also recorded the [shared playground-only workflow decision](../../my%20ai%20assisted%20workflow.md#temporary-checks-use-playgroundphp); future guides must preserve/restore existing playground contents and refresh copied testing source as specified there. The playground is excluded from Core's permanent implementation scope. Existing historical implementation instructions remain unchanged.
 
-Dedicated configuration, translation, and cache coverage was subsequently completed in [Step 08](#step-08-completion-record). Locale selection, preference persistence, request/worker restoration, and presentation remain in their scheduled later steps.
+Dedicated configuration, translation, and cache coverage was subsequently completed in [Step 08](#step-08-completion-record). Query/session locale selection and persistence were subsequently completed in Steps 09–10, request/worker restoration in Steps 11–12, and presentation implementation in Step 13. Dedicated presentation testing remains Step 14; database-backed user preferences and scope defaults remain later work.
 
 ### Step 08 — Test translation loading and fallback
 
@@ -429,7 +429,7 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 
 ### Step 08 completion record
 
-**Completed:** 2026-10-20. **Pair status:** Steps 07–08 complete. Steps 01–08 and the first four implementation/testing pairs are complete overall. **Next:** Step 09 — Establish locale resolution and guest preference persistence; not started.
+**Completed:** 2026-10-20. **Pair status:** Steps 07–08 complete. Steps 01–08 and the first four implementation/testing pairs are complete overall. **Next at completion (historical):** Step 09 — Establish locale resolution and guest preference persistence; not started.
 
 **Implementation instructions:** [Step 08 — Test translation loading and fallback](../../../implementations/step-2-core-foundation-and-access-management/step-08-test-translation-loading-and-fallback.md).
 
@@ -476,7 +476,7 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 - Extended `CoreServiceProvider` with `->hasViews()` through the existing Package Tools inheritance, retaining translation registration and strict configuration validation. Added a Core-owned registry-driven selector using native locale labels and current-URL `lang` links that preserve other query parameters. Its `wire:ignore` wrapper preserves original page links during Livewire form rerenders; language selection reloads the page.
 - Added a minimal translated Core platform home and changed only `platform.home`'s view target; the starter welcome file remains available. Included the shared selector and translated identity/connection messages in the existing tenant home. Both shipped message catalogues received matching language, platform-home, tenant-ID, and connection keys. No flags, selector dependencies, migrations, or new endpoints were introduced.
 - Integrated the Core selector into the existing admin login and topbar through Filament render hooks, with explicit panel locale middleware. No persistent replay registration, new panel, profile-save operation, authentication boundary change, or database-backed preference integration was added.
-- This implementation follows the inspected Aureus locale-selection flow at revision `36744b5972f2b0cfdf602bea5418bbb57acdc844`, adapted to mandatory Core ownership, strict configuration validity, and current platform/tenant sessions. The middleware does not yet restore ambient locale on teardown; that remains Steps 11–12, not a claim of this step's completion.
+- This implementation follows the inspected Aureus locale-selection flow at revision `36744b5972f2b0cfdf602bea5418bbb57acdc844`, adapted to mandatory Core ownership, strict configuration validity, and current platform/tenant sessions. At Step 09 completion, the middleware did not restore ambient locale on teardown; Steps 11–12 subsequently implemented and tested that behavior.
 
 **Temporary diagnostic and cleanup:** The supplied diff also replaces root `playground.php` with Step 09 diagnostics using the isolated test bootstrap and existing tenant fixtures. It checks resolver precedence, stale/non-string inputs, a third/disabled locale, real scoped sessions, selector query preservation, and login rendering. It resets the application locale explicitly between diagnostic requests, so it does not establish production request/worker restoration. The developer broadened the host-only cookie check to accept both `null` and an empty domain; both represent absence of an explicit cookie domain. This diagnostic is not permanent regression coverage or production implementation. At review time the playground replacement remained staged; exact backup restoration and copied-test-source refresh are therefore not independently confirmed and remain cleanup before finalizing the feature diff, following the shared workflow. Preserve the developer's backup and unrelated playground edits; do not reset the file from Git. No playground or application files were edited during this documentation update.
 
@@ -492,7 +492,7 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 
 ### Step 10 completion record
 
-**Completed:** 2026-10-22. **Pair status:** Steps 09–10 complete. Steps 01–10 and the first five implementation/testing pairs are complete overall. **Next:** Step 11 — Isolate locale across requests and background work; not started.
+**Completed:** 2026-10-22. **Pair status:** Steps 09–10 complete. Steps 01–10 and the first five implementation/testing pairs are complete overall. **Next at completion (historical):** Step 11 — Isolate locale across requests and background work; not started.
 
 **Implementation instructions:** [Step 10 — Test locale precedence and guest persistence](../../../implementations/step-2-core-foundation-and-access-management/step-10-test-locale-precedence-and-guest-persistence.md).
 
@@ -509,7 +509,7 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 
 **Testing approach and limits:** The developer chose existing Pest unit/HTTP tests plus manual UI checks after researching browser automation. No Pest browser plugin or Playwright runtime is installed by this step. HTTP cookie replay proves server-side defenses, not browser cookie-jar host policy or JavaScript behavior. The request helper deliberately resets the application locale before each request to isolate preference/persistence behavior; this is not production request/exception/worker restoration. That lifecycle behavior remains Steps 11–12. No permanent playground change is needed for Step 10; the historical Step 09 cleanup note is not treated as independently verified by this diff.
 
-**Remaining scope:** Request and background-worker locale restoration comes next, followed by dedicated tests. Full RTL/LTR presentation, formatting, actual saved-user preference integration, and database-backed scope defaults remain in their scheduled later steps. No future step is completed or generated by this record.
+**Subsequent progress and remaining scope:** Steps 11–12 subsequently completed request/background-worker locale restoration and its dedicated tests. Step 13 completed the shared RTL/LTR presentation and formatting implementation; Step 14 dedicated testing remains pending. Saved-user preference integration and database-backed scope defaults remain in their scheduled later steps.
 
 ### Step 11 — Isolate locale across requests and background work
 
@@ -542,7 +542,7 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 
 **Temporary diagnostic and cleanup:** The supplied playground diff exercises translated Arabic tenant output, the following tenant/platform defaults, localized exception output, nested exceptional callbacks, and five jobs in one real reused worker. It dispatches from an Arabic ambient locale, checks explicit/absent/stale recipient behavior, injects a terminal failure, and observes application/translator and tenancy restoration after each attempt. A unique shared Redis queue allows tenant-produced and central-produced payloads to be processed by a dedicated worker through the existing central connection; default worker queues and guards are not changed. The probe defines its temporary job/controller modes in the root playground, uses the existing isolated bootstrap/tenant fixtures, and scopes failed-row/queue/observation cleanup to its random run. This is immediate diagnostic code, not permanent tests or production behavior. At documentation review, `playground.php` had returned to its prior short contents and was not modified in Git status; the Step 11 diagnostic was no longer present. Exact backup equality, copied-source refresh, and Docker resource cleanup were not independently executed or measured by the assistant.
 
-**Subsequent testing:** Step 12 subsequently added permanent request, exception, nested-operation, stale/third-locale, and real-worker restoration tests; see its completion record. Existing Step 10 requests still reset locale explicitly as test isolation and are not restoration evidence. Later settings/authentication steps supply database-backed defaults/preferences; later server-aware worker steps repeat isolation across database servers. Full RTL/LTR presentation and formatting remain Steps 13–14. No future step is generated or completed by this record.
+**Subsequent testing:** Step 12 subsequently added permanent request, exception, nested-operation, stale/third-locale, and real-worker restoration tests; see its completion record. Existing Step 10 requests still reset locale explicitly as test isolation and are not restoration evidence. Later settings/authentication steps supply database-backed defaults/preferences; later server-aware worker steps repeat isolation across database servers. Shared RTL/LTR presentation and formatting were subsequently implemented in Step 13; dedicated Step 14 testing remains pending.
 
 ### Step 12 — Test request and worker locale restoration
 
@@ -554,7 +554,7 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 
 ### Step 12 completion record
 
-**Completed:** 2026-10-25. **Pair status:** Steps 11–12 complete. Steps 01–12 and the first six implementation/testing pairs are complete overall. **Next:** Step 13 — Establish RTL/LTR and localized presentation conventions; not started.
+**Completed:** 2026-10-25. **Pair status:** Steps 11–12 complete. Steps 01–12 and the first six implementation/testing pairs are complete overall. **Next at completion (historical):** Step 13 — Establish RTL/LTR and localized presentation conventions; not started.
 
 **Implementation instructions:** [Step 12 — Test request and worker locale restoration](../../../implementations/step-2-core-foundation-and-access-management/step-12-test-request-and-worker-locale-restoration.md).
 
@@ -570,9 +570,11 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 - A separate case dispatches a supported `pt_BR` recipient choice, then executes it in a fresh worker with that locale disabled. It asserts English fallback output and restored state, proving execution-time revalidation rather than reliance on the dispatcher's registry. Journals, random queues, and failed rows are cleaned in `finally`; the existing Feature base owns tenant fixture cleanup. No fake queue, manually dispatched lifecycle event, or playground probe substitutes for a real worker.
 - Existing package autoload/discovery, translations, fixture views/routes, application lifecycle code, dependencies, Docker configuration, and previous tests remain unchanged. All three added files are permanent test/support code, so no temporary playground changes or restoration are part of Step 12.
 
-**Scope and limits:** This completes permanent single-server request/exception and named-queue locale-restoration coverage for the current application-default scope behavior. Tests do not claim cleanup after a hard-killed PHP process, real-browser JavaScript/layout behavior, database-backed user/scope locale settings, or operation across multiple database servers. Later authentication/settings and server-aware worker steps retain those responsibilities. Full RTL/LTR presentation and formatting remain Steps 13–14; no future step is generated or completed by this record.
+**Scope and limits:** This completes permanent single-server request/exception and named-queue locale-restoration coverage for the current application-default scope behavior. Tests do not claim cleanup after a hard-killed PHP process, real-browser JavaScript/layout behavior, database-backed user/scope locale settings, or operation across multiple database servers. Later authentication/settings and server-aware worker steps retain those responsibilities. Shared RTL/LTR presentation and formatting were subsequently implemented in Step 13; dedicated Step 14 testing remains pending.
 
 ### Step 13 — Establish RTL/LTR and localized presentation conventions
+
+**Status:** Completed on 2026-10-25 following implementation review and developer-confirmed passing checks. See the [completion record](#step-13-completion-record). Step 14 dedicated testing remains pending.
 
 **Type:** Implementation. **Prerequisite:** Step 12 verified.
 
@@ -607,6 +609,8 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 **Scope and limits:** This establishes shared presentation behavior, not a completed presentation test suite or management UI. Step 14 must verify server-rendered attributes, a non-Arabic RTL locale, regional tags, catalogue preservation, formatting and unchanged values, locale restoration, selector behavior, and the planned manual navigation/forms/tables/focus/mixed-text checks. Database-backed preferences, scoped timezone/default settings, financial formatting policy, and record-content translation remain later work. The seventh implementation/testing pair is not complete.
 
 ### Step 14 — Test localized presentation and direction
+
+**Status:** Not started; the [Step 14 implementation guide](../../../implementations/step-2-core-foundation-and-access-management/step-14-test-localized-presentation-and-direction.md) has been generated. Applying its tests and providing verification evidence remain pending.
 
 **Type:** Tests for Step 13. **Prerequisite:** Its implementation diff and immediate checks accepted.
 
