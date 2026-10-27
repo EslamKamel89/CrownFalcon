@@ -2,12 +2,14 @@
 
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Storage;
+use IslamDev\Core\CoreServiceProvider;
 use IslamDev\Core\Localization\Services\LocaleConfiguration;
 
-// require __DIR__ . '/vendor/autoload.php';
-require __DIR__ . '/plugins/islamdev/core/tests/bootstrap.php';
+require __DIR__ . '/vendor/autoload.php';
+// require __DIR__ . '/plugins/islamdev/core/tests/bootstrap.php';
 
 $app = require __DIR__ . '/bootstrap/app.php';
+$app->make(Kernel::class)->bootstrap();
 dd('hello world');
 //
 

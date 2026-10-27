@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Storage;
+use IslamDev\Core\CoreServiceProvider;
 use PHPUnit\Framework\Assert;
 use Symfony\Component\Process\Process;
 use Tests\Support\NginxProbe;
@@ -61,7 +62,12 @@ if ($phase === 'prepare') {
     Assert::assertFileDoesNotExist($statePath, 'Use a fresh disposable project.');
     step12Paused();
     $migrator = app('migrator');
-    $files = $migrator->getMigrationFiles([database_path('migrations')]);
+    Assert::assertContains(CoreServiceProvider::centralMigrationPath(), $migrator->paths());
+    $files = $migrator->getMigrationFiles([
+        ...$migrator->paths(),
+        database_path('migrations'),
+    ]);
+    Assert::assertCount(7, $files, 'Expected the seven historical central migrations.');
     $ran = $migrator->getRepository()->getRan();
     Assert::assertNotEmpty($ran);
     Assert::assertSame([], array_values(array_diff(array_keys($files), $ran)), 'Startup left pending central migrations.');
