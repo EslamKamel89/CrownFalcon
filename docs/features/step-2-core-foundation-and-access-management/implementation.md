@@ -140,7 +140,7 @@ Update status only from reviewed implementation and verification evidence. Use *
 | 12 | [Test request and worker locale restoration](#step-12--test-request-and-worker-locale-restoration) | Completed — 2026-10-25 | [Completion record](#step-12-completion-record) |
 | 13 | [Establish RTL/LTR and localized presentation conventions](#step-13--establish-rtlltr-and-localized-presentation-conventions) | Completed — 2026-10-25 | [Completion record](#step-13-completion-record) |
 | 14 | [Test localized presentation and direction](#step-14--test-localized-presentation-and-direction) | Completed — 2026-10-27 | [Completion record](#step-14-completion-record) |
-| 15 | [Move central migrations into Core](#step-15--move-central-migrations-into-core) | Not started | Pending |
+| 15 | [Move central migrations into Core](#step-15--move-central-migrations-into-core) | Completed — 2026-10-27 | [Completion record](#step-15-completion-record) |
 | 16 | [Test central migration compatibility](#step-16--test-central-migration-compatibility) | Not started | Pending |
 | 17 | [Establish the tenant migration path](#step-17--establish-the-tenant-migration-path) | Not started | Pending |
 | 18 | [Test migration scope separation](#step-18--test-migration-scope-separation) | Not started | Pending |
@@ -620,7 +620,7 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 
 ### Step 14 completion record
 
-**Completed:** 2026-10-27. **Pair status:** Steps 13–14 complete. Steps 01–14 and the first seven implementation/testing pairs are complete overall. **Next:** Step 15 — Move central migrations into Core; not started.
+**Completed:** 2026-10-27. **Pair status:** Steps 13–14 complete. Steps 01–14 and the first seven implementation/testing pairs are complete overall. **Next at completion (historical):** Step 15 — Move central migrations into Core; not started at that time. Step 15 was subsequently completed; see its [completion record](#step-15-completion-record).
 
 **Implementation instructions:** [Step 14 — Test localized presentation and direction](../../../implementations/step-2-core-foundation-and-access-management/step-14-test-localized-presentation-and-direction.md).
 
