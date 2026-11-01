@@ -250,6 +250,8 @@ The root Composer configuration merges `plugins/*/*/composer.json` using `wikime
 
 Composer manifest merging happens during dependency/autoload setup. Tenant activation uses already-deployed code and does not invoke Composer. Code/provider registration is separate from tenant-specific module availability; Step 3 adds the latter using Core’s established infrastructure.
 
+**Resource registration decision (2026-11-01):** Use shared provider/package declarations and a separate Filament plugin, with ordinary Laravel hooks for bindings, listeners, observers, components, and assets. Registration describes deployed capabilities and remains stable across tenants and cached routes. Optional-module availability is checked at execution boundaries independently of user permissions; hiding navigation is insufficient. Database operations share an eligible tenant migration-path resolver rather than executing every discovered directory. Jobs and scheduled tasks require explicit central/tenant targeting, availability, retry/deactivation, and context-restoration semantics. See the [roadmap ownership contract](CrownFalcon%20Development%20Roadmap.md#resource-registration-and-lifecycle-ownership) for the milestone 2 foundation, milestone 3 lifecycle, and milestone 4 orchestration boundaries. These are approved requirements, not claims of completed implementation.
+
 The important invariant is:
 
 > Module code exists before activation.

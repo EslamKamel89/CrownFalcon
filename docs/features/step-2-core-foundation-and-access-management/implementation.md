@@ -703,11 +703,13 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 
 **Type:** Implementation. **Prerequisite:** Step 16 verified.
 
-**Affected areas:** Core `database/migrations/tenant/`, `config/tenancy.php`, provisioning migration/health-check references, and affected fixtures.
+**Affected areas:** Core `database/migrations/tenant/`, a shared Core tenant migration-path resolver, `config/tenancy.php` and tenant-command integration, provisioning migration/health-check references, and affected fixtures.
 
-**Work:** Move any existing tenant migration files without changing identity. Give provisioning, tenant migration commands, and pending-migration health checks one consistent tenant path. Prevent the global migrator from mixing scopes. Do not introduce authentication schema yet.
+**Work:** Move any existing tenant migration files into Core without changing identity. Introduce one shared resolver that returns a deterministic, deduplicated list of absolute tenant migration directories, initially containing only Core's tenant directory. Wire provisioning, tenant migration commands, and pending-migration health checks to consume the same resolved path set for the operation's tenant scope; configuration supplies the Core baseline rather than a separate competing source of paths. Keep resolution usable during initial provisioning before registry creation. Resolve paths for each operation instead of retaining one tenant's eligible set as process-global state. Keep tenant directories out of the global central migrator list. Update live test helpers that install or locate temporary tenant migrations to use the resolver, while retaining the frozen pre-Core migration snapshots and prior step documents as history. Keep this resolver specific to database operations; do not turn it into a universal resource scanner. Follow the [resource registration and availability contract](#resource-registration-and-availability-contract) for this and subsequent unstarted steps.
 
-**Acceptance:** Fresh and existing tenant migration runs use only the tenant path; repeat runs are no-ops and health checks inspect the same migration set.
+**Agreed path-set contract (2026-11-01):** One consistent migration path set does not mean one directory forever. Package migration discovery and a tenant's eligibility to execute those migrations are separate concerns. Keep a small extension point so roadmap Step 3 can supply Core plus the plugins active for the selected tenant, including dependencies, without replacing provisioning, maintenance, or pending-check consumers. Finding deployed plugin folders alone must never make every plugin eligible for every tenant. Normal migration execution and pending checks must use the same eligible set; plugin activation will have an explicit setup scope for the newly selected plugin and required dependencies. Dependency ordering, activation state, and activation orchestration remain roadmap Step 3 responsibilities. Do not implement optional activation tables, wildcard execution of all deployed plugins, or authentication schema in Step 17. Preserve historical filenames; reject ambiguous duplicate migration identities across different eligible directories instead of silently losing one through filename-keyed discovery.
+
+**Acceptance:** Fresh and existing tenant operations use the same shared path-set resolver, initially returning Core only. Execution and pending checks inspect the same complete set; repeat runs are no-ops, central migrations are excluded, and the extension point can supply multiple directories without consumer changes. Core resolution requires no optional-module state, and neither deployment discovery nor a prior tenant operation broadens the current operation's eligible set.
 
 **Immediate checks:** Run the existing focused checks for the affected areas and demonstrate the acceptance behavior. New coverage is delivered separately in Step 18.
 
@@ -715,7 +717,7 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 
 **Type:** Tests for Step 17. **Prerequisite:** Its implementation diff and immediate checks accepted.
 
-**New or extended coverage:** Add test-only distinguishable central and tenant migrations on disposable databases. Verify each runner creates only its scoped records, repeat execution is safe, existing histories survive the path change, and pending-tenant-migration health reporting is accurate.
+**New or extended coverage:** Add test-only distinguishable central and tenant migrations on disposable databases. Verify each runner creates only its scoped records, repeat execution is safe, existing histories survive the path change, and pending-tenant-migration health reporting is accurate. Exercise the shared resolver with Core plus an additional eligible test-package directory, while leaving a deployed but ineligible test directory out of its result. Prove both execution and pending checks inspect every eligible directory, an unapplied migration in the second directory is detected, and excluded/central directories never execute. Verify duplicate path normalization and controlled rejection of duplicate migration identities across distinct eligible directories. Switch operation scopes in a reused application to ensure no path-set leakage. Inject test eligibility through the extension point; do not introduce production optional-module activation or dependency orchestration in this feature.
 
 **Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
 
@@ -725,7 +727,7 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 
 **Affected areas:** `app/Models/Tenant.php`, `HandleTenantRequests`, `BootstrapTenancySafely`, tenancy provider wiring, route ownership, and associated application tests.
 
-**Work:** Move registry/model and request initialization behavior with their namespaces and registrations. Keep central registry queries explicit and preserve host rejection and initialization-failure behavior. Relocate the directly affected routing tests/support and repair imports in the same change.
+**Work:** Move registry/model and request initialization behavior with their namespaces and registrations. Keep central registry queries explicit and preserve host rejection and initialization-failure behavior. Relocate the directly affected routing tests/support and repair imports in the same change. Establish package-owned route declarations through the shared provider, with explicit platform/tenant middleware groups and collision-safe names. Register deployed routes consistently, including when building the route cache without a tenant. Keep tenant initialization before any tenant-dependent execution check. Define the route middleware integration point for roadmap Step 3 availability enforcement; Core requires no optional-state lookup. Do not condition route registration on the tenant present during provider boot or add a permissive optional-module availability implementation.
 
 **Acceptance:** Platform, registered tenant, unknown-host, and initialization-failure requests preserve their established behavior after the move.
 
@@ -735,7 +737,7 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 
 **Type:** Tests for Step 19. **Prerequisite:** Its implementation diff and immediate checks accepted.
 
-**New or extended coverage:** Extend migrated request tests only where needed to prove Core registration is active. Exercise platform and two tenant hosts, unknown hosts, and a failed initialization followed by a healthy request; verify database and central-context restoration.
+**New or extended coverage:** Extend migrated request tests only where needed to prove Core registration is active. Exercise platform and two tenant hosts, unknown hosts, and a failed initialization followed by a healthy request; verify database and central-context restoration. Use a test-only package route contribution to prove the shared registration convention, route-name isolation, and equivalent cached/uncached routing. Build the cache without tenant context and exercise central/A/B requests against it. This proves registration extensibility and Core boundaries; active-versus-inactive optional-plugin enforcement is roadmap Step 3 coverage.
 
 **Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
 
@@ -765,7 +767,7 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 
 **Affected areas:** `LocalQueueProbe`, `CreateLocalTenant`, tenancy queue listeners, application test support, and remaining infrastructure application tests.
 
-**Work:** Move existing jobs, commands, and worker integration unchanged; keep the provisioning command implementation intact until step 25. Preserve serialized job compatibility for already queued jobs through an explicit compatibility strategy before removing old class names. Keep root environment scripts thin and repair their class references.
+**Work:** Move existing jobs, commands, and worker integration unchanged; keep the provisioning command implementation intact until step 25. Preserve serialized job compatibility for already queued jobs through an explicit compatibility strategy before removing old class names. Keep root environment scripts thin and repair their class references. Preserve the shared migration-path resolver and its command/provisioning/health-check integration from Step 17; the ownership move must not reintroduce hard-coded single-directory lists. Use package command declarations and ordinary provider hooks for existing queue listeners and bindings, with one registration per contribution. Record whether each existing command/job is central or tenant-scoped, how tenant identity is supplied, and how success/failure restores context. The ownership move preserves behavior; any missing behavior must be scoped as an explicit implementation/testing pair before generation rather than hidden in this move. Document the future scheduler contract: stable task registration, explicit central or tenant targeting, and restoration after each tenant. Do not create a scheduler engine or optional-plugin job enforcement here; roadmap Step 3 owns those lifecycle semantics.
 
 **Acceptance:** Existing commands retain names/options; old pending jobs and newly dispatched jobs execute. Application behavior/tests belong to Core; Docker/Nginx tooling remains usable.
 
@@ -775,7 +777,7 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 
 **Type:** Tests for Step 23. **Prerequisite:** Its implementation diff and immediate checks accepted.
 
-**New or extended coverage:** Exercise existing command behavior and a real reused worker. Add a fixture representing a pre-move queued payload, verify it still executes safely, and retain worker failure/recovery tests. Run the full existing infrastructure regression before service extraction.
+**New or extended coverage:** Exercise existing command behavior and a real reused worker. Add a fixture representing a pre-move queued payload, verify it still executes safely, and retain worker failure/recovery tests. Run the full existing infrastructure regression before service extraction. Verify command/listener registration is not duplicated and document evidence for the existing central/tenant command and job contracts, including failure restoration. Do not claim these tests establish optional-plugin deactivation or tenant schedule eligibility.
 
 **Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
 
@@ -785,7 +787,7 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 
 **Affected areas:** Core Tenancy service and the moved development/testing provisioning command.
 
-**Work:** Extract the current algorithm without adding server selection: configuration/invariant validation, central lock, existing-tenant health check, database/restricted-role creation, permissions, pgvector, migrations, registry/domain registration, cleanup, and context restoration. Keep console input/output and environment guard in the command. Use an explicit result/error contract with no console dependency.
+**Work:** Extract the current algorithm without adding server selection: configuration/invariant validation, central lock, existing-tenant health check, database/restricted-role creation, permissions, pgvector, migrations, registry/domain registration, cleanup, and context restoration. Preserve the Step 17 resolver for both migration execution and pending health checks, including the Core-only pre-registration provisioning baseline; do not extract a second independent path list. Keep console input/output and environment guard in the command. Use an explicit result/error contract with no console dependency.
 
 **Acceptance:** The command delegates; the service is callable directly in production or development context. The service rejects invalid input and noncentral entry context itself, and never relies on command validation for correctness.
 
@@ -795,7 +797,7 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 
 **Type:** Tests for Step 25. **Prerequisite:** Its implementation diff and immediate checks accepted.
 
-**New or extended coverage:** Create direct-service success, existing-healthy-tenant, invalid-input, and central-context tests using the isolated stack. Check database ownership, pgvector, migration state, and registry/domain results. Verify command output/exit behavior and rejection outside local/testing; prove the service itself has no environment restriction without touching production infrastructure.
+**New or extended coverage:** Create direct-service success, existing-healthy-tenant, invalid-input, and central-context tests using the isolated stack. Check database ownership, pgvector, migration state, and registry/domain results. Retain the shared path-set contract across direct-service and command entry points, using an additional eligible test directory where needed to detect a single-directory regression. Verify command output/exit behavior and rejection outside local/testing; prove the service itself has no environment restriction without touching production infrastructure.
 
 **Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
 
@@ -885,7 +887,7 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 
 **Affected areas:** Core provisioning service, administrator connection creation, and thin command server-selection input.
 
-**Work:** Route role/database creation, pgvector, grants, tenant migrations, health checks, and cleanup through the selected server. Persist that assignment with registry/domain creation. Default command placement remains backward-compatible; explicit selection resolves through the same service. Keep the central identity lock authoritative across servers.
+**Work:** Route role/database creation, pgvector, grants, tenant migrations, health checks, and cleanup through the selected server. Persist that assignment with registry/domain creation. Default command placement remains backward-compatible; explicit selection resolves through the same service. Keep the central identity lock authoritative across servers. Server selection changes the target connection, not the migration eligibility policy: retain the same shared tenant path-set resolver for migration execution and pending health checks.
 
 **Acceptance:** A tenant is fully provisioned only on its chosen server. Existing-tenant checks use stored placement; a retry requesting a conflicting placement fails rather than creating a second tenant.
 
@@ -895,7 +897,7 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 
 **Type:** Tests for Step 35. **Prerequisite:** Its implementation diff and immediate checks accepted.
 
-**New or extended coverage:** Provision on each real instance and inspect both for presence/absence of resources. Test repeated calls, cross-server competing requests for one tenant identity, migration failure cleanup, and existing-resource preservation. Verify administrator connections close and central context returns.
+**New or extended coverage:** Provision on each real instance and inspect both for presence/absence of resources. Test repeated calls, cross-server competing requests for one tenant identity, migration failure cleanup, and existing-resource preservation. Verify administrator connections close and central context returns. Preserve the multi-directory test extension from Step 18 so selecting a server cannot reduce migration execution or pending checks to a separately hard-coded Core path.
 
 **Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
 
@@ -925,7 +927,7 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 
 **Affected areas:** Core tenant migration commands, provisioning health checks, and maintenance connection cleanup.
 
-**Work:** Finish maintenance integration using the runtime resolver from step 37. Require an explicit tenant scope, resolve its stored placement, and use the matching restricted or administrator connection only for the operation that needs it. Keep central migrations separate and restore central state after command success or failure.
+**Work:** Finish maintenance integration using the runtime resolver from step 37. Require an explicit tenant scope, resolve its stored placement, and use the matching restricted or administrator connection only for the operation that needs it. Use the Step 17 path-set resolver for the selected tenant on every maintenance invocation; execution and pending checks must inspect the same complete eligible set. Do not cache a tenant's path set globally, replace it with a single directory, or scan every deployed plugin indiscriminately. During this feature production eligibility remains Core only, with test-package extensions used for coverage. Keep central migrations separate and restore central state after command success or failure.
 
 **Acceptance:** Existing and newly provisioned tenants can be checked and migrated on either server without changing placement or executing against another database.
 
@@ -935,7 +937,7 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 
 **Type:** Tests for Step 39. **Prerequisite:** Its implementation diff and immediate checks accepted.
 
-**New or extended coverage:** Run pending tenant migrations and health checks against A/B on separate servers. Prove changes reach only the selected database, central-only migrations stay central, and failed maintenance restores context. Exercise unknown placement and insufficient privileges without fallback.
+**New or extended coverage:** Run pending tenant migrations and health checks against A/B on separate servers. Prove changes reach only the selected database, central-only migrations stay central, and failed maintenance restores context. Exercise unknown placement and insufficient privileges without fallback. Give the selected tenant Core plus an additional eligible test-package path; detect a pending migration in that second path, apply it only to the selected database, and verify it is no longer pending afterward. Leave an ineligible deployed path unexecuted and switch tenant operations to prove no retained eligible-path state leaks. No production activation store is needed for these fixtures.
 
 **Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
 
@@ -1005,7 +1007,7 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 
 **Affected areas:** Core tenant user/authentication migrations and explicit maintenance commands for existing tenants.
 
-**Work:** Create only authentication tables required by the chosen login/recovery scope. Reuse the central user shape deliberately, without copying central-only jobs/cache/session tables. Define an explicit upgrade command sequence for existing tenants on their assigned servers; do not rerun provisioning or migrate inside HTTP requests. Add a nullable preferred locale to both central and tenant users using separate scoped migrations; null means use the scope default. Preserve existing users with null and validate preferences against the supported language list.
+**Work:** Create only authentication tables required by the chosen login/recovery scope. Reuse the central user shape deliberately, without copying central-only jobs/cache/session tables. Place these migrations in Core's tenant directory and execute them through the shared eligible path set. Define an explicit upgrade command sequence for existing tenants on their assigned servers; do not bypass the resolver with a separate single-directory runner, rerun provisioning, or migrate inside HTTP requests. Add a nullable preferred locale to both central and tenant users using separate scoped migrations; null means use the scope default. Preserve existing users with null and validate preferences against the supported language list.
 
 **Acceptance:** Fresh and existing tenants have usable independent user records; current central users and existing tenant data are preserved.
 
@@ -1045,7 +1047,7 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 
 **Affected areas:** Existing AdminPanelProvider, Core Security panel integration, and host/authentication middleware.
 
-**Work:** Keep package provider registration distinct from the Filament plugin. Define platform and tenant panels using explicit domain, auth context, and database boundaries; preserve compatible existing platform URLs where practical. Restrict panel admission using the current boundary. Limit entry-point UI to login/logout, a minimal landing page, and the self-service language preference operation described below; user/access-management resources follow later. Localize login/logout and landing screens immediately. Reuse the registry-driven query selector for guests and authenticated users; query switching writes only the current boundary’s session. Provide a separate self-service profile language field/action using registry options to save a supported preference on the current user record; when that preference changes, synchronize the session and current locale and redirect to the profile URL without a stale lang query, following Aureus’s profile-save flow. Do not import unrelated ERP profile fields or relationships. Reuse the established RTL/LTR layout and resolver.
+**Work:** Keep package provider registration distinct from the Filament plugin. Define platform and tenant panels using explicit domain, auth context, and database boundaries; preserve compatible existing platform URLs where practical. Restrict panel admission using the current boundary. Limit entry-point UI to login/logout, a minimal landing page, and the self-service language preference operation described below; user/access-management resources follow later. Localize login/logout and landing screens immediately. Reuse the registry-driven query selector for guests and authenticated users; query switching writes only the current boundary’s session. Provide a separate self-service profile language field/action using registry options to save a supported preference on the current user record; when that preference changes, synchronize the session and current locale and redirect to the profile URL without a stale lang query, following Aureus’s profile-save flow. Do not import unrelated ERP profile fields or relationships. Reuse the established RTL/LTR layout and resolver. Implement Core contributions through a separate Filament plugin with explicit panel-specific resource/page/widget registration. Keep the contribution convention reusable by future packages without consulting tenant activation during provider boot; optional-module runtime access enforcement belongs to roadmap Step 3. Navigation visibility is presentation and never substitutes for endpoint/action authorization.
 
 **Acceptance:** Each authorized identity reaches its own panel; tenant hosts cannot expose platform administration, including direct action/update endpoints.
 
@@ -1055,7 +1057,7 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 
 **Type:** Tests for Step 51. **Prerequisite:** Its implementation diff and immediate checks accepted.
 
-**New or extended coverage:** Create HTTP/component access tests for guest/authenticated central/A/B users, wrong hosts, and direct panel/action endpoints. Cover tenant Livewire authentication context. Include manual browser login/logout and asset verification instructions without introducing a browser dependency. Test login validation and language switching using configured locales, including a third test locale, session-only query switching, ignored unsupported query input, self-only validated profile preference updates, and saved preference after a new login without a query/session override. Verify a changed profile language synchronizes the session and is not overridden by a stale lang query on the redirect. Browser checks cover both directions.
+**New or extended coverage:** Create HTTP/component access tests for guest/authenticated central/A/B users, wrong hosts, and direct panel/action endpoints. Cover tenant Livewire authentication context. Include manual browser login/logout and asset verification instructions without introducing a browser dependency. Test login validation and language switching using configured locales, including a third test locale, session-only query switching, ignored unsupported query input, self-only validated profile preference updates, and saved preference after a new login without a query/session override. Verify a changed profile language synchronizes the session and is not overridden by a stale lang query on the redirect. Browser checks cover both directions. Verify the separate Core Filament plugin contributes only to its intended panels without duplicate registration, including after cache building and context changes.
 
 **Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
 
@@ -1065,7 +1067,7 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 
 **Affected areas:** Core Security permission configuration, existing central permission migration, new tenant permission migrations, and factories.
 
-**Work:** Use the installed Spatie Permission version. Preserve existing central role data and create tenant permission tables through the tenant migration path. Define a small stable Core permission catalogue for panel access, users, roles, and settings; scope role/permission relationships to the current database and matching guards.
+**Work:** Use the installed Spatie Permission version. Preserve existing central role data and create tenant permission tables in Core's tenant directory through the shared tenant migration-path resolver. Define a small stable Core permission catalogue for panel access, users, roles, and settings; scope role/permission relationships to the current database and matching guards. Document package ownership and collision-safe names for future permission contributions. Seed/bootstrap only the intended scope through explicit setup operations, never provider boot; optional permission discovery and activation setup remain roadmap Step 3.
 
 **Acceptance:** Central and each tenant maintain independent roles/permissions. Same-named roles do not imply shared authority.
 
@@ -1185,7 +1187,7 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 
 **Affected areas:** Core Settings classes, central/tenant storage migrations, configuration defaults, and cache lifecycle.
 
-**Work:** Use Aureus settings organization as the starting point. For this plan, limit the initial concrete settings to administration display name, default locale, and display timezone, independently owned by platform and each tenant. Store values in the owning database; use explicit defaults and validation. Inspect upstream before choosing storage integration; additional settings packages require a justified dependency decision rather than an automatic import. Attach the persisted platform/tenant default locale to the early resolver; do not create a second resolution mechanism. Keep Aureus query/session-first precedence intact: supported query → supported session → supported current-user preference → supported owning-scope default → application default. This scope-default insertion is a CrownFalcon extension, not upstream behavior.
+**Work:** Use Aureus settings organization as the starting point. For this plan, limit the initial concrete settings to administration display name, default locale, and display timezone, independently owned by platform and each tenant. Store values in the owning database; use explicit defaults and validation. Place tenant settings migrations in Core's tenant directory and run fresh/existing-tenant upgrades through the shared eligible path set; keep central settings migrations separate. Inspect upstream before choosing storage integration; additional settings packages require a justified dependency decision rather than an automatic import. Attach the persisted platform/tenant default locale to the early resolver; do not create a second resolution mechanism. Keep Aureus query/session-first precedence intact: supported query → supported session → supported current-user preference → supported owning-scope default → application default. This scope-default insertion is a CrownFalcon extension, not upstream behavior. Document package ownership and namespacing of setting definitions and their separate panel contributions. Implement only the three Core settings here; optional-plugin setting availability and lifecycle integration remain roadmap Step 3, without a universal settings scanner.
 
 **Acceptance:** Settings have typed/validated values, predictable defaults, isolated storage/cache, and a defined resolution order: owning-scope persisted value, then application default. Tenant settings never inherit platform custom values implicitly. Locale choices are limited to supported translations; database timestamps remain unchanged.
 
@@ -1225,7 +1227,7 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 
 **Affected areas:** Core installation/upgrade wiring, existing setup scripts, and any narrowly required integration fixes.
 
-**Work:** Walk through a fresh install and an upgrade from the completed pre-Core infrastructure. Ensure central migrations, tenant placement backfill, explicit tenant schema upgrades, administrator bootstrap, and two-server use happen in a documented order. Fix only integration gaps exposed by this walkthrough. Preserve queued work and existing data; never use a destructive reset as an upgrade strategy.
+**Work:** Walk through a fresh install and an upgrade from the completed pre-Core infrastructure. Ensure central migrations, tenant placement backfill, explicit tenant schema upgrades, administrator bootstrap, and two-server use happen in a documented order. Verify setup, provisioning, maintenance, and pending checks all retain the shared tenant path-set contract and keep production eligibility Core only until roadmap Step 3. Fix only integration gaps exposed by this walkthrough. Preserve queued work and existing data; never use a destructive reset as an upgrade strategy. Verify shared provider declarations, ordinary Laravel hooks, and separate Filament registration still compose without duplicate registration or a tenant-dependent route cache. Retain the explicit command/job and scheduler handoff contracts; do not introduce new optional-module infrastructure during integration.
 
 **Acceptance:** Both paths reach a usable Core with platform access and independent tenant administration. Setup is repeatable and does not require Website/Blog or optional-state tables.
 
@@ -1235,7 +1237,7 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 
 **Type:** Tests for Step 69. **Prerequisite:** Its implementation diff and immediate checks accepted.
 
-**New or extended coverage:** Create end-to-end infrastructure tests for disposable fresh setup and representative pre-Core persisted data/queued work. Exercise the real migration/provisioning entry points, bootstrap access, then log in and perform one authorized operation in central/A/B. Assert migration history, data, placement, and isolation survive.
+**New or extended coverage:** Create end-to-end infrastructure tests for disposable fresh setup and representative pre-Core persisted data/queued work. Exercise the real migration/provisioning entry points, bootstrap access, then log in and perform one authorized operation in central/A/B. Assert migration history, data, placement, and isolation survive. Retain evidence that migration execution and pending checks share the resolver, include every eligible test-package directory, and exclude deployed-but-ineligible and central-only paths; optional-module activation remains outside this feature. Retain cached-route and panel-contribution evidence from Steps 20 and 52 alongside command/job registration and restoration evidence from Step 24.
 
 **Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
 
@@ -1245,7 +1247,7 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 
 **Affected areas:** Only Core integration seams identified by the completed coverage matrix; operator verification instructions in the eventual step output.
 
-**Work:** Reconcile all accepted task criteria against observed results. Finish any necessary boundary/context cleanup so the same installation supports provisioning, login, roles, settings, and recovery together. Keep optional lifecycle APIs minimal and document the Step 3 handoff: deployed code loading exists, tenant activation does not. If no code gap remains, this step is a verification/integration handoff rather than an artificial refactor.
+**Work:** Reconcile all accepted task criteria against observed results. Finish any necessary boundary/context cleanup so the same installation supports provisioning, login, roles, settings, and recovery together. Keep optional lifecycle APIs minimal and document the Step 3 handoff: deployed code loading and a shared per-operation tenant migration-path resolver exist; tenant activation does not. Roadmap Step 3 must extend that resolver with tenant-specific active-plugin eligibility and dependency ordering, and use explicit activation setup for newly selected plugins and dependencies. It must reuse the same eligible-path policy for normal migration execution and pending checks instead of adding a second runner or treating all discovered package paths as eligible. If no code gap remains, this step is a verification/integration handoff rather than an artificial refactor. Audit the resource contract below against the earlier owning pairs and hand off explicit gaps to their owning milestone. This step must not introduce a new loader, resource framework, or optional lifecycle implementation. Substantial new requirements require a separately approved implementation/testing pair in the unstarted sequence.
 
 **Acceptance:** All twelve roadmap tasks have implementation and test evidence. Scope exclusions remain explicit; no claim of production deployment readiness or optional module activation is made.
 
@@ -1258,6 +1260,29 @@ Dedicated configuration, translation, and cache coverage was subsequently comple
 **New or extended coverage:** Add the final cross-capability scenario: provision A/B on different servers, authenticate matching identities, administer isolated users/roles/settings, revoke access, switch a reused worker, encounter one server outage, and recover. Reuse dedicated tests for detailed branches. Run the full regression suite, formatting/build checks as applicable, and documented browser checks; resolve all findings before completion. Include users with matching IDs and different configured locales (Arabic, English, and a third test locale), distinct tenant defaults, guest language selection, translated validation, RTL/LTR browser checks, and locale restoration after an outage.
 
 **Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
+
+## Resource registration and availability contract
+
+**Approved planning decision — 2026-11-01.** Applies to unstarted Steps 17–72; completed Steps 01–16 remain historical and unchanged. This is planned work, not completion evidence. The current shared provider is a thin Spatie extension; existing Core translation/view registration and Laravel hooks do not yet implement a tenant-aware optional-module lifecycle.
+
+Follow Aureus's shared package provider, package declarations, and separate Filament plugin structure. Use ordinary Laravel provider hooks for bindings, listeners, observers, components, and assets; introduce a named contribution registry only when a concrete consumer needs it. Do not build a universal directory scanner or a second package loader. Namespaces and registration ownership must prevent collisions and duplicates.
+
+Registration describes deployed capabilities and remains stable across tenants and cached routes. Roadmap milestone 3 checks optional-module availability at execution boundaries using the current tenant, independently of user authorization. That includes direct routes/actions, command execution, listener/observer side effects, queued work, and panel access; hiding navigation alone is insufficient. Core remains usable without optional-state tables. Milestone 2 must not provide an allow-all placeholder for optional packages.
+
+| Resource | Milestone 2 owning steps and bounded output | Milestone 3 extension |
+| --- | --- | --- |
+| Tenant migrations | 17–18: shared eligible path resolver; 25–44 preserve it across provisioning/server operations | Tenant state, dependency order, explicit activation setup, same eligibility for execution and pending checks |
+| Routes and middleware | 19–20: package declarations, stable cached registration, Core request boundaries | Current-tenant availability at request execution |
+| Commands, jobs, listeners, observers, bindings | 23–24: existing ownership and registration, explicit central/tenant targeting and restoration | Optional-module execution guards, scoped state, deactivation behavior for queued/in-flight work |
+| Scheduled tasks | 23–24: document central/tenant execution contract; no new scheduler engine | Eligible tenant selection, availability recheck, overlap/retry policy and per-tenant cleanup |
+| Filament resources, pages, widgets, navigation and actions | 51–52: separate Core plugin and explicit panel contributions; 59–64 authorized Core screens | Optional contributions with runtime admission and direct-action protection |
+| Permissions, policies and setup seeders | 53–64: fixed Core catalogue, scoped bootstrap and authorization | Package permission contributions and explicit activation/setup hooks; activation does not grant users access |
+| Settings | 65–68: three scoped Core settings and separate UI contributions | Optional-package definitions and availability integrated with lifecycle |
+| Views, translations, components and assets | Reuse existing conventions through ordinary provider/package hooks; preserve Steps 07–14 | Keep registration stable; enforce access on the capabilities consuming them |
+
+Each owning pair must specify its Core behavior, future package contribution convention, tenant boundary, milestone exclusions, and observable verification. Test-only package contributions prove extensibility without adding production activation state. Integration Steps 69–72 verify composition and the handoff, rather than postponing architecture until Step 71. Keep the current 72-step sequence for these bounded refinements; if generation exposes substantial additional behavior, revise only the unstarted sequence with an explicit implementation/testing pair before generating it.
+
+**Research basis:** Aureus revision `438ceae32b6cd381cfca3d4731c48a7318bb2fb1`: [shared provider](https://github.com/aureuserp/aureuserp/blob/438ceae32b6cd381cfca3d4731c48a7318bb2fb1/plugins/webkul/plugin-manager/src/PackageServiceProvider.php), [package declarations and global installed state](https://github.com/aureuserp/aureuserp/blob/438ceae32b6cd381cfca3d4731c48a7318bb2fb1/plugins/webkul/plugin-manager/src/Package.php), and [separate Blog Filament plugin](https://github.com/aureuserp/aureuserp/blob/438ceae32b6cd381cfca3d4731c48a7318bb2fb1/plugins/webkul/blogs/src/BlogPlugin.php). Adopt the structure, replacing global installed-state decisions with CrownFalcon's tenant-aware execution policy in milestone 3. The inspected loader did not establish a unified tenant-aware jobs/scheduling mechanism; those semantics require explicit design and tests.
 
 ## Minimum settings decision
 
@@ -1280,6 +1305,10 @@ User language preference is separate from these administrator settings: it belon
 | Configurable multilingual presentation, validation and RTL/LTR | 14, 52, 60, 62, 64, 68 | 72 |
 | Loader transition and mandatory Core without optional state | 02, 04, 06 | 70, 72 |
 | Central/tenant migration separation and old migration identities | 16, 18 | 70 |
+| Shared eligible tenant migration path sets across execution, health checks, and server selection | 18, 26, 36, 40 | 70 |
+| Stable package route registration and cached Core boundaries | 20 | 70, 72 |
+| Separate Filament contributions and direct endpoint authorization | 52, 60, 62, 64 | 72 |
+| Command/listener registration and explicit existing job scope/restoration | 24, 42 | 70, 72 |
 | Existing infrastructure behavior and queued payload compatibility | 20, 22, 24 | 70 |
 | Shared production/development service and command-only environment guard | 26 | 72 |
 | Provisioning retries, concurrency, cleanup, central restoration | 28, 36 | 72 |
@@ -1296,8 +1325,10 @@ User language preference is separate from these administrator settings: it belon
 ## Definition of done and handoff
 
 - All 36 pairs have accepted diffs and required verification evidence; generated instructions alone do not count as progress.
+- Resource registration follows the [approved contract](#resource-registration-and-availability-contract), with cache-safe route declarations, ordinary provider hooks, separate Filament contributions, and documented command/job/schedule boundaries. Optional lifecycle enforcement remains milestone 3.
 - Core loads exactly once through the agreed package mechanism. Nwidart no longer supplies active loading. Core has no dependency on optional module-state tables.
 - Fresh setup and a nondestructive upgrade from existing tenants both work. Migration identities, user data, tenant placement, and queued work remain compatible.
+- Provisioning, tenant maintenance, and pending-migration health checks use one shared per-operation eligible path set. Production eligibility is Core only in this feature; multi-directory test extensions prove the future plugin integration point without introducing activation state or globally executing every deployed plugin.
 - The shared provisioning service supports development and production callers; the thin local/testing command retains its restriction. Its retry/concurrency/cleanup behavior is proven on the selected server.
 - Two tenants on independent PostgreSQL instances can authenticate and manage users, roles, and basic settings independently. Requests, commands, and reused workers use the assigned server and restore context.
 - Controlled server failure does not connect elsewhere. Authentication, permission, settings, session, cache, and filesystem boundaries remain isolated.
@@ -1305,4 +1336,4 @@ User language preference is separate from these administrator settings: it belon
 - Complete suite results and applicable formatting/build/manual checks are recorded by the developer and reviewed. No unexplained skipped boundary test substitutes for evidence.
 - Completion/progress documents and the current-feature pointer change only on an authorized documentation update supported by review evidence.
 
-Step 3 can build tenant-specific optional module management on this foundation. It still owns dependency resolution, activation/deactivation, optional module migrations and availability enforcement. Step 4 still owns authorized production provisioning entry points, orchestration, owner creation, module initialization, status reporting, and onboarding integration around the same Core service. Plans, billing, domain modules, automatic placement/balancing, relocation, failover, central replicas, and general production operational readiness remain outside this feature.
+Step 3 can build tenant-specific optional module management on this foundation. It still owns dependency resolution, activation/deactivation, optional module migrations and availability enforcement. Extend Step 17's resolver so normal operations inspect Core plus the selected tenant's active plugins; activation explicitly supplies the new plugin and its required dependencies in the correct order. Share that eligibility policy between execution and pending checks, and never equate deployment discovery with permission to execute a plugin's migrations. Step 4 still owns authorized production provisioning entry points, orchestration, owner creation, module initialization, status reporting, and onboarding integration around the same Core service. Plans, billing, domain modules, automatic placement/balancing, relocation, failover, central replicas, and general production operational readiness remain outside this feature.
