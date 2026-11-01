@@ -1,9 +1,9 @@
 # Current Feature
 
 - **Active feature:** [Core foundation and access management](features/step-2-core-foundation-and-access-management/README.md).
-- **Current step:** [Step 16 — Test central migration compatibility](features/step-2-core-foundation-and-access-management/implementation.md#step-16--test-central-migration-compatibility) — not started.
-- **Last completed:** Step 15 — Move central migrations into Core, on 2026-10-27. Reviewed changes and developer-confirmed passing checks are recorded in the [completion record](features/step-2-core-foundation-and-access-management/implementation.md#step-15-completion-record). Steps 01–15 and the first seven implementation/testing pairs are complete; the eighth pair awaits Step 16.
-- **Immediate objective:** Prepare Step 16 when requested; add permanent compatibility coverage for fresh central setup, pre-move upgrades, unchanged migration identities/data, and exclusion of tenant-only migrations from central execution.
+- **Current step:** [Step 17 — Establish the tenant migration path](features/step-2-core-foundation-and-access-management/implementation.md#step-17--establish-the-tenant-migration-path) — not started.
+- **Last completed:** Step 16 — Test central migration compatibility, on 2026-11-01. Reviewed coverage and developer-confirmed passing checks are recorded in the [completion record](features/step-2-core-foundation-and-access-management/implementation.md#step-16-completion-record). Steps 01–16 and the first eight implementation/testing pairs are complete.
+- **Immediate objective:** Prepare Step 17 when requested; establish Core tenant migration ownership with one consistent path for Stancl commands, provisioning, and pending-migration health checks, preserving migration identities and central/tenant scope separation without adding authentication schema.
 
 Read this entry point first when starting feature work. Keep detailed scope, progress, decisions, and verification in the feature folder. An explicit user request to work on another feature takes precedence.
 
