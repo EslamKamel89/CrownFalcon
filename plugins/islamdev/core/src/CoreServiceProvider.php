@@ -11,34 +11,117 @@ use IslamDev\Core\Localization\Services\FilamentLocaleDirection;
 use IslamDev\Core\Localization\Services\LocaleConfiguration;
 use IslamDev\Core\Localization\Services\LocaleContext;
 use IslamDev\Core\Localization\Services\LocaleResolver;
+use IslamDev\Core\Tenancy\Commands\MigrateTenants;
+use IslamDev\Core\Tenancy\Commands\MigrateTenantsFresh;
+use IslamDev\Core\Tenancy\Commands\RollbackTenantMigrations;
 use IslamDev\Core\Tenancy\Listeners\EnsureCentralMigrationConnection;
 use Override;
 use Spatie\LaravelPackageTools\Package;
+use Stancl\Tenancy\Commands\Migrate;
+use Stancl\Tenancy\Commands\MigrateFresh;
+use Stancl\Tenancy\Commands\Rollback;
 
-class CoreServiceProvider extends PackageServiceProvider {
+class CoreServiceProvider extends PackageServiceProvider
+{
     public const string NAME = 'core';
 
-    public static function centralMigrationPath(): string {
-        return dirname(__DIR__) . '/database/migrations/central';
+    /**
+     * Locate the central migrations owned by Core so callers can keep platform
+     * schema changes separate from tenant schema changes.
+     *
+     * Takes no arguments. The installed package location determines the returned
+     * absolute directory path. It does not check the directory or run migrations.
+     *
+     * @return string Absolute path to Core's central migration directory.
+     */
+    public static function centralMigrationPath(): string
+    {
+        return dirname(__DIR__).'/database/migrations/central';
     }
 
-    public function configurePackage(Package $package): void {
+    /**
+     * Locate Core's tenant migration directory for tenant eligibility configuration
+     * and tenant database operations.
+     *
+     * Takes no arguments. The installed package location determines the returned
+     * absolute directory path. It does not check eligibility, register the directory
+     * with the central migrator, or run migrations.
+     *
+     * @return string Absolute path to Core's tenant migration directory.
+     */
+    public static function tenantMigrationPath(): string
+    {
+        return dirname(__DIR__).'/database/migrations/tenant';
+    }
+
+    /**
+     * Describe Core's package name and declare its translation and view resources
+     * so Package Tools can register them during the package lifecycle.
+     *
+     * Accepts the mutable package definition supplied by Package Tools. Sets its
+     * name to core and enables translations and views. Returns no value; changes
+     * the supplied definition without loading resources or querying tenant state.
+     * The eventual resource locations depend on the package's configured base path.
+     *
+     * @param  Package  $package  The package definition to configure for mandatory Core.
+     */
+    public function configurePackage(Package $package): void
+    {
         $package->name(self::NAME)->hasTranslations()->hasViews();
     }
 
+    /**
+     * Choose Core's tenant migration commands and shared locale-context service
+     * when Package Tools finishes registering the package definition.
+     *
+     * Takes no arguments and returns no value. Changes the application container:
+     * Stancl's existing migrate, rollback and fresh command keys resolve to Core's
+     * adapters, and LocaleContext is registered as a shared service. Its application
+     * default locale is captured from app.locale when that service is first resolved.
+     *
+     * Requires the provider's application container. Existing or later container
+     * bindings affect which services callers receive. Registration does not resolve
+     * the command adapters, select tenants, query their state, or run migrations.
+     */
     #[Override]
-    public function packageRegistered(): void {
+    public function packageRegistered(): void
+    {
         parent::packageRegistered();
 
-        $this->app->singleton(LocaleContext::class, fn(): LocaleContext => new LocaleContext(
+        $this->app->singleton(Migrate::class, MigrateTenants::class);
+        $this->app->singleton(Rollback::class, RollbackTenantMigrations::class);
+        $this->app->singleton(MigrateFresh::class, MigrateTenantsFresh::class);
+
+        $this->app->singleton(LocaleContext::class, fn (): LocaleContext => new LocaleContext(
             $this->app,
             $this->app->make(LocaleResolver::class),
             config('app.locale'),
         ));
     }
 
+    /**
+     * Prepare Core's migration registration and locale-aware presentation during
+     * package boot so central schema discovery and panel direction are available.
+     *
+     * Takes no arguments and returns no value. Depends on the application container,
+     * the supported-locale registry, configured default/fallback locales and the
+     * current application locale. Invalid locale configuration stops boot; service
+     * resolution or translation failures also propagate to the caller. Configuration
+     * must be valid even when no tenant is initialized.
+     *
+     * Registers only Core's central migration directory and its connection guard;
+     * it does not execute migrations. Resolves the shared locale context, updates
+     * Filament's translated layout direction for the current locale, and registers
+     * a listener to update direction after future locale changes. Also registers
+     * the Core presentation-styles view for rendering at the panel head-end hook;
+     * that view is rendered later when the hook runs.
+     *
+     * @throws \InvalidArgumentException If supported locale metadata is invalid or
+     *                                   the configured default/fallback locale is not enabled.
+     */
     #[Override]
-    public function bootingPackage(): void {
+    public function bootingPackage(): void
+    {
         parent::bootingPackage();
 
         $this->loadMigrationsFrom(self::centralMigrationPath());
@@ -60,7 +143,7 @@ class CoreServiceProvider extends PackageServiceProvider {
 
         FilamentView::registerRenderHook(
             PanelsRenderHook::HEAD_END,
-            fn(): string => view('core::components.presentation-styles')->render(),
+            fn (): string => view('core::components.presentation-styles')->render(),
         );
     }
 }

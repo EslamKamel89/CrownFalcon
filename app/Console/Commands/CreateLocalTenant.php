@@ -8,6 +8,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use IslamDev\Core\Tenancy\Services\TenantMigrationPaths;
 use PDO;
 use RuntimeException;
 use Stancl\Tenancy\Database\Models\Domain;
@@ -15,7 +16,8 @@ use Throwable;
 
 #[Signature('tenants:create-local {subdomain}')]
 #[Description('Prepare a local tenant database and restricted login')]
-class CreateLocalTenant extends Command {
+class CreateLocalTenant extends Command
+{
     private ?PDO $lock = null;
 
     private ?PDO $admin = null;
@@ -34,7 +36,8 @@ class CreateLocalTenant extends Command {
 
     private string $phase = 'configuration';
 
-    public function handle(): int {
+    public function handle(): int
+    {
         if (! $this->validateEnvironment()) {
             return self::FAILURE;
         }
@@ -106,7 +109,8 @@ class CreateLocalTenant extends Command {
         }
     }
 
-    private function validateEnvironment(): bool {
+    private function validateEnvironment(): bool
+    {
         if (! app()->environment(['local', 'testing'])) {
             $this->error('Tenant creation is allowed only in local/testing environments.');
 
@@ -116,7 +120,8 @@ class CreateLocalTenant extends Command {
         return true;
     }
 
-    private function validateSubdomain(string $label): bool {
+    private function validateSubdomain(string $label): bool
+    {
         if (
             ! preg_match('/\A[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\z/', $label)
             || in_array($label, ['www', 'admin', 'api', 'mail', 'assets', 'vite'], true)
@@ -131,7 +136,8 @@ class CreateLocalTenant extends Command {
         return true;
     }
 
-    private function validateCentralContext(): bool {
+    private function validateCentralContext(): bool
+    {
         if (tenancy()->initialized || DB::getDefaultConnection() !== 'central') {
             $this->error('Run this command from central context.');
 
@@ -141,7 +147,8 @@ class CreateLocalTenant extends Command {
         return true;
     }
 
-    private function resetState(): void {
+    private function resetState(): void
+    {
         $this->lock = null;
         $this->admin = null;
         $this->database = null;
@@ -153,7 +160,8 @@ class CreateLocalTenant extends Command {
         $this->phase = 'configuration';
     }
 
-    private function validateConfiguration(): void {
+    private function validateConfiguration(): void
+    {
         if (
             blank(config('database.connections.provisioning.password'))
             || filled(config('database.connections.central.url'))
@@ -164,7 +172,8 @@ class CreateLocalTenant extends Command {
         }
     }
 
-    private function acquireLock(string $label): void {
+    private function acquireLock(string $label): void
+    {
         $this->lock = DB::connection('central')->getPdo();
 
         $statement = $this->lock->prepare(
@@ -175,7 +184,8 @@ class CreateLocalTenant extends Command {
         $this->locked = true;
     }
 
-    private function releaseLock(string $label): void {
+    private function releaseLock(string $label): void
+    {
         if ($this->locked && $this->lock instanceof PDO) {
             $statement = $this->lock->prepare(
                 'SELECT pg_advisory_unlock(73401, hashtext(?))'
@@ -185,11 +195,13 @@ class CreateLocalTenant extends Command {
         }
     }
 
-    private function connectAdministrator(): void {
+    private function connectAdministrator(): void
+    {
         $this->admin = DB::connection('provisioning')->getPdo();
     }
 
-    private function existingTenantIsHealthy(string $label): bool {
+    private function existingTenantIsHealthy(string $label): bool
+    {
         $domain = Domain::query()->where('domain', $label)->first();
 
         if ($domain === null) {
@@ -211,14 +223,15 @@ class CreateLocalTenant extends Command {
         return true;
     }
 
-    private function prepareTenant(): Tenant {
+    private function prepareTenant(): Tenant
+    {
         $tenant = new Tenant;
         $tenant->id = (string) Str::uuid();
 
         $suffix = str_replace('-', '', $tenant->id);
 
-        $this->database = 'cf_t_' . $suffix;
-        $this->role = 'cf_u_' . $suffix;
+        $this->database = 'cf_t_'.$suffix;
+        $this->role = 'cf_u_'.$suffix;
 
         $tenant->tenancy_db_name = $this->database;
         $tenant->tenancy_db_username = $this->role;
@@ -227,34 +240,38 @@ class CreateLocalTenant extends Command {
         return $tenant;
     }
 
-    private function createRole(Tenant $tenant): void {
+    private function createRole(Tenant $tenant): void
+    {
         $this->admin->exec(
-            'CREATE ROLE ' . $this->identifier($this->role)
-                . ' LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '
-                . $this->admin->quote($tenant->tenancy_db_password)
+            'CREATE ROLE '.$this->identifier($this->role)
+                .' LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '
+                .$this->admin->quote($tenant->tenancy_db_password)
         );
 
         $this->roleCreated = true;
     }
 
-    private function createDatabase(): void {
+    private function createDatabase(): void
+    {
         $this->admin->exec(
-            'CREATE DATABASE ' . $this->identifier($this->database)
-                . ' OWNER ' . $this->identifier($this->role)
-                . " TEMPLATE template0 ENCODING 'UTF8'"
+            'CREATE DATABASE '.$this->identifier($this->database)
+                .' OWNER '.$this->identifier($this->role)
+                ." TEMPLATE template0 ENCODING 'UTF8'"
         );
 
         $this->databaseCreated = true;
     }
 
-    private function restrictDatabaseAccess(): void {
+    private function restrictDatabaseAccess(): void
+    {
         $this->admin->exec(
-            'REVOKE ALL ON DATABASE ' . $this->identifier($this->database)
-                . ' FROM PUBLIC'
+            'REVOKE ALL ON DATABASE '.$this->identifier($this->database)
+                .' FROM PUBLIC'
         );
     }
 
-    private function configureTenantAdministratorConnection(): void {
+    private function configureTenantAdministratorConnection(): void
+    {
         config([
             'database.connections.provisioning_tenant' => array_replace(
                 config('database.connections.provisioning'),
@@ -265,7 +282,8 @@ class CreateLocalTenant extends Command {
         DB::purge('provisioning_tenant');
     }
 
-    private function enableVector(): void {
+    private function enableVector(): void
+    {
         $setup = DB::connection('provisioning_tenant');
 
         $setup->statement('REVOKE CREATE ON SCHEMA public FROM PUBLIC');
@@ -274,13 +292,30 @@ class CreateLocalTenant extends Command {
         DB::purge('provisioning_tenant');
     }
 
-    private function runTenantMigrations(Tenant $tenant): void {
+    /**
+     * Apply all migrations eligible for the supplied tenant during provisioning.
+     *
+     * Input: a tenant carrying database credentials; it may not be registered yet.
+     * Configuration, eligible files and migration history determine the work performed.
+     * Output: no return value on success. Runs against the tenant connection and
+     * attempts to restore central context whether execution succeeds or fails.
+     *
+     * May change the tenant schema and migration history. It does not save the tenant
+     * or domain in the central registry.
+     *
+     * @param  Tenant  $tenant  The prepared tenant whose database should be migrated.
+     *
+     * @throws RuntimeException If the nested migration command returns a nonzero code.
+     *                          Resolver, initialization and migration exceptions may also propagate.
+     */
+    private function runTenantMigrations(Tenant $tenant): void
+    {
         try {
             tenancy()->initialize($tenant);
 
             $exit = $this->callSilent('migrate', [
                 '--database' => 'tenant',
-                '--path' => [database_path('migrations/tenant')],
+                '--path' => app(TenantMigrationPaths::class)->resolve($tenant),
                 '--realpath' => true,
                 '--force' => true,
                 '--no-interaction' => true,
@@ -294,7 +329,8 @@ class CreateLocalTenant extends Command {
         }
     }
 
-    private function registerTenant(Tenant $tenant, string $label): void {
+    private function registerTenant(Tenant $tenant, string $label): void
+    {
         DB::connection('central')->transaction(function () use ($tenant, $label): void {
             $tenant->save();
             $tenant->createDomain($label);
@@ -303,7 +339,23 @@ class CreateLocalTenant extends Command {
         $this->registered = true;
     }
 
-    private function checkHealth(Tenant $tenant, PDO $admin): void {
+    /**
+     * Verify that an existing or newly prepared tenant is ready for use.
+     *
+     * Inputs: the tenant and an administrator PDO connection. Stored credentials,
+     * database ownership/privileges, tenant connectivity, pgvector and eligible
+     * migration history determine whether the checks succeed.
+     * Output: no return value if healthy; validation, connection or pending-migration
+     * errors propagate to the provisioning caller.
+     *
+     * Reads resource state without repairing it or applying migrations. Temporarily
+     * initializes the tenant and attempts to restore central context afterward.
+     *
+     * @param  Tenant  $tenant  The tenant whose credentials and database are being checked.
+     * @param  PDO  $admin  The administrator connection used to inspect database permissions.
+     */
+    private function checkHealth(Tenant $tenant, PDO $admin): void
+    {
         $configuration = $this->validateTenantCredentials($tenant);
 
         $this->checkDatabasePermissions(
@@ -316,7 +368,7 @@ class CreateLocalTenant extends Command {
             tenancy()->initialize($tenant);
 
             $this->checkTenantConnection($configuration['username']);
-            $this->checkPendingMigrations();
+            $this->checkPendingMigrations($tenant);
         } finally {
             $this->restoreCentral();
         }
@@ -325,7 +377,8 @@ class CreateLocalTenant extends Command {
     /**
      * @return array<string, mixed>
      */
-    private function validateTenantCredentials(Tenant $tenant): array {
+    private function validateTenantCredentials(Tenant $tenant): array
+    {
         if (! Str::isUuid($tenant->id)) {
             throw new RuntimeException('Invalid tenant identifier.');
         }
@@ -334,8 +387,8 @@ class CreateLocalTenant extends Command {
         $configuration = $tenant->database()->connection();
 
         if (
-            $configuration['database'] !== 'cf_t_' . $suffix
-            || $configuration['username'] !== 'cf_u_' . $suffix
+            $configuration['database'] !== 'cf_t_'.$suffix
+            || $configuration['username'] !== 'cf_u_'.$suffix
         ) {
             throw new RuntimeException('Inconsistent tenant credentials.');
         }
@@ -363,7 +416,8 @@ class CreateLocalTenant extends Command {
         }
     }
 
-    private function checkTenantConnection(string $username): void {
+    private function checkTenantConnection(string $username): void
+    {
         $row = DB::connection('tenant')->selectOne(
             "SELECT current_user, '[1,2,3]'::vector <-> '[1,2,3]'::vector AS distance"
         );
@@ -373,22 +427,39 @@ class CreateLocalTenant extends Command {
         }
     }
 
-    private function checkPendingMigrations(): void {
+    /**
+     * Check whether every eligible migration has been recorded for this tenant.
+     *
+     * Input: the tenant used to resolve eligible directories. The caller must already
+     * have initialized that tenant's connection and its migration-history table.
+     * Output: no return value when none are pending; throws when an eligible filename
+     * is missing from history. Resolver and database errors may also propagate.
+     *
+     * Reads history and filenames only. Does not apply migrations, repair the database,
+     * or inspect migrations outside the tenant's eligible directory set.
+     *
+     * @param  Tenant  $tenant  The tenant whose eligible migration names should be checked.
+     *
+     * @throws RuntimeException If at least one eligible migration is pending.
+     */
+    private function checkPendingMigrations(Tenant $tenant): void
+    {
         $ran = DB::connection('tenant')
             ->table('migrations')
             ->pluck('migration')
             ->all();
 
-        $files = app('migrator')->getMigrationFiles([
-            database_path('migrations/tenant'),
-        ]);
+        $files = app('migrator')->getMigrationFiles(
+            app(TenantMigrationPaths::class)->resolve($tenant),
+        );
 
         if (array_diff(array_keys($files), $ran) !== []) {
             throw new RuntimeException('Tenant has pending migrations.');
         }
     }
 
-    private function removeUnregisteredResources(): void {
+    private function removeUnregisteredResources(): void
+    {
         if ($this->registered || ! $this->admin instanceof PDO) {
             return;
         }
@@ -396,13 +467,13 @@ class CreateLocalTenant extends Command {
         try {
             if ($this->databaseCreated) {
                 $this->admin->exec(
-                    'DROP DATABASE ' . $this->identifier($this->database)
+                    'DROP DATABASE '.$this->identifier($this->database)
                 );
             }
 
             if ($this->roleCreated) {
                 $this->admin->exec(
-                    'DROP ROLE ' . $this->identifier($this->role)
+                    'DROP ROLE '.$this->identifier($this->role)
                 );
             }
         } catch (Throwable) {
@@ -412,7 +483,8 @@ class CreateLocalTenant extends Command {
         }
     }
 
-    private function restoreCentral(): void {
+    private function restoreCentral(): void
+    {
         try {
             tenancy()->end();
         } finally {
@@ -421,16 +493,18 @@ class CreateLocalTenant extends Command {
         }
     }
 
-    private function closeAdministratorConnections(): void {
+    private function closeAdministratorConnections(): void
+    {
         DB::purge('provisioning_tenant');
         DB::purge('provisioning');
     }
 
-    private function identifier(string $value): string {
+    private function identifier(string $value): string
+    {
         if (! preg_match('/\Acf_[tu]_[a-f0-9]{32}\z/', $value)) {
             throw new RuntimeException('Unexpected database identifier.');
         }
 
-        return '"' . $value . '"';
+        return '"'.$value.'"';
     }
 }

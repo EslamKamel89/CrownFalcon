@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Events\MigrationStarted;
@@ -10,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use IslamDev\Core\CoreServiceProvider;
+use IslamDev\Core\Tenancy\Services\TenantMigrationPaths;
 use IslamDev\Core\Tests\Helpers\CentralMigrationProbe;
 use PHPUnit\Framework\Assert;
 
@@ -164,7 +166,7 @@ if ($mode === 'fresh') {
         Assert::assertSame($before, core16Snapshot('central'));
         Assert::assertSame('before-core@example.test', DB::connection('central')->table('users')->value('email'));
     } else {
-        $sentinelPath = database_path('migrations/tenant/2099_01_01_000016_core16_'.$token.'.php');
+        $sentinelPath = app(TenantMigrationPaths::class)->resolve(new Tenant)[0].'/2099_01_01_000016_core16_'.$token.'.php';
         $sentinelName = basename($sentinelPath, '.php');
         Assert::assertTrue(is_file($sentinelPath));
         core16Migrate(['--database' => 'tenant', '--path' => [$sentinelPath], '--realpath' => true]);

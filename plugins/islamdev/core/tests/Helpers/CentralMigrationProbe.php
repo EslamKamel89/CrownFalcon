@@ -2,9 +2,11 @@
 
 namespace IslamDev\Core\Tests\Helpers;
 
+use App\Models\Tenant;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\DB;
 use IslamDev\Core\CoreServiceProvider;
+use IslamDev\Core\Tenancy\Services\TenantMigrationPaths;
 use RuntimeException;
 use Symfony\Component\Process\Process;
 use Throwable;
@@ -50,7 +52,7 @@ final class CentralMigrationProbe
 
         $this->token = bin2hex(random_bytes(12));
         $this->directory = '/work/core-migrations16-'.$this->token;
-        $this->sentinelPath = database_path('migrations/tenant/2099_01_01_000016_core16_'.$this->token.'.php');
+        $this->sentinelPath = app(TenantMigrationPaths::class)->resolve(new Tenant)[0].'/2099_01_01_000016_core16_'.$this->token.'.php';
         $this->wrongSchemaPath = CoreServiceProvider::centralMigrationPath().'/2099_01_01_000017_core16_'.$this->token.'.php';
 
         if (file_exists($this->sentinelPath) || file_exists($this->wrongSchemaPath)) {
