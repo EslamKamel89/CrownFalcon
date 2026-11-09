@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Redis;
+use IslamDev\Core\Tests\Helpers\RequestProbe;
 use Stancl\Tenancy\Events\TenancyBootstrapped;
 use Tests\Support\StateProbe;
 
@@ -20,7 +21,7 @@ it('clears session and authenticated-user memory after a controller exception', 
         }
 
         $probe->visit($this, $a, '/__step10/fail', $cookies['A'])->assertInternalServerError();
-        Exceptions::assertReported(fn(RuntimeException $exception): bool => $exception->getMessage() === 'Intentional Step 10 request failure');
+        Exceptions::assertReported(fn (RuntimeException $exception): bool => $exception->getMessage() === 'Intentional Step 10 request failure');
 
         foreach ([[$b, 'B'], [null, 'central'], [$a, 'A']] as [$tenant, $value]) {
             $probe->visit($this, $tenant, cookies: $cookies[$value])->assertOk()
@@ -60,8 +61,8 @@ it('restores completed bootstrappers when Redis initialization fails and recover
             $probe->visit($this, $a, checkRestored: false)
                 ->assertInternalServerError();
 
-            Exceptions::assertReported(\RedisException::class);
-            \Tests\Support\RequestProbe::assertCentral();
+            Exceptions::assertReported(RedisException::class);
+            RequestProbe::assertCentral();
         } finally {
             config(['database.redis.sessions.password' => $originalPassword]);
             app()->instance('redis', $originalRedis);
@@ -108,7 +109,7 @@ it('restores all state after a final bootstrap listener throws and allows anothe
     Exceptions::fake();
     try {
         $probe->visit($this, $a)->assertInternalServerError();
-        Exceptions::assertReported(fn(RuntimeException $exception): bool => $exception->getMessage() === 'Intentional Step 10 bootstrap failure');
+        Exceptions::assertReported(fn (RuntimeException $exception): bool => $exception->getMessage() === 'Intentional Step 10 bootstrap failure');
         expect($armed)->toBeFalse();
         foreach ([$b, $a, null] as $tenant) {
             $probe->visit($this, $tenant, '/__step10/write', method: 'POST', data: ['value' => 'healthy'])

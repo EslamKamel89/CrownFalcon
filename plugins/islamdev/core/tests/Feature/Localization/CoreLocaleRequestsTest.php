@@ -2,14 +2,14 @@
 
 namespace IslamDev\Core\Tests\Feature\Localization;
 
-use App\Models\Tenant;
 use App\Models\User;
 use DOMDocument;
 use DOMXPath;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
-use Tests\Support\RequestProbe;
+use IslamDev\Core\Tenancy\Models\Tenant;
+use IslamDev\Core\Tests\Helpers\RequestProbe;
 use Tests\Support\StateProbe;
 use Tests\TestCase;
 
@@ -25,15 +25,16 @@ function step10VisitLocale(
 ): TestResponse {
     app()->setLocale('en');
 
-    return $probe->visit($test, $tenant, '/test/locale' . $query, $cookies);
+    return $probe->visit($test, $tenant, '/test/locale'.$query, $cookies);
 }
 
 /**
  * @return array<string, array{url: string, label: string, current: bool}>
  */
-function step10SelectorLinks(TestResponse $response): array {
+function step10SelectorLinks(TestResponse $response): array
+{
     $document = new DOMDocument;
-    $document->loadHTML('<?xml encoding="UTF-8">' . $response->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
+    $document->loadHTML('<?xml encoding="UTF-8">'.$response->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
     $xpath = new DOMXPath($document);
     $links = [];
 
@@ -244,7 +245,7 @@ it('does not change the authenticated user record when selecting a query languag
 it('keeps the testing page unavailable for unknown tenants and invalid hosts', function (): void {
     $platform = config('domains.platform');
 
-    foreach (['unknown-' . bin2hex(random_bytes(6)) . '.', 'nested.invalid.', '-invalid.'] as $prefix) {
-        $this->get('http://' . $prefix . $platform . '/test/locale')->assertNotFound();
+    foreach (['unknown-'.bin2hex(random_bytes(6)).'.', 'nested.invalid.', '-invalid.'] as $prefix) {
+        $this->get('http://'.$prefix.$platform.'/test/locale')->assertNotFound();
     }
 });

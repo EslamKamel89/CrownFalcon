@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use App\Models\Tenant;
 use IslamDev\Core\CoreServiceProvider;
+use IslamDev\Core\Tenancy\Models\Tenant;
 use Stancl\Tenancy\Bootstrappers\CacheTenancyBootstrapper;
 use Stancl\Tenancy\Bootstrappers\DatabaseTenancyBootstrapper;
 use Stancl\Tenancy\Bootstrappers\FilesystemTenancyBootstrapper;

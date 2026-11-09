@@ -10,19 +10,8 @@ use Livewire\Component;
 use Livewire\Livewire;
 use Livewire\Mechanisms\HandleComponents\ComponentContext;
 
-class AppServiceProvider extends ServiceProvider
+class LivewireServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
-    public function register(): void
-    {
-        //
-    }
-
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
         Livewire::setUpdateRoute(function (array $handle, string $path): Route {

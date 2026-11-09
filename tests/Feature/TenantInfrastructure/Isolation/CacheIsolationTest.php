@@ -1,7 +1,8 @@
 <?php
 
+use Illuminate\Support\Facades\Cache;
+use IslamDev\Core\Tenancy\Models\Tenant;
 use Tests\Support\StateProbe;
-use App\Models\Tenant;
 
 it('isolates identical cache keys and preserves other caches and sessions when one tenant is cleared', function () {
     /* @var Tenant $a */
@@ -47,13 +48,13 @@ it('isolates the same logical lock across contexts and retains ownership through
             });
         }
         $probe->within($a, function () use ($probe): void {
-            \Illuminate\Support\Facades\Cache::flush();
+            Cache::flush();
             expect(context_lock($probe->run, 120)->get())->toBeFalse();
         });
         foreach ([null, $a, $b] as $index => $tenant) {
             expect($locks[$index]->release())->toBeTrue();
             $probe->within($tenant, function () use ($probe): void {
-                expect(context_lock($probe->run)->get(fn(): string => 'acquired'))->toBe('acquired');
+                expect(context_lock($probe->run)->get(fn (): string => 'acquired'))->toBe('acquired');
             });
         }
         $probe->assertRestored();
@@ -66,5 +67,5 @@ it('isolates the same logical lock across contexts and retains ownership through
 });
 
 it('rejects a context lock without a bounded positive lifetime', function (int $seconds) {
-    expect(fn() => context_lock('invalid-lifetime', $seconds))->toThrow(InvalidArgumentException::class);
+    expect(fn () => context_lock('invalid-lifetime', $seconds))->toThrow(InvalidArgumentException::class);
 })->with([0, -1]);

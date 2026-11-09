@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\Tenant;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
@@ -9,6 +8,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Storage;
 use IslamDev\Core\CoreServiceProvider;
+use IslamDev\Core\Tenancy\Models\Tenant;
 use PHPUnit\Framework\Assert;
 use Symfony\Component\Process\Process;
 use Tests\Support\NginxProbe;

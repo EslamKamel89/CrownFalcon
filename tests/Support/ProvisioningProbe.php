@@ -2,10 +2,10 @@
 
 namespace Tests\Support;
 
-use App\Models\Tenant;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use IslamDev\Core\Tenancy\Models\Tenant;
 use IslamDev\Core\Tenancy\Services\TenantMigrationPaths;
 use PDO;
 use PHPUnit\Framework\Assert;

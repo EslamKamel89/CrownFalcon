@@ -1,6 +1,6 @@
 <?php
 
-use Tests\Support\RequestProbe as Probe;
+use IslamDev\Core\Tests\Helpers\RequestProbe as Probe;
 
 it('serves the platform home and guest login only on the platform domain', function () {
     $this->get(Probe::url())->assertOk();

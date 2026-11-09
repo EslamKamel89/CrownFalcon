@@ -2,12 +2,12 @@
 
 namespace IslamDev\Core\Tests\Feature\Tenancy;
 
-use App\Models\Tenant;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use IslamDev\Core\CoreServiceProvider;
+use IslamDev\Core\Tenancy\Models\Tenant;
 use IslamDev\Core\Tests\Helpers\TenantMigrationScopeProbe;
 use LogicException;
 use RuntimeException;

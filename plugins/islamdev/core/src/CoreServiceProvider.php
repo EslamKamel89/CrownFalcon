@@ -6,6 +6,7 @@ use Filament\Support\Facades\FilamentView;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Database\Events\MigrationStarted;
 use Illuminate\Foundation\Events\LocaleUpdated;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Event;
 use IslamDev\Core\Localization\Services\FilamentLocaleDirection;
 use IslamDev\Core\Localization\Services\LocaleConfiguration;
@@ -14,12 +15,17 @@ use IslamDev\Core\Localization\Services\LocaleResolver;
 use IslamDev\Core\Tenancy\Commands\MigrateTenants;
 use IslamDev\Core\Tenancy\Commands\MigrateTenantsFresh;
 use IslamDev\Core\Tenancy\Commands\RollbackTenantMigrations;
+use IslamDev\Core\Tenancy\Listeners\BootstrapTenancySafely;
 use IslamDev\Core\Tenancy\Listeners\EnsureCentralMigrationConnection;
 use Override;
 use Spatie\LaravelPackageTools\Package;
 use Stancl\Tenancy\Commands\Migrate;
 use Stancl\Tenancy\Commands\MigrateFresh;
 use Stancl\Tenancy\Commands\Rollback;
+use Stancl\Tenancy\Events\TenancyEnded;
+use Stancl\Tenancy\Events\TenancyInitialized;
+use Stancl\Tenancy\Listeners\RevertToCentralContext;
+use Stancl\Tenancy\Middleware\ScopeSessions;
 
 class CoreServiceProvider extends PackageServiceProvider
 {
@@ -55,11 +61,11 @@ class CoreServiceProvider extends PackageServiceProvider
     }
 
     /**
-     * Describe Core's package name and declare its translation and view resources
-     * so Package Tools can register them during the package lifecycle.
+     * Describe Core's package name and declare its translations, views,
+     * and route files so Package Tools can register them during the package lifecycle.
      *
      * Accepts the mutable package definition supplied by Package Tools. Sets its
-     * name to core and enables translations and views. Returns no value; changes
+     * name to core and declares translations, views, and route files. Changes
      * the supplied definition without loading resources or querying tenant state.
      * The eventual resource locations depend on the package's configured base path.
      *
@@ -67,7 +73,10 @@ class CoreServiceProvider extends PackageServiceProvider
      */
     public function configurePackage(Package $package): void
     {
-        $package->name(self::NAME)->hasTranslations()->hasViews();
+        $package->name(self::NAME)
+            ->hasTranslations()
+            ->hasViews()
+            ->hasRoutes('platform', 'tenant');
     }
 
     /**
@@ -100,7 +109,7 @@ class CoreServiceProvider extends PackageServiceProvider
     }
 
     /**
-     * Prepare Core's migration registration and locale-aware presentation during
+     * Prepare Core's request routing, migrations, and locale-aware presentation during
      * package boot so central schema discovery and panel direction are available.
      *
      * Takes no arguments and returns no value. Depends on the application container,
@@ -109,7 +118,8 @@ class CoreServiceProvider extends PackageServiceProvider
      * resolution or translation failures also propagate to the caller. Configuration
      * must be valid even when no tenant is initialized.
      *
-     * Registers only Core's central migration directory and its connection guard;
+     * Registers route middleware groups and tenancy lifecycle listeners without
+     * resolving a tenant. Registers Core's central migration directory and its connection guard;
      * it does not execute migrations. Resolves the shared locale context, updates
      * Filament's translated layout direction for the current locale, and registers
      * a listener to update direction after future locale changes. Also registers
@@ -123,6 +133,8 @@ class CoreServiceProvider extends PackageServiceProvider
     public function bootingPackage(): void
     {
         parent::bootingPackage();
+
+        $this->bootTenancyRouting();
 
         $this->loadMigrationsFrom(self::centralMigrationPath());
         Event::listen(MigrationStarted::class, EnsureCentralMigrationConnection::class);
@@ -145,5 +157,16 @@ class CoreServiceProvider extends PackageServiceProvider
             PanelsRenderHook::HEAD_END,
             fn (): string => view('core::components.presentation-styles')->render(),
         );
+    }
+
+    private function bootTenancyRouting(): void
+    {
+        $router = $this->app->make(Router::class);
+        $router->middlewareGroup('core.platform', ['web']);
+        $router->middlewareGroup('core.tenant', ['web', ScopeSessions::class]);
+
+        Event::listen(TenancyInitialized::class, [BootstrapTenancySafely::class, 'bootstrap']);
+        Event::listen(TenancyEnded::class, RevertToCentralContext::class);
+        Event::listen(TenancyEnded::class, [BootstrapTenancySafely::class, 'reset']);
     }
 }

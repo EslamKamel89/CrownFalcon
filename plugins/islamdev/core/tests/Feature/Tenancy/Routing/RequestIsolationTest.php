@@ -2,8 +2,7 @@
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Exceptions;
-use Tests\Support\RequestProbe as Probe;
-
+use IslamDev\Core\Tests\Helpers\RequestProbe as Probe;
 
 it('isolates consecutive A B and platform requests in the same application', function () {
     $a = $this->tenantFixtures->create();
@@ -41,7 +40,7 @@ it('restores central context after a tenant controller throws', function () {
     try {
         Probe::seed($table, 'central');
         $this->getJson(Probe::url('/__step9/throw', $tenant))->assertInternalServerError();
-        Exceptions::assertReported(fn(RuntimeException $exception): bool => $exception->getMessage() === 'Intentional Step 9 controller failure');
+        Exceptions::assertReported(fn (RuntimeException $exception): bool => $exception->getMessage() === 'Intentional Step 9 controller failure');
         Probe::assertCentral();
         $this->getJson(Probe::url('/__step9/context'))->assertOk()->assertJsonPath('marker', 'central');
         Probe::assertCentral();
@@ -65,7 +64,7 @@ it('fails before the controller on broken tenant credentials and recovers for th
         $this->getJson(Probe::url('/__step9/context', $broken))->assertInternalServerError();
         expect(config('step9.controller_entered'))->toBeFalse();
         Exceptions::assertReported(
-            $password === '' ? \LogicException::class : \PDOException::class
+            $password === '' ? LogicException::class : PDOException::class
         );
         Probe::assertCentral();
         $this->getJson(Probe::url('/__step9/context', $healthy))->assertOk()->assertJsonPath('marker', 'healthy');

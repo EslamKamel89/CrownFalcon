@@ -2,13 +2,13 @@
 
 namespace IslamDev\Core\Tests\Helpers;
 
-use App\Models\Tenant;
 use Closure;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use IslamDev\Core\CoreServiceProvider;
+use IslamDev\Core\Tenancy\Models\Tenant;
 use IslamDev\Core\Tenancy\Services\TenantMigrationPaths;
 use PHPUnit\Framework\Assert;
 use RuntimeException;

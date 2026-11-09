@@ -2,10 +2,10 @@
 
 namespace IslamDev\Core\Tests\Helpers;
 
-use App\Models\Tenant;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\DB;
 use IslamDev\Core\CoreServiceProvider;
+use IslamDev\Core\Tenancy\Models\Tenant;
 use IslamDev\Core\Tenancy\Services\TenantMigrationPaths;
 use RuntimeException;
 use Symfony\Component\Process\Process;

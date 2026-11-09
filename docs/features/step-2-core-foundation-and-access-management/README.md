@@ -21,7 +21,8 @@ Roadmap milestone 2 establishes mandatory Core package loading, moves the existi
 - **Completed:** Step 16 — Test central migration compatibility, on 2026-11-01. The twelve-file testing diff was reviewed and the developer confirmed all checks passed; Steps 01–16 and the first eight implementation/testing pairs are complete.
 - **Completed:** Step 17 — Establish the tenant migration path, on 2026-11-01. The implementation diff was reviewed and the developer confirmed all tests passed; Steps 17–18 are now a complete pair following Step 18 acceptance on 2026-11-04.
 - **Completed:** Step 18 — Test migration scope separation, on 2026-11-04. The three new testing files were reviewed and the developer confirmed all checks passed; Steps 01–18 and the first nine implementation/testing pairs are complete.
-- **Next step:** Step 19 — Move tenant registry and request routing into Core; not started.
+- **Completed:** Step 19 — Move tenant registry and request routing into Core, on 2026-11-09. The diff was reviewed and the developer reported 264 passing tests, 5,546 assertions, zero skips, and passing cached-route checks.
+- **Next step:** Step 20 — Test Core routing boundaries. The Steps 19–20 pair remains open.
 - **Plan and progress:** [Detailed implementation plan](implementation.md).
 - **Step 17 path-set decision (2026-11-01; foundation implemented):** Use one shared set of eligible tenant migration directories for provisioning, maintenance, and pending checks, initially containing Core only. Later roadmap Step 3 extends it with tenant-specific active plugins and explicit dependency-aware activation setup; discovering deployed plugins alone does not make their migrations eligible. See the [Step 17 contract](implementation.md#step-17--establish-the-tenant-migration-path).
 - **Resource registration decision (2026-11-01):** Apply shared provider/package declarations, ordinary Laravel hooks, and separate Filament plugin contributions in their owning future pairs. Keep registration and cached routes stable; roadmap milestone 3 owns tenant-specific optional availability and explicit job/scheduler lifecycle behavior. See the [resource contract and step allocation](implementation.md#resource-registration-and-availability-contract). The decision preserved completed Steps 01–16; Steps 17–18 implementation and testing are now recorded separately, while optional lifecycle work remains planned.
@@ -43,7 +44,9 @@ Roadmap milestone 2 establishes mandatory Core package loading, moves the existi
 - **Step 15 migration ownership, verification, and limits:** [Completion record](implementation.md#step-15-completion-record).
 - **Step 16 migration compatibility coverage and verification:** [Completion record](implementation.md#step-16-completion-record).
 - **Step 17 migration paths, command integration, verification, and limits:** [Completion record](implementation.md#step-17-completion-record).
+- **Step 19 changes, adjustments, and verification:** [Completion record](implementation.md#step-19-completion-record).
 - **Step 18 migration scope coverage, verification, and limits:** [Completion record](implementation.md#step-18-completion-record).
+- **Tenant registry and routing implementation instructions:** [Step 19](../../../implementations/step-2-core-foundation-and-access-management/step-19-move-tenant-registry-and-request-routing-into-core.md).
 - **Tenant migration testing instructions:** [Step 18](../../../implementations/step-2-core-foundation-and-access-management/step-18-test-migration-scope-separation.md).
 - **Tenant migration implementation instructions:** [Step 17](../../../implementations/step-2-core-foundation-and-access-management/step-17-establish-the-tenant-migration-path.md).
 - **Central migration testing instructions:** [Step 16](../../../implementations/step-2-core-foundation-and-access-management/step-16-test-central-migration-compatibility.md).

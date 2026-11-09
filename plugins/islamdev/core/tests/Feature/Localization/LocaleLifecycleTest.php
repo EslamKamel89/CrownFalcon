@@ -9,13 +9,14 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Route;
 use IslamDev\Core\Localization\Services\LocaleContext;
 use IslamDev\Core\Tests\Helpers\LocaleLifecycleProbeJob;
+use IslamDev\Core\Tests\Helpers\RequestProbe;
 use RuntimeException;
 use Stancl\Tenancy\Middleware\ScopeSessions;
 use Symfony\Component\Process\Process;
-use Tests\Support\RequestProbe;
 use Tests\Support\StateProbe;
 
-function step12AssertNeutral(): void {
+function step12AssertNeutral(): void
+{
     expect(app()->getLocale())->toBe('en');
     expect(config('app.locale'))->toBe('en');
     expect(app('translator')->getLocale())->toBe('en');
@@ -60,13 +61,13 @@ it('restores third-locale output and validates stale explicit values against the
     app('translator')->addPath(base_path('plugins/islamdev/core/tests/Fixtures/Localization/lang'));
 
     try {
-        expect($locales->run('pt_BR', fn(): string => __('core::messages.welcome', ['application' => 'CrownFalcon'])))
+        expect($locales->run('pt_BR', fn (): string => __('core::messages.welcome', ['application' => 'CrownFalcon'])))
             ->toBe('Olá, CrownFalcon.');
         step12AssertNeutral();
         config(['app.supported_locales' => $original]);
-        expect($locales->run('pt_BR', fn(): string => __('core::messages.saved')))
+        expect($locales->run('pt_BR', fn (): string => __('core::messages.saved')))
             ->toBe('Changes saved successfully.');
-        expect($locales->run('zz', fn(): string => __('core::messages.saved'), 'ar'))
+        expect($locales->run('zz', fn (): string => __('core::messages.saved'), 'ar'))
             ->toBe('تم حفظ التغييرات بنجاح.');
         step12AssertNeutral();
     } finally {
@@ -102,7 +103,7 @@ it('renders A then B then platform in one application without resetting locale b
 it('renders a localized exception before restoring state and handles the next request normally', function (): void {
     $tenant = $this->tenantFixtures->create();
     $probe = new StateProbe([$tenant]);
-    Route::domain('{tenant}.' . config('domains.platform'))->middleware(['web', ScopeSessions::class])
+    Route::domain('{tenant}.'.config('domains.platform'))->middleware(['web', ScopeSessions::class])
         ->get('/test/locale-step12-error', function (): never {
             throw new RuntimeException('step12-http-error');
         });
@@ -118,7 +119,7 @@ it('renders a localized exception before restoring state and handles the next re
     try {
         $probe->visit($this, $tenant, '/test/locale-step12-error?lang=ar')
             ->assertInternalServerError()->assertSee('تم حفظ التغييرات بنجاح.');
-        Exceptions::assertReported(fn(RuntimeException $exception): bool => $exception->getMessage() === 'step12-http-error');
+        Exceptions::assertReported(fn (RuntimeException $exception): bool => $exception->getMessage() === 'step12-http-error');
         step12AssertNeutral();
         $probe->visit($this, path: '/test/locale')->assertOk()->assertSee('Welcome to CrownFalcon.');
         step12AssertNeutral();
@@ -134,7 +135,7 @@ it('restores the default after early host rejection and failed tenant initializa
 
     try {
         app()->setLocale('ar');
-        $this->get('http://invalid.nested.' . config('domains.platform') . '/test/locale')->assertNotFound();
+        $this->get('http://invalid.nested.'.config('domains.platform').'/test/locale')->assertNotFound();
         step12AssertNeutral();
         DB::connection('central')->table('tenants')->where('id', $tenant->id)
             ->update(['tenancy_db_password' => 'step12-invalid-password']);
@@ -150,8 +151,8 @@ it('restores the default after early host rejection and failed tenant initializa
 it('restores locale across tenant central and failed jobs in one real reused worker', function (string $default): void {
     $a = $this->tenantFixtures->create();
     $b = $this->tenantFixtures->create();
-    $run = 'locale12_' . bin2hex(random_bytes(6));
-    $journal = '/work/' . $run . '.jsonl';
+    $run = 'locale12_'.bin2hex(random_bytes(6));
+    $journal = '/work/'.$run.'.jsonl';
     $process = null;
     $originalRegistry = config('app.supported_locales');
     $registry = $originalRegistry;
@@ -195,14 +196,14 @@ it('restores locale across tenant central and failed jobs in one real reused wor
         $process->mustRun();
         $this->assertFileExists($journal);
         $rows = array_map(
-            static fn(string $line): array => json_decode($line, true, 512, JSON_THROW_ON_ERROR),
+            static fn (string $line): array => json_decode($line, true, 512, JSON_THROW_ON_ERROR),
             file($journal, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES)
         );
         expect($rows)->toHaveCount(18);
         expect(array_unique(array_column($rows, 'pid')))->toHaveCount(1);
-        $outputs = array_values(array_filter($rows, static fn(array $row): bool => $row['type'] === 'output'));
-        $callbacks = array_values(array_filter($rows, static fn(array $row): bool => $row['type'] === 'callback-restored'));
-        $attempts = array_values(array_filter($rows, static fn(array $row): bool => $row['type'] === 'attempt'));
+        $outputs = array_values(array_filter($rows, static fn (array $row): bool => $row['type'] === 'output'));
+        $callbacks = array_values(array_filter($rows, static fn (array $row): bool => $row['type'] === 'callback-restored'));
+        $attempts = array_values(array_filter($rows, static fn (array $row): bool => $row['type'] === 'attempt'));
         expect(array_column($outputs, 'sequence'))->toBe([1, 2, 3, 4, 5, 6]);
         expect(array_column($outputs, 'tenant'))->toBe([$a->id, $b->id, null, $b->id, $a->id, null]);
         expect(array_column($outputs, 'database'))->toBe([
@@ -253,8 +254,8 @@ it('restores locale across tenant central and failed jobs in one real reused wor
 
 it('revalidates a queued recipient after its locale was disabled before worker execution', function (): void {
     $tenant = $this->tenantFixtures->create();
-    $run = 'locale12_' . bin2hex(random_bytes(6));
-    $journal = '/work/' . $run . '.jsonl';
+    $run = 'locale12_'.bin2hex(random_bytes(6));
+    $journal = '/work/'.$run.'.jsonl';
     $original = config('app.supported_locales');
     $registry = $original;
     $registry['pt_BR'] = ['label' => 'Portuguese (Brazil)', 'native' => 'Português (Brasil)', 'rtl' => false];
@@ -276,7 +277,7 @@ it('revalidates a queued recipient after its locale was disabled before worker e
         $process->mustRun();
         $this->assertFileExists($journal);
         $rows = array_map(
-            static fn(string $line): array => json_decode($line, true, 512, JSON_THROW_ON_ERROR),
+            static fn (string $line): array => json_decode($line, true, 512, JSON_THROW_ON_ERROR),
             file($journal, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES)
         );
         expect($rows)->toHaveCount(3);

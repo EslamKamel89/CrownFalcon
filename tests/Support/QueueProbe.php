@@ -2,7 +2,6 @@
 
 namespace Tests\Support;
 
-use App\Models\Tenant;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
@@ -10,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Storage;
+use IslamDev\Core\Tenancy\Models\Tenant;
 use PHPUnit\Framework\Assert;
 use Symfony\Component\Process\Process;
 

@@ -1,7 +1,7 @@
 <?php
 
+use IslamDev\Core\Tests\Helpers\RequestProbe as Probe;
 use Livewire\Livewire;
-use Tests\Support\RequestProbe as Probe;
 
 function tenantLivewireSnapshot(string $html): string
 {

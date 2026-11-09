@@ -11,18 +11,20 @@ use DOMXPath;
 use InvalidArgumentException;
 use IslamDev\Core\Localization\Services\LocaleContext;
 use IslamDev\Core\Localization\Services\LocalePresentation;
+use IslamDev\Core\Tests\Helpers\RequestProbe;
 use RuntimeException;
-use Tests\Support\RequestProbe;
 use Tests\Support\StateProbe;
 
-function step14Document(string $html): DOMXPath {
+function step14Document(string $html): DOMXPath
+{
     $document = new DOMDocument;
-    $document->loadHTML('<?xml encoding="UTF-8">' . $html, LIBXML_NOERROR | LIBXML_NOWARNING);
+    $document->loadHTML('<?xml encoding="UTF-8">'.$html, LIBXML_NOERROR | LIBXML_NOWARNING);
 
     return new DOMXPath($document);
 }
 
-function step14Element(DOMXPath $document, string $expression): DOMElement {
+function step14Element(DOMXPath $document, string $expression): DOMElement
+{
     $nodes = $document->query($expression);
     expect($nodes)->not->toBeFalse();
     expect($nodes->length)->toBe(1);
@@ -32,11 +34,13 @@ function step14Element(DOMXPath $document, string $expression): DOMElement {
     return $element;
 }
 
-function step14Text(DOMXPath $document, string $expression): string {
+function step14Text(DOMXPath $document, string $expression): string
+{
     return trim(step14Element($document, $expression)->textContent);
 }
 
-function step14Neutral(): void {
+function step14Neutral(): void
+{
     expect(app()->getLocale())->toBe('en');
     expect(config('app.locale'))->toBe('en');
     expect(app('translator')->getLocale())->toBe('en');
@@ -56,7 +60,7 @@ it('renders document metadata translated text and actual formatting partials', f
     config(['app.timezone' => 'UTC']);
 
     try {
-        $response = $probe->visit($this, path: '/test/locale?lang=' . $locale);
+        $response = $probe->visit($this, path: '/test/locale?lang='.$locale);
         $document = step14Document($response->getContent());
         $html = step14Element($document, '/html');
         expect($html->getAttribute('lang'))->toBe($locale);
@@ -68,7 +72,7 @@ it('renders document metadata translated text and actual formatting partials', f
             ->toBe('2026-10-25T15:30:00+02:00');
         expect(step14Text($document, '//*[@id="display-amount"]/bdi'))->not->toBe('');
         $response->assertViewHas('sampleAmount', 1234.5);
-        $response->assertViewHas('sampleDate', fn(DateTimeInterface $value): bool => $value->format(DATE_ATOM) === '2026-10-25T15:30:00+02:00');
+        $response->assertViewHas('sampleDate', fn (DateTimeInterface $value): bool => $value->format(DATE_ATOM) === '2026-10-25T15:30:00+02:00');
         step14Neutral();
     } finally {
         config(['app.timezone' => $timezone]);
@@ -184,7 +188,7 @@ it('formats explicit locales and restores the enclosing locale after display', f
 });
 
 it('rejects display values outside the numeric presentation contract', function (int|float $value, int $precision): void {
-    expect(fn(): string => app(LocalePresentation::class)->number($value, $precision))
+    expect(fn (): string => app(LocalePresentation::class)->number($value, $precision))
         ->toThrow(InvalidArgumentException::class);
 })->with([
     'negative precision' => [1, -1],
@@ -218,7 +222,7 @@ it('restores Filament direction after a nested localized callback throws', funct
 
     $context->run('ar', function () use ($context): void {
         expect(__('filament-panels::layout.direction'))->toBe('rtl');
-        expect(fn() => $context->run('en', function (): never {
+        expect(fn () => $context->run('en', function (): never {
             expect(__('filament-panels::layout.direction'))->toBe('ltr');
             throw new RuntimeException('step14-nested');
         }))->toThrow(RuntimeException::class, 'step14-nested');
@@ -237,7 +241,7 @@ it('renders translated server validation without accepting invalid form values',
     $probe = new StateProbe([]);
 
     try {
-        $response = $probe->visit($this, path: '/test/locale?lang=' . $locale, method: 'POST', data: [
+        $response = $probe->visit($this, path: '/test/locale?lang='.$locale, method: 'POST', data: [
             'name' => '',
             'email' => 'invalid',
             'amount' => '1234.50',
@@ -292,7 +296,7 @@ it('follows the real selector link without losing authentication or changing the
         parse_str(parse_url($url, PHP_URL_QUERY), $query);
         expect($query['lang'])->toBe('ar');
         expect($query['marker'])->toBe('keep');
-        $path = parse_url($url, PHP_URL_PATH) . '?' . parse_url($url, PHP_URL_QUERY);
+        $path = parse_url($url, PHP_URL_PATH).'?'.parse_url($url, PHP_URL_QUERY);
 
         $selected = $probe->visit($this, path: $path, cookies: $probe->cookies($page));
         $selected->assertViewHas('authenticatedUserId', $user->id)->assertViewHas('sessionLocale', 'ar');
@@ -313,7 +317,7 @@ it('keeps tenant direction and database scope when switching and revisiting the 
         $first = $probe->visit($this, $tenant, '/test/locale?lang=en');
         $url = step14Element(step14Document($first->getContent()), '//*[@id="locale-selector"]//a[@lang="ar"]')->getAttribute('href');
         expect(parse_url($url, PHP_URL_HOST))->toBe(parse_url(RequestProbe::url('/test/locale', $tenant), PHP_URL_HOST));
-        $selected = $probe->visit($this, $tenant, parse_url($url, PHP_URL_PATH) . '?' . parse_url($url, PHP_URL_QUERY), $probe->cookies($first));
+        $selected = $probe->visit($this, $tenant, parse_url($url, PHP_URL_PATH).'?'.parse_url($url, PHP_URL_QUERY), $probe->cookies($first));
         $selected->assertViewHas('scopeTenantId', $tenant->id)->assertViewHas('scopeDatabase', $tenant->tenancy_db_name);
         expect(step14Element(step14Document($selected->getContent()), '/html')->getAttribute('dir'))->toBe('rtl');
         $again = $probe->visit($this, $tenant, '/test/locale', $probe->cookies($selected));
@@ -336,7 +340,7 @@ it('escapes mixed text and selector metadata while preserving isolated text cont
     $probe = new StateProbe([]);
 
     try {
-        $response = $probe->visit($this, path: '/test/locale?lang=ar&sampleName=' . rawurlencode($dangerous));
+        $response = $probe->visit($this, path: '/test/locale?lang=ar&sampleName='.rawurlencode($dangerous));
         $response->assertDontSee($dangerous, false);
         $document = step14Document($response->getContent());
         expect(step14Text($document, '//*[@id="mixed-name"]/bdi[1]'))->toBe($dangerous);

@@ -1,14 +1,14 @@
 <?php
 
-use App\Providers\AppServiceProvider;
 use App\Providers\Filament\AdminPanelProvider;
+use App\Providers\LivewireServiceProvider;
 use App\Providers\TenancyServiceProvider;
 use IslamDev\Core\CoreServiceProvider;
 use Spatie\Permission\PermissionServiceProvider;
 
 return [
     CoreServiceProvider::class,
-    AppServiceProvider::class,
+    LivewireServiceProvider::class,
     AdminPanelProvider::class,
     TenancyServiceProvider::class,
     PermissionServiceProvider::class,

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Listeners;
+namespace IslamDev\Core\Tenancy\Listeners;
 
 use Stancl\Tenancy\Events\BootstrappingTenancy;
 use Stancl\Tenancy\Events\TenancyBootstrapped;

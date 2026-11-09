@@ -6,9 +6,9 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Validator;
+use IslamDev\Core\Tests\Helpers\LivewireContextProbe;
 use Livewire\Livewire;
 use Stancl\Tenancy\Middleware\ScopeSessions;
-use Tests\Support\LivewireContextProbe;
 
 if (app()->environment('testing')) {
     Livewire::component('testing.context-probe', LivewireContextProbe::class);
@@ -94,7 +94,7 @@ if (app()->environment('testing')) {
         ->get('/test/livewire', $livewireProbe)
         ->name('test.platform.livewire');
 
-    Route::domain('{tenant}.' . config('domains.platform'))
+    Route::domain('{tenant}.'.config('domains.platform'))
         ->middleware([
             'web',
             ScopeSessions::class,
