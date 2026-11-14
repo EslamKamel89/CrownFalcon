@@ -9,7 +9,6 @@ use IslamDev\Core\Tenancy\Models\Tenant;
 use PHPUnit\Framework\Assert;
 use Stancl\Tenancy\Database\Models\Domain;
 use Stancl\Tenancy\Resolvers\DomainTenantResolver;
-use Tests\Support\ProvisioningProbe;
 
 final class RequestProbe
 {

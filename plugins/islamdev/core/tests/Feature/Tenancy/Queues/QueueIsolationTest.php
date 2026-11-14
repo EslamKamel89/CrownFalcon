@@ -3,8 +3,8 @@
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\QueueProbe;
-use Tests\Support\QueueProbeJob;
+use IslamDev\Core\Tests\Helpers\QueueProbe;
+use IslamDev\Core\Tests\Helpers\QueueProbeJob;
 
 it('runs A then B in one worker and keeps central jobs dispatched from A central', function () {
     $a = $this->tenantFixtures->create();

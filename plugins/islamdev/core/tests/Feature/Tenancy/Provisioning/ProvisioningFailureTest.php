@@ -1,10 +1,11 @@
 <?php
 
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use IslamDev\Core\Tests\Helpers\ProvisioningProbe as Probe;
 use Stancl\Tenancy\Events\CreatingDomain;
-use Tests\Support\ProvisioningProbe as Probe;
 
 it('refuses inconsistent credentials without rebuilding an existing tenant', function (string $column, string $badValue) {
     $label = Probe::label();
@@ -36,15 +37,15 @@ it('refuses unsafe role privileges without silently repairing them', function (s
     $tenant = $this->tenantFixtures->create($label);
     $role = $tenant->tenancy_db_username;
     $admin = DB::connection('provisioning');
-    $admin->unprepared('ALTER ROLE "' . $role . '" ' . $flag);
+    $admin->unprepared('ALTER ROLE "'.$role.'" '.$flag);
     try {
         $before = Probe::snapshot();
         expect(Probe::attempt($label))->toBe(1);
         expect(Probe::snapshot())->toBe($before);
-        expect((int) $admin->selectOne('SELECT CASE WHEN ' . $column . ' THEN 1 ELSE 0 END AS flag FROM pg_roles WHERE rolname = ?', [$role])->flag)->toBe(1);
+        expect((int) $admin->selectOne('SELECT CASE WHEN '.$column.' THEN 1 ELSE 0 END AS flag FROM pg_roles WHERE rolname = ?', [$role])->flag)->toBe(1);
         Probe::assertCentralAndUnlocked($label);
     } finally {
-        $admin->unprepared('ALTER ROLE "' . $role . '" NO' . $flag);
+        $admin->unprepared('ALTER ROLE "'.$role.'" NO'.$flag);
     }
     expect(Probe::attempt($label))->toBe(0);
 })->with([
@@ -60,7 +61,7 @@ it('refuses public database access without changing existing grants', function (
     $tenant = $this->tenantFixtures->create($label);
     $database = $tenant->tenancy_db_name;
     $admin = DB::connection('provisioning');
-    $admin->unprepared('GRANT CONNECT ON DATABASE "' . $database . '" TO PUBLIC');
+    $admin->unprepared('GRANT CONNECT ON DATABASE "'.$database.'" TO PUBLIC');
     try {
         $before = Probe::snapshot();
         expect(Probe::attempt($label))->toBe(1);
@@ -69,7 +70,7 @@ it('refuses public database access without changing existing grants', function (
         expect((int) $grant->total)->toBe(1);
         Probe::assertCentralAndUnlocked($label);
     } finally {
-        $admin->unprepared('REVOKE ALL ON DATABASE "' . $database . '" FROM PUBLIC');
+        $admin->unprepared('REVOKE ALL ON DATABASE "'.$database.'" FROM PUBLIC');
     }
     expect(Probe::attempt($label))->toBe(0);
 });
@@ -81,7 +82,7 @@ it('refuses inherited role membership without deleting it', function () {
     $role = $tenant->tenancy_db_username;
     $parent = $other->tenancy_db_username;
     $admin = DB::connection('provisioning');
-    $admin->unprepared('GRANT "' . $parent . '" TO "' . $role . '"');
+    $admin->unprepared('GRANT "'.$parent.'" TO "'.$role.'"');
     try {
         $before = Probe::snapshot();
         expect(Probe::attempt($label))->toBe(1);
@@ -90,7 +91,7 @@ it('refuses inherited role membership without deleting it', function () {
         expect((int) $members->total)->toBe(1);
         Probe::assertCentralAndUnlocked($label);
     } finally {
-        $admin->unprepared('REVOKE "' . $parent . '" FROM "' . $role . '"');
+        $admin->unprepared('REVOKE "'.$parent.'" FROM "'.$role.'"');
     }
     expect(Probe::attempt($label))->toBe(0);
 });
@@ -99,7 +100,7 @@ it('refuses incorrect database ownership without rebuilding the database', funct
     $label = Probe::label();
     $tenant = $this->tenantFixtures->create($label);
     $admin = DB::connection('provisioning');
-    $admin->unprepared('ALTER DATABASE "' . $tenant->tenancy_db_name . '" OWNER TO postgres');
+    $admin->unprepared('ALTER DATABASE "'.$tenant->tenancy_db_name.'" OWNER TO postgres');
     try {
         $before = Probe::snapshot();
         expect(Probe::attempt($label))->toBe(1);
@@ -108,7 +109,7 @@ it('refuses incorrect database ownership without rebuilding the database', funct
         expect($owner->name)->toBe('postgres');
         Probe::assertCentralAndUnlocked($label);
     } finally {
-        $admin->unprepared('ALTER DATABASE "' . $tenant->tenancy_db_name . '" OWNER TO "' . $tenant->tenancy_db_username . '"');
+        $admin->unprepared('ALTER DATABASE "'.$tenant->tenancy_db_name.'" OWNER TO "'.$tenant->tenancy_db_username.'"');
     }
     expect(Probe::attempt($label))->toBe(0);
 });
@@ -135,7 +136,7 @@ it('refuses an existing tenant without vector rather than repairing it', functio
 it('refuses a missing existing database without recreating it', function () {
     $label = Probe::label();
     $tenant = $this->tenantFixtures->create($label);
-    DB::connection('provisioning')->unprepared('DROP DATABASE "' . $tenant->tenancy_db_name . '"');
+    DB::connection('provisioning')->unprepared('DROP DATABASE "'.$tenant->tenancy_db_name.'"');
     $before = Probe::snapshot();
     expect(Probe::attempt($label))->toBe(1);
     expect(Probe::snapshot())->toBe($before);
@@ -162,7 +163,7 @@ it('refuses pending migrations on an existing tenant without applying them', fun
 it('preserves a preexisting conflicting resource and removes only its new resources', function (string $kind) {
     $candidate = Probe::reserve($this->tenantFixtures);
     $name = $kind === 'ROLE' ? $candidate->tenancy_db_username : $candidate->tenancy_db_name;
-    DB::connection('provisioning')->unprepared('CREATE ' . $kind . ' "' . $name . '"');
+    DB::connection('provisioning')->unprepared('CREATE '.$kind.' "'.$name.'"');
     $before = Probe::snapshot();
     $label = Probe::label();
     expect(Probe::attempt($label, $candidate))->toBe(1);
@@ -177,7 +178,7 @@ it('cleans new resources if vector setup fails after its SQL executes', function
     $label = Probe::label();
     $entered = false;
     $fail = true;
-    DB::listen(function (\Illuminate\Database\Events\QueryExecuted $event) use (&$entered, &$fail): void {
+    DB::listen(function (QueryExecuted $event) use (&$entered, &$fail): void {
         if ($fail && $event->connectionName === 'provisioning_tenant' && str_contains($event->sql, 'CREATE EXTENSION')) {
             $entered = true;
             throw new RuntimeException('Intentional vector setup failure');

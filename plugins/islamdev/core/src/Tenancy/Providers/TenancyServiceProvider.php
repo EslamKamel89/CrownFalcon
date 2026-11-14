@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Providers;
+namespace IslamDev\Core\Tenancy\Providers;
 
 use Illuminate\Queue\Events\JobAttempted;
 use Illuminate\Queue\Events\JobProcessing;
@@ -19,12 +19,11 @@ use Stancl\Tenancy\Events\TenantCreated;
 use Stancl\Tenancy\Listeners\UpdateSyncedResource;
 use Stancl\Tenancy\Resolvers\DomainTenantResolver;
 
-class TenancyServiceProvider extends ServiceProvider
-{
-    public function boot(): void
-    {
+class TenancyServiceProvider extends ServiceProvider {
+    public function boot(): void {
+        // In your implementation, CreateLocalTenant explicitly creates the database, runs migrations, and checks its health before saving the tenant into the central registry. That save triggers TenantCreated, but provisioning has already happened. So this listener is currently redundant and can be removed
         Event::listen(TenantCreated::class, JobPipeline::make([])
-            ->send(fn (TenantCreated $event) => $event->tenant)
+            ->send(fn(TenantCreated $event) => $event->tenant)
             ->shouldBeQueued(false)
             ->toListener());
         Event::listen(SyncedResourceSaved::class, UpdateSyncedResource::class);
@@ -32,8 +31,7 @@ class TenancyServiceProvider extends ServiceProvider
         $this->bootQueue();
     }
 
-    protected function bootQueue(): void
-    {
+    protected function bootQueue(): void {
         Queue::createPayloadUsing(function (string $connection): array {
             if ($connection === 'tenant' && ! tenancy()->initialized) {
                 throw new LogicException('Initialize tenancy before dispatching to the tenant queue.');

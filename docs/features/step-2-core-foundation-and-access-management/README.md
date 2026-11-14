@@ -25,7 +25,8 @@ Roadmap milestone 2 establishes mandatory Core package loading, moves the existi
 - **Completed:** Step 20 — Test Core routing boundaries, on 2026-11-14. The six new test files were reviewed and the developer confirmed all tests passed. Steps 01–20 and the first ten implementation/testing pairs are complete.
 - **Completed:** Step 21 — Move session, cache, and filesystem isolation into Core, on 2026-11-14. The implementation diff was reviewed and the developer confirmed all checks passed.
 - **Completed:** Step 22 — Test moved isolation behavior, on 2026-11-14. The two new test files were reviewed and the developer confirmed all checks passed. Steps 01–22 and the first eleven implementation/testing pairs are complete.
-- **Next step:** Step 23 — Move queue and command ownership into Core.
+- **Completed:** Step 23 — Move queue and command ownership into Core, on 2026-11-14. The implementation diff was reviewed and the developer confirmed all checks passed.
+- **Next step:** Step 24 — Test ownership and queued-job compatibility. The Steps 23–24 pair remains open.
 - **Plan and progress:** [Detailed implementation plan](implementation.md).
 - **Step 17 path-set decision (2026-11-01; foundation implemented):** Use one shared set of eligible tenant migration directories for provisioning, maintenance, and pending checks, initially containing Core only. Later roadmap Step 3 extends it with tenant-specific active plugins and explicit dependency-aware activation setup; discovering deployed plugins alone does not make their migrations eligible. See the [Step 17 contract](implementation.md#step-17--establish-the-tenant-migration-path).
 - **Resource registration decision (2026-11-01):** Apply shared provider/package declarations, ordinary Laravel hooks, and separate Filament plugin contributions in their owning future pairs. Keep registration and cached routes stable; roadmap milestone 3 owns tenant-specific optional availability and explicit job/scheduler lifecycle behavior. See the [resource contract and step allocation](implementation.md#resource-registration-and-availability-contract). The decision preserved completed Steps 01–16; Steps 17–18 implementation and testing are now recorded separately, while optional lifecycle work remains planned.
@@ -47,11 +48,13 @@ Roadmap milestone 2 establishes mandatory Core package loading, moves the existi
 - **Step 15 migration ownership, verification, and limits:** [Completion record](implementation.md#step-15-completion-record).
 - **Step 16 migration compatibility coverage and verification:** [Completion record](implementation.md#step-16-completion-record).
 - **Step 17 migration paths, command integration, verification, and limits:** [Completion record](implementation.md#step-17-completion-record).
+- **Step 23 queue/command ownership, compatibility, and verification:** [Completion record](implementation.md#step-23-completion-record).
 - **Step 22 isolation coverage and verification:** [Completion record](implementation.md#step-22-completion-record).
 - **Step 21 isolation ownership and verification:** [Completion record](implementation.md#step-21-completion-record).
 - **Step 20 routing coverage and verification:** [Completion record](implementation.md#step-20-completion-record).
 - **Step 19 changes, adjustments, and verification:** [Completion record](implementation.md#step-19-completion-record).
 - **Step 18 migration scope coverage, verification, and limits:** [Completion record](implementation.md#step-18-completion-record).
+- **Queue and command ownership implementation instructions:** [Step 23](../../../implementations/step-2-core-foundation-and-access-management/step-23-move-queue-and-command-ownership-into-core.md).
 - **Moved isolation testing instructions:** [Step 22](../../../implementations/step-2-core-foundation-and-access-management/step-22-test-moved-isolation-behavior.md).
 - **Isolation ownership implementation instructions:** [Step 21](../../../implementations/step-2-core-foundation-and-access-management/step-21-move-session-cache-and-filesystem-isolation-into-core.md).
 - **Core routing testing instructions:** [Step 20](../../../implementations/step-2-core-foundation-and-access-management/step-20-test-core-routing-boundaries.md).

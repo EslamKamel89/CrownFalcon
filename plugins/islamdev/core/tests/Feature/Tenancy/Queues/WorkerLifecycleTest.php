@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
-use Tests\Support\QueueProbe;
+use IslamDev\Core\Tests\Helpers\QueueProbe;
 
 it('processes pending platform and tenant jobs after Compose workers restart', function () {
     $enabled = '/work/step11-workers-enabled';

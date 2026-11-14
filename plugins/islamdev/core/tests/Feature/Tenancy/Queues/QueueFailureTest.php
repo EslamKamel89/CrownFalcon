@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
-use Tests\Support\QueueProbe;
+use IslamDev\Core\Tests\Helpers\QueueProbe;
 
 it('retries an idempotent write and records terminal failure centrally without poisoning later jobs', function () {
     $a = $this->tenantFixtures->create();

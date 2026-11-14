@@ -5,7 +5,7 @@ namespace Tests;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
-use Tests\Support\TenantFixtures;
+use IslamDev\Core\Tests\Helpers\TenantFixtures;
 
 abstract class TestCase extends BaseTestCase
 {

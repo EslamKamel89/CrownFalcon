@@ -15,6 +15,7 @@ use IslamDev\Core\Localization\Services\LocaleResolver;
 use IslamDev\Core\Tenancy\Commands\MigrateTenants;
 use IslamDev\Core\Tenancy\Commands\MigrateTenantsFresh;
 use IslamDev\Core\Tenancy\Commands\RollbackTenantMigrations;
+use IslamDev\Core\Tenancy\Console\Commands\CreateLocalTenant;
 use IslamDev\Core\Tenancy\Listeners\BootstrapTenancySafely;
 use IslamDev\Core\Tenancy\Listeners\EnsureCentralMigrationConnection;
 use Override;
@@ -61,11 +62,11 @@ class CoreServiceProvider extends PackageServiceProvider
     }
 
     /**
-     * Describe Core's package name and declare its translations, views,
-     * and route files so Package Tools can register them during the package lifecycle.
+     * Describe Core's package name and declare translations, views, routes, and
+     * the provisioning command through the Package Tools lifecycle.
      *
      * Accepts the mutable package definition supplied by Package Tools. Sets its
-     * name to core and declares translations, views, and route files. Changes
+     * name to core and declares translations, views, routes, and the command. Changes
      * the supplied definition without loading resources or querying tenant state.
      * The eventual resource locations depend on the package's configured base path.
      *
@@ -76,7 +77,8 @@ class CoreServiceProvider extends PackageServiceProvider
         $package->name(self::NAME)
             ->hasTranslations()
             ->hasViews()
-            ->hasRoutes('platform', 'tenant');
+            ->hasRoutes('platform', 'tenant')
+            ->hasCommands(CreateLocalTenant::class);
     }
 
     /**

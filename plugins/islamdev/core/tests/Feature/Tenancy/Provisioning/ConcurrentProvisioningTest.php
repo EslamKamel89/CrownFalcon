@@ -1,9 +1,9 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use IslamDev\Core\Tests\Helpers\ProvisioningProbe as Probe;
 use Stancl\Tenancy\Database\Models\Domain;
 use Symfony\Component\Process\Process;
-use Tests\Support\ProvisioningProbe as Probe;
 
 it('serializes competing commands into one tenant without orphan resources', function () {
     $label = Probe::label();
@@ -30,7 +30,7 @@ it('serializes competing commands into one tenant without orphan resources', fun
                 break;
             }
             foreach ($children as $child) {
-                expect($child->isRunning())->toBeTrue($child->getOutput() . $child->getErrorOutput());
+                expect($child->isRunning())->toBeTrue($child->getOutput().$child->getErrorOutput());
             }
             usleep(50000);
         } while (microtime(true) < $deadline);
@@ -38,7 +38,7 @@ it('serializes competing commands into one tenant without orphan resources', fun
         $lock->prepare('SELECT pg_advisory_unlock(73401, hashtext(?))')->execute([$label]);
         $released = true;
         foreach ($children as $child) {
-            expect($child->wait())->toBe(0, $child->getOutput() . $child->getErrorOutput());
+            expect($child->wait())->toBe(0, $child->getOutput().$child->getErrorOutput());
         }
         $domains = Domain::query()->where('domain', $label)->get();
         expect($domains)->toHaveCount(1);

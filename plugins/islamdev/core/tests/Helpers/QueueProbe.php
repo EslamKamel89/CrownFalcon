@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Support;
+namespace IslamDev\Core\Tests\Helpers;
 
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Storage;
 use IslamDev\Core\Tenancy\Models\Tenant;
 use PHPUnit\Framework\Assert;
 use Symfony\Component\Process\Process;
+use Tests\Support\QueueProbeJob;
 
 final class QueueProbe
 {
@@ -122,7 +123,7 @@ final class QueueProbe
         // timeout: 90 limits the process's total running time to 90 seconds.
         $process = new Process([
             PHP_BINARY,
-            'tests/Support/queue-worker.php',
+            'plugins/islamdev/core/tests/Helpers/queue-worker.php',
             $connection,
             $this->queues[$connection],
             $this->run,

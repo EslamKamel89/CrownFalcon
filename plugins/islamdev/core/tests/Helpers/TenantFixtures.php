@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Support;
+namespace IslamDev\Core\Tests\Helpers;
 
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;

@@ -12,8 +12,6 @@ use IslamDev\Core\Tenancy\Models\Tenant;
 use IslamDev\Core\Tenancy\Services\TenantMigrationPaths;
 use PHPUnit\Framework\Assert;
 use RuntimeException;
-use Tests\Support\ProvisioningProbe;
-use Tests\Support\TenantFixtures;
 use Throwable;
 
 final class TenantMigrationScopeProbe

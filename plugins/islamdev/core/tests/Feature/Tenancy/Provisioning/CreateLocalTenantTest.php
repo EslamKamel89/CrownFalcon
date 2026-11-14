@@ -2,8 +2,8 @@
 
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use IslamDev\Core\Tests\Helpers\ProvisioningProbe as Probe;
 use Stancl\Tenancy\Database\Models\Domain;
-use Tests\Support\ProvisioningProbe as Probe;
 
 it('creates a registered restricted tenant and applies only tenant migrations', function () {
     $path = Probe::migration();
@@ -22,7 +22,7 @@ it('creates a registered restricted tenant and applies only tenant migrations', 
         expect((int) $query->fetchColumn())->toBe(1);
         foreach (['users', 'sessions', 'cache', 'jobs', 'tenants', 'domains', 'roles', 'permissions'] as $table) {
             $query = $pdo->prepare('SELECT to_regclass(?)');
-            $query->execute(['public.' . $table]);
+            $query->execute(['public.'.$table]);
             expect($query->fetchColumn())->toBeNull();
         }
         expect(DB::connection('central')->selectOne("SELECT to_regclass('public.step8_probe') AS name")->name)->toBeNull();
@@ -50,7 +50,6 @@ it('accepts valid label boundaries', function (string $label) {
     expect(Domain::query()->where('domain', $label)->value('tenant_id'))->toBe($tenant->id);
     Probe::assertCentralAndUnlocked($label);
 })->with(['one letter' => 'a', 'one digit' => '7', 'internal hyphen' => 'a-7', 'maximum length' => str_repeat('a', 63)]);
-
 
 it('rejects invalid or reserved labels without allocating resources', function (string $label) {
     $before = Probe::snapshot();
@@ -96,7 +95,6 @@ it('rejects creation from an initialized tenant context without switching it', f
     }
     expect(Probe::snapshot())->toBe($before);
 });
-
 
 it('rejects a noncentral default connection even without initialized tenancy', function () {
     $before = Probe::snapshot();
@@ -144,14 +142,14 @@ it('denies cross-tenant and platform connections using tenant credentials', func
 it('denies database and role creation using the tenant login', function (string $kind) {
     $tenant = $this->tenantFixtures->create();
     $pdo = Probe::connect($tenant);
-    $name = 'step8_denied_' . bin2hex(random_bytes(6));
+    $name = 'step8_denied_'.bin2hex(random_bytes(6));
     $state = null;
     try {
-        $pdo->exec('CREATE ' . $kind . ' "' . $name . '"');
+        $pdo->exec('CREATE '.$kind.' "'.$name.'"');
     } catch (PDOException $exception) {
         $state = $exception->getCode();
     } finally {
-        DB::connection('provisioning')->unprepared('DROP ' . $kind . ' IF EXISTS "' . $name . '"');
+        DB::connection('provisioning')->unprepared('DROP '.$kind.' IF EXISTS "'.$name.'"');
     }
     expect($state)->toBe('42501');
 })->with(['DATABASE', 'ROLE']);

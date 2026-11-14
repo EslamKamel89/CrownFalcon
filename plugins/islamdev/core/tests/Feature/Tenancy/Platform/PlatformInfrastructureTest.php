@@ -32,21 +32,21 @@ it('executes a vector query in the platform database', function () {
 });
 
 it('denies database and role creation to the platform login', function (string $kind) {
-    $name = 'test_denied_' . bin2hex(random_bytes(6));
+    $name = 'test_denied_'.bin2hex(random_bytes(6));
     $pdo = DB::connection()->getPdo();
     $sqlState = null;
     try {
-        $pdo->exec('CREATE ' . $kind . ' "' . $name . '"');
+        $pdo->exec('CREATE '.$kind.' "'.$name.'"');
     } catch (PDOException $exception) {
         $sqlState = $exception->getCode();
     } finally {
-        DB::connection('provisioning')->unprepared('DROP ' . $kind . ' IF EXISTS "' . $name . '"');
+        DB::connection('provisioning')->unprepared('DROP '.$kind.' IF EXISTS "'.$name.'"');
     }
     expect($sqlState)->toBe('42501');
 })->with(['DATABASE', 'ROLE']);
 
 it('connects to separate real Redis databases and removes its probe keys', function () {
-    $key = 'step7:' . bin2hex(random_bytes(6));
+    $key = 'step7:'.bin2hex(random_bytes(6));
     $connections = ['default', 'cache', 'sessions', 'queue'];
     try {
         foreach ($connections as $connection) {
@@ -67,7 +67,7 @@ it('connects to separate real Redis databases and removes its probe keys', funct
 
 it('cleans owned tenant resources after successful and exceptional fixture use', function (bool $fail) {
     $tenant = $this->tenantFixtures->create();
-    $id = (string)$tenant->getTenantKey();
+    $id = (string) $tenant->getTenantKey();
     $database = $tenant->tenancy_db_name;
     $role = $tenant->tenancy_db_username;
     $caught = false;

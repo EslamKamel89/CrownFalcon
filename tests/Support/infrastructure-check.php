@@ -9,12 +9,12 @@ use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Storage;
 use IslamDev\Core\CoreServiceProvider;
 use IslamDev\Core\Tenancy\Models\Tenant;
+use IslamDev\Core\Tests\Helpers\ProvisioningProbe;
+use IslamDev\Core\Tests\Helpers\QueueProbe;
+use IslamDev\Core\Tests\Helpers\TenantFixtures;
 use PHPUnit\Framework\Assert;
 use Symfony\Component\Process\Process;
 use Tests\Support\NginxProbe;
-use Tests\Support\ProvisioningProbe;
-use Tests\Support\QueueProbe;
-use Tests\Support\TenantFixtures;
 
 require dirname(__DIR__).'/bootstrap.php';
 $app = require dirname(__DIR__, 2).'/bootstrap/app.php';

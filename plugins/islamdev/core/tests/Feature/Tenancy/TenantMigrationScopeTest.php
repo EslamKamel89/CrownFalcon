@@ -8,11 +8,11 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use IslamDev\Core\CoreServiceProvider;
 use IslamDev\Core\Tenancy\Models\Tenant;
+use IslamDev\Core\Tests\Helpers\ProvisioningProbe;
 use IslamDev\Core\Tests\Helpers\TenantMigrationScopeProbe;
 use LogicException;
 use RuntimeException;
 use Stancl\Tenancy\Events\DatabaseMigrated;
-use Tests\Support\ProvisioningProbe;
 
 it('resolves mandatory Core for an unsaved tenant without optional module state', function () {
     $probe = new TenantMigrationScopeProbe;
