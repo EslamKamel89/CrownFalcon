@@ -10,10 +10,10 @@ use Illuminate\Support\Facades\Route;
 use IslamDev\Core\Localization\Services\LocaleContext;
 use IslamDev\Core\Tests\Helpers\LocaleLifecycleProbeJob;
 use IslamDev\Core\Tests\Helpers\RequestProbe;
+use IslamDev\Core\Tests\Helpers\StateProbe;
 use RuntimeException;
 use Stancl\Tenancy\Middleware\ScopeSessions;
 use Symfony\Component\Process\Process;
-use Tests\Support\StateProbe;
 
 function step12AssertNeutral(): void
 {

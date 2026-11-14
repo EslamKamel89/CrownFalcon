@@ -4,8 +4,8 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Redis;
 use IslamDev\Core\Tests\Helpers\RequestProbe;
+use IslamDev\Core\Tests\Helpers\StateProbe;
 use Stancl\Tenancy\Events\TenancyBootstrapped;
-use Tests\Support\StateProbe;
 
 it('clears session and authenticated-user memory after a controller exception', function () {
     $a = $this->tenantFixtures->create();

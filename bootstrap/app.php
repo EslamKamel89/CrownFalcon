@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Middleware\ScopeTenantLivewireSessions;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -8,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use IslamDev\Core\Localization\Http\Middleware\SetLocale;
 use IslamDev\Core\Tenancy\Http\Middleware\HandleTenantRequests;
+use IslamDev\Core\Tenancy\Http\Middleware\ScopeTenantLivewireSessions;
 use Stancl\Tenancy\Middleware\ScopeSessions;
 
 return Application::configure(basePath: dirname(__DIR__))

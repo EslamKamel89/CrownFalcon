@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Storage;
-use Tests\Support\StateProbe;
+use IslamDev\Core\Tests\Helpers\StateProbe;
 
 it('isolates the same private filename while leaving public files shared', function () {
     $a = $this->tenantFixtures->create();
@@ -23,18 +23,18 @@ it('isolates the same private filename while leaving public files shared', funct
         }
         expect(array_unique($paths))->toHaveCount(3);
         foreach ($paths as $path) {
-            expect(str_starts_with($path, public_path() . DIRECTORY_SEPARATOR))->toBeFalse();
+            expect(str_starts_with($path, public_path().DIRECTORY_SEPARATOR))->toBeFalse();
         }
-        $probe->within($a, fn() => Storage::disk('local')->put($probe->file, 'A changed'));
+        $probe->within($a, fn () => Storage::disk('local')->put($probe->file, 'A changed'));
         foreach ([[null, 'central'], [$a, 'A changed'], [$b, 'B']] as [$tenant, $value]) {
             $probe->within($tenant, function () use ($probe, $value): void {
                 expect(Storage::disk('local')->get($probe->file))->toBe($value);
             });
             foreach (['/storage/', '/tenancy/assets/'] as $prefix) {
-                $probe->visit($this, $tenant, $prefix . $probe->file)->assertNotFound();
+                $probe->visit($this, $tenant, $prefix.$probe->file)->assertNotFound();
             }
         }
-        $probe->within($a, fn() => Storage::disk('local')->delete($probe->file));
+        $probe->within($a, fn () => Storage::disk('local')->delete($probe->file));
         $probe->within($b, function () use ($probe): void {
             expect(Storage::disk('local')->get($probe->file))->toBe('B');
         });

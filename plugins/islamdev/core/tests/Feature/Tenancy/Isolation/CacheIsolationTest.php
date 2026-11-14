@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\Cache;
 use IslamDev\Core\Tenancy\Models\Tenant;
-use Tests\Support\StateProbe;
+use IslamDev\Core\Tests\Helpers\StateProbe;
 
 it('isolates identical cache keys and preserves other caches and sessions when one tenant is cleared', function () {
     /* @var Tenant $a */

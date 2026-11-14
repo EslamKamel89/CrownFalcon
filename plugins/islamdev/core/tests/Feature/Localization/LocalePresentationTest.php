@@ -12,8 +12,8 @@ use InvalidArgumentException;
 use IslamDev\Core\Localization\Services\LocaleContext;
 use IslamDev\Core\Localization\Services\LocalePresentation;
 use IslamDev\Core\Tests\Helpers\RequestProbe;
+use IslamDev\Core\Tests\Helpers\StateProbe;
 use RuntimeException;
-use Tests\Support\StateProbe;
 
 function step14Document(string $html): DOMXPath
 {

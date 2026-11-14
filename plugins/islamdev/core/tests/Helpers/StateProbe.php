@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Support;
+namespace IslamDev\Core\Tests\Helpers;
 
 use App\Models\User;
 use Filament\Facades\Filament;
@@ -13,7 +13,6 @@ use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use IslamDev\Core\Tenancy\Models\Tenant;
-use IslamDev\Core\Tests\Helpers\RequestProbe;
 use PHPUnit\Framework\Assert;
 use Stancl\Tenancy\CacheManager;
 use Stancl\Tenancy\Middleware\ScopeSessions;

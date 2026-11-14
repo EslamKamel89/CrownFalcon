@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Middleware;
+namespace IslamDev\Core\Tenancy\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;

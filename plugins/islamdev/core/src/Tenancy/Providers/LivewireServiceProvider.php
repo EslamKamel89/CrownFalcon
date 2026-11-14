@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Providers;
+namespace IslamDev\Core\Tenancy\Providers;
 
-use App\Http\Middleware\ScopeTenantLivewireSessions;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Route as Router;
 use Illuminate\Support\ServiceProvider;
+use IslamDev\Core\Tenancy\Http\Middleware\ScopeTenantLivewireSessions;
 use Livewire\Component;
 use Livewire\Livewire;
 use Livewire\Mechanisms\HandleComponents\ComponentContext;

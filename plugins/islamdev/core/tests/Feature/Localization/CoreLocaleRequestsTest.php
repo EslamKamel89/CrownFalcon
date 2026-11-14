@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use IslamDev\Core\Tenancy\Models\Tenant;
 use IslamDev\Core\Tests\Helpers\RequestProbe;
-use Tests\Support\StateProbe;
+use IslamDev\Core\Tests\Helpers\StateProbe;
 use Tests\TestCase;
 
 /**

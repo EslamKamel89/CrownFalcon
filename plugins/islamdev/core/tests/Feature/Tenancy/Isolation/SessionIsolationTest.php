@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\User;
-use Tests\Support\StateProbe;
+use IslamDev\Core\Tests\Helpers\StateProbe;
 
 it('keeps identical session IDs separate and prevents cookie replay across hosts', function () {
     $a = $this->tenantFixtures->create();

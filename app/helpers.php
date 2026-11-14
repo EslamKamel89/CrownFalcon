@@ -1,11 +1,10 @@
 <?php
 
-use Illuminate\Contracts\Cache\Lock;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\VarDumper\Cloner\VarCloner;
 use Symfony\Component\VarDumper\Dumper\CliDumper;
 
+require_once __DIR__ . '/../plugins/islamdev/core/src/Tenancy/helpers.php';
 if (! function_exists('pr')) {
     /**
      * Log a readable value to laravel.log with its runtime type and call site, then return it unchanged.
@@ -15,12 +14,11 @@ if (! function_exists('pr')) {
      * @param  T  $value
      * @return T
      */
-    function pr(mixed $value, ?string $t = null): mixed
-    {
+    function pr(mixed $value, ?string $t = null): mixed {
         $caller = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0];
         $title = $t ?? 'Debug value';
         $type = get_debug_type($value);
-        $source = ($caller['file'] ?? 'unknown').':'.($caller['line'] ?? '?');
+        $source = ($caller['file'] ?? 'unknown') . ':' . ($caller['line'] ?? '?');
 
         $dumper = new CliDumper;
         $dumper->setColors(false);
@@ -34,7 +32,7 @@ if (! function_exists('pr')) {
             $divider,
             $type,
             $source,
-            '    '.str_replace("\n", "\n    ", rtrim($output ?? '', "\r\n")),
+            '    ' . str_replace("\n", "\n    ", rtrim($output ?? '', "\r\n")),
             $divider,
         ));
 
@@ -51,34 +49,16 @@ if (! function_exists('prd')) {
      * @param  T  $value
      * @return T
      */
-    function prd(mixed $value, ?string $t = null): mixed
-    {
+    function prd(mixed $value, ?string $t = null): mixed {
         $caller = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0];
 
         (new CliDumper)->dump((new VarCloner)->cloneVar([
             'Label' => $t ?? 'Debug value',
             'Type' => get_debug_type($value),
-            'Source' => ($caller['file'] ?? 'unknown').':'.($caller['line'] ?? '?'),
+            'Source' => ($caller['file'] ?? 'unknown') . ':' . ($caller['line'] ?? '?'),
             'Value' => $value,
         ]));
 
         return $value;
-    }
-}
-
-if (! function_exists('context_lock')) {
-    function context_lock(string $name, int $seconds = 60): Lock
-    {
-        if ($seconds < 1) {
-            throw new InvalidArgumentException('A context lock requires a positive lifetime.');
-        }
-        $context = tenancy()->initialized
-            ? 'tenant:'.tenancy()->tenant->getTenantKey()
-            : 'central';
-
-        return Cache::lock(
-            'context:'.$context.':'.$name,
-            $seconds,
-        );
     }
 }
