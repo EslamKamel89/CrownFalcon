@@ -1,0 +1,13 @@
+{
+    "source_revision": "30b82110d11b4b39142716e5828bd55a7e85f713",
+    "local": {
+        "class": "App\\Jobs\\LocalQueueProbe",
+        "source_sha256": "a51f9d47431bf32007557d7e5e21919845714f3bb3a450dc431ccee5c611173f",
+        "command": "O:24:\"App\\Jobs\\LocalQueueProbe\":8:{s:3:\"run\";s:12:\"0123456789ab\";s:8:\"recordId\";i:1;s:5:\"value\";s:12:\"legacy-value\";s:14:\"expectedTenant\";s:36:\"11111111-1111-4111-8111-111111111111\";s:8:\"failOnce\";b:0;s:10:\"alwaysFail\";b:0;s:10:\"connection\";s:6:\"tenant\";s:5:\"queue\";s:14:\"legacy-fixture\";}"
+    },
+    "test": {
+        "class": "Tests\\Support\\QueueProbeJob",
+        "source_sha256": "fd189756199b60f8f7859e982935ee09a8f822da96c0f33635a8df8a53b7a7e7",
+        "command": "O:27:\"Tests\\Support\\QueueProbeJob\":6:{s:3:\"run\";s:19:\"step11_0123456789ab\";s:6:\"record\";i:1;s:14:\"expectedTenant\";s:36:\"11111111-1111-4111-8111-111111111111\";s:7:\"failure\";s:0:\"\";s:10:\"connection\";s:6:\"tenant\";s:5:\"queue\";s:14:\"legacy-fixture\";}"
+    }
+}

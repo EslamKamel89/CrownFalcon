@@ -1,9 +1,9 @@
 # Current Feature
 
 - **Active feature:** [Core foundation and access management](features/step-2-core-foundation-and-access-management/README.md).
-- **Current step:** [Step 24 — Test ownership and queued-job compatibility](features/step-2-core-foundation-and-access-management/implementation.md#step-24--test-ownership-and-queued-job-compatibility) — not started.
-- **Last completed:** Step 23 — Move queue and command ownership into Core, on 2026-11-14. Reviewed ownership, compatibility, and developer-confirmed passing checks are recorded in the [completion record](features/step-2-core-foundation-and-access-management/implementation.md#step-23-completion-record).
-- **Immediate objective:** When requested, prepare Step 24 coverage for archived pre-move queued payloads, command/listener registration, and central/tenant worker success/failure restoration. Steps 23–24 remain an open pair until Step 24 is verified.
+- **Current step:** [Step 25 — Extract the shared provisioning service](features/step-2-core-foundation-and-access-management/implementation.md#step-25--extract-the-shared-provisioning-service) — not started.
+- **Last completed:** Step 24 — Test ownership and queued-job compatibility, on 2026-11-16. Reviewed coverage and developer-confirmed passing checks are recorded in the [completion record](features/step-2-core-foundation-and-access-management/implementation.md#step-24-completion-record). Steps 01–24 and the first twelve implementation/testing pairs are complete.
+- **Immediate objective:** When requested, prepare Step 25 to extract the existing provisioning algorithm into one shared service, preserving validation, central-entry invariants, locking, migration-path resolution, health checks, cleanup, and context restoration. Keep console presentation and the local/testing restriction in the command.
 
 Read this entry point first when starting feature work. Keep detailed scope, progress, decisions, and verification in the feature folder. An explicit user request to work on another feature takes precedence.
 

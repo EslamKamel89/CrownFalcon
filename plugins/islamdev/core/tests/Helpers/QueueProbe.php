@@ -109,8 +109,9 @@ final class QueueProbe
     //
     // $tries is the maximum attempts allowed per job by the worker.
     /** @return array<array<string, mixed>> */
-    public function work(string $connection, int $attempts, int $tries = 3): array
+    public function work(string $connection, int $attempts, int $tries = 3, string $environment = 'testing'): array
     {
+        Assert::assertContains($environment, ['testing', 'local']);
         $journal = '/work/'.$this->run.'.jsonl';
         if (is_file($journal)) {
             unlink($journal);
@@ -129,6 +130,7 @@ final class QueueProbe
             $this->run,
             (string) $attempts,
             (string) $tries,
+            $environment,
         ], base_path(), timeout: 90);
         $process->run();
         Assert::assertTrue($process->isSuccessful(), $process->getOutput().$process->getErrorOutput());

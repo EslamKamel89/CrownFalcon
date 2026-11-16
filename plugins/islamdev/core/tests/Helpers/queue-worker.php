@@ -15,6 +15,12 @@ require dirname(__DIR__).'/bootstrap.php';
 $app = require dirname(__DIR__, 5).'/bootstrap/app.php';
 $kernel = $app->make(Kernel::class);
 $kernel->bootstrap();
+$environment = $argv[6] ?? 'testing';
+if (! in_array($environment, ['testing', 'local'], true)) {
+    throw new RuntimeException('Invalid compatibility worker environment.');
+}
+$app->instance('env', $environment);
+config(['app.env' => $environment]);
 // Read the arguments passed when this PHP script was launched.
 //
 // $argv is PHP's array of command-line arguments.
@@ -56,6 +62,7 @@ Event::listen(JobAttempted::class, function (JobAttempted $event) use ($run, $st
         && app('session')->driver()->get('step11_user') === null;
     file_put_contents('/work/'.$run.'.jsonl', json_encode([
         'restored' => $restored,
+        'environment' => app()->environment(),
         'pid' => getmypid(),
         'uuid' => $event->job->uuid(),
         'attempt' => $event->job->attempts(),
