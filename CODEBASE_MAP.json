@@ -1,0 +1,2036 @@
+{
+  "AGENTS.md": {
+    "summary": "Agent instructions, navigation schema, maintenance rules, and task scope boundaries."
+  },
+  "app/Http/Controllers/Controller.php": {
+    "summary": "Base application controller.",
+    "namespace": "App\\Http\\Controllers",
+    "classes": [
+      {
+        "name": "Controller",
+        "kind": "class",
+        "abstract": true
+      }
+    ]
+  },
+  "app/Jobs/LocalQueueProbe.php": {
+    "summary": "Legacy serialized job compatibility wrapper around the Core queue probe.",
+    "namespace": "App\\Jobs",
+    "classes": [
+      {
+        "name": "LocalQueueProbe",
+        "kind": "class",
+        "extends": "CoreLocalQueueProbe"
+      }
+    ]
+  },
+  "app/Models/User.php": {
+    "summary": "Shared authenticatable user with roles, notifications, factory support, and hashed passwords.",
+    "namespace": "App\\Models",
+    "classes": [
+      {
+        "name": "User",
+        "kind": "class",
+        "extends": "Authenticatable",
+        "traits": [
+          "HasFactory",
+          "HasRoles",
+          "Notifiable"
+        ],
+        "methods": [
+          {
+            "name": "casts",
+            "visibility": "protected",
+            "returns": "array",
+            "summary": "Get the attributes that should be cast."
+          }
+        ]
+      }
+    ]
+  },
+  "app/Providers/Filament/AdminPanelProvider.php": {
+    "summary": "Registers the platform-host admin panel, login, dashboard, and Core language selector.",
+    "namespace": "App\\Providers\\Filament",
+    "classes": [
+      {
+        "name": "AdminPanelProvider",
+        "kind": "class",
+        "extends": "PanelProvider",
+        "methods": [
+          {
+            "name": "panel",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "panel",
+                "type": "Panel"
+              }
+            ],
+            "returns": "Panel"
+          }
+        ]
+      }
+    ]
+  },
+  "app/helpers.php": {
+    "summary": "Root helper entry point delegating to Core tenancy helpers.",
+    "functions": [
+      {
+        "name": "pr",
+        "parameters": [
+          {
+            "name": "value",
+            "type": "mixed"
+          },
+          {
+            "name": "t",
+            "type": "?string",
+            "optional": true,
+            "default": "null"
+          }
+        ],
+        "returns": "mixed",
+        "summary": "Log a readable value to laravel.log with its runtime type and call site, then return it unchanged."
+      },
+      {
+        "name": "prd",
+        "parameters": [
+          {
+            "name": "value",
+            "type": "mixed"
+          },
+          {
+            "name": "t",
+            "type": "?string",
+            "optional": true,
+            "default": "null"
+          }
+        ],
+        "returns": "mixed",
+        "summary": "Dump a readable value to the console with its runtime type and call site, then return it unchanged."
+      }
+    ]
+  },
+  "bootstrap/app.php": {
+    "summary": "Configures global tenant routing, locale middleware priority, health endpoint, and testing routes."
+  },
+  "bootstrap/providers.php": {
+    "summary": "Explicit registration of Core, tenancy, Livewire, platform panel, and permission providers."
+  },
+  "composer.json": {
+    "summary": "PHP dependencies, root autoloading, Composer scripts, and package manifest merging."
+  },
+  "composer.lock": {
+    "summary": "Resolved PHP dependency versions."
+  },
+  "config/app.php": {
+    "summary": "Application settings and supported-locale registry."
+  },
+  "config/auth.php": {
+    "summary": "Session guard, shared User provider, and password-reset configuration."
+  },
+  "config/cache.php": {
+    "summary": "Cache stores including tenant-aware Redis and session storage."
+  },
+  "config/database.php": {
+    "summary": "Central/provisioning PostgreSQL and Redis connection configuration."
+  },
+  "config/domains.php": {
+    "summary": "Platform host configuration used by routing and panel boundaries."
+  },
+  "config/filament.php": {
+    "summary": "Filament defaults and shared asset configuration."
+  },
+  "config/filesystems.php": {
+    "summary": "Storage disk configuration consumed by filesystem tenancy."
+  },
+  "config/livewire.php": {
+    "summary": "Livewire component and runtime configuration."
+  },
+  "config/logging.php": {
+    "summary": "Logging channels."
+  },
+  "config/mail.php": {
+    "summary": "Mail transports and sender configuration."
+  },
+  "config/permission.php": {
+    "summary": "Spatie role/permission models, tables, and cache configuration."
+  },
+  "config/queue.php": {
+    "summary": "Central and tenant Redis queue ownership, workers, and failure storage."
+  },
+  "config/services.php": {
+    "summary": "External-service configuration hooks."
+  },
+  "config/session.php": {
+    "summary": "Session storage and cookie configuration used by tenant isolation."
+  },
+  "config/tenancy.php": {
+    "summary": "Core tenant model, Stancl bootstrappers, isolation settings, and tenant migration parameters."
+  },
+  "docker-compose.testing.yaml": {
+    "summary": "Isolated serial testing stack with copied source, dedicated storage, and workers."
+  },
+  "docker-compose.yaml": {
+    "summary": "Development PostgreSQL/pgvector, Redis, Nginx, PHP, and central/tenant worker services."
+  },
+  "docker/nginx/default.conf": {
+    "summary": "Host routing, application proxying, and shared asset boundaries."
+  },
+  "docker/php/Dockerfile": {
+    "summary": "PHP runtime image and required extensions."
+  },
+  "docker/php/entrypoint.sh": {
+    "summary": "Development application startup and initialization."
+  },
+  "docker/php/test-entrypoint.sh": {
+    "summary": "Isolated source preparation, test environment, and worker startup."
+  },
+  "docker/postgres/10-create-platform.sh": {
+    "summary": "Initial platform database and role setup."
+  },
+  "docker/postgres/README.md": {
+    "summary": "PostgreSQL initialization and operational notes."
+  },
+  "docs/Agent Code Review Framework (ACRF).md": {
+    "summary": "Code review guidance."
+  },
+  "docs/Business Operating System Spec.md": {
+    "summary": "BOS product requirements and architectural intent; not implementation evidence."
+  },
+  "docs/CURRENT_FEATURE.md": {
+    "summary": "Read first: active feature and current-step pointer."
+  },
+  "docs/Contract-Based Method Documentation.md": {
+    "summary": "Contract-first method documentation guidance."
+  },
+  "docs/CrownFalcon Development Roadmap.md": {
+    "summary": "Proposed feature sequence and ownership boundaries."
+  },
+  "docs/features/step-1-tenant-infrastructure/README.md": {
+    "summary": "Completed tenant infrastructure entry point; historical feature context."
+  },
+  "docs/features/step-1-tenant-infrastructure/implementation.md": {
+    "summary": "Tenant infrastructure plan and historical verification records."
+  },
+  "docs/features/step-2-core-foundation-and-access-management/README.md": {
+    "summary": "Current Core feature scope, decisions, and progress references."
+  },
+  "docs/features/step-2-core-foundation-and-access-management/implementation.md": {
+    "summary": "Approved Core implementation/testing sequence and completion evidence."
+  },
+  "docs/my ai assisted workflow.md": {
+    "summary": "Manual implementation, separate testing steps, read-only reviews, and progression rules."
+  },
+  "implementations/step-2-core-foundation-and-access-management/step-25-extract-the-shared-provisioning-service.md": {
+    "summary": "Manual provisioning extraction instructions; compare with source before relying on them."
+  },
+  "package.json": {
+    "summary": "Frontend dependencies and development/build scripts."
+  },
+  "phpunit.xml": {
+    "summary": "Root and Core test suites, coverage paths, and guarded test bootstrap."
+  },
+  "plugins/islamdev/core/composer.json": {
+    "summary": "Core namespace and test autoloading merged by the root Composer configuration."
+  },
+  "plugins/islamdev/core/database/migrations/central/0001_01_01_000000_create_users_table.php": {
+    "summary": "Central schema migration: create users table."
+  },
+  "plugins/islamdev/core/database/migrations/central/0001_01_01_000001_create_cache_table.php": {
+    "summary": "Central schema migration: create cache table."
+  },
+  "plugins/islamdev/core/database/migrations/central/0001_01_01_000002_create_jobs_table.php": {
+    "summary": "Central schema migration: create jobs table."
+  },
+  "plugins/islamdev/core/database/migrations/central/2019_09_15_000010_create_tenants_table.php": {
+    "summary": "Central schema migration: create tenants table."
+  },
+  "plugins/islamdev/core/database/migrations/central/2019_09_15_000020_create_domains_table.php": {
+    "summary": "Central schema migration: create domains table."
+  },
+  "plugins/islamdev/core/database/migrations/central/2026_09_07_090946_create_permission_tables.php": {
+    "summary": "Central schema migration: create permission tables."
+  },
+  "plugins/islamdev/core/database/migrations/central/2026_09_14_105556_add_database_credentials_to_tenants_table.php": {
+    "summary": "Central schema migration: add database credentials to tenants table."
+  },
+  "plugins/islamdev/core/resources/lang/ar/messages.php": {
+    "summary": "Arabic Core functional translations."
+  },
+  "plugins/islamdev/core/resources/lang/ar/validation.php": {
+    "summary": "Arabic Core validation translations."
+  },
+  "plugins/islamdev/core/resources/lang/en/messages.php": {
+    "summary": "English Core functional translations."
+  },
+  "plugins/islamdev/core/resources/lang/en/validation.php": {
+    "summary": "English Core validation translations."
+  },
+  "plugins/islamdev/core/resources/views/components/document-attributes.blade.php": {
+    "summary": "Localized document language and direction attributes."
+  },
+  "plugins/islamdev/core/resources/views/components/language-switcher.blade.php": {
+    "summary": "Locale-registry-driven language selector."
+  },
+  "plugins/islamdev/core/resources/views/components/localized-date.blade.php": {
+    "summary": "Locale-aware Gregorian date display."
+  },
+  "plugins/islamdev/core/resources/views/components/localized-number.blade.php": {
+    "summary": "Locale-aware number display."
+  },
+  "plugins/islamdev/core/resources/views/components/presentation-styles.blade.php": {
+    "summary": "Shared localized presentation styles rendered in the panel."
+  },
+  "plugins/islamdev/core/resources/views/localization/platform-home.blade.php": {
+    "summary": "Platform home page demonstrating locale selection and presentation."
+  },
+  "plugins/islamdev/core/resources/views/tenancy/home.blade.php": {
+    "summary": "Tenant home view."
+  },
+  "plugins/islamdev/core/routes/platform.php": {
+    "summary": "Platform-host home route using the core.platform middleware group."
+  },
+  "plugins/islamdev/core/routes/tenant.php": {
+    "summary": "Tenant-subdomain home route using core.tenant middleware and scoped sessions."
+  },
+  "plugins/islamdev/core/src/CoreServiceProvider.php": {
+    "summary": "Registers mandatory Core resources, migration boundaries, tenancy listeners, and localization.",
+    "namespace": "IslamDev\\Core",
+    "classes": [
+      {
+        "name": "CoreServiceProvider",
+        "kind": "class",
+        "extends": "PackageServiceProvider",
+        "constants": [
+          {
+            "name": "NAME",
+            "visibility": "public"
+          }
+        ],
+        "methods": [
+          {
+            "name": "centralMigrationPath",
+            "visibility": "public",
+            "static": true,
+            "returns": "string",
+            "summary": "Locate the central migrations owned by Core so callers can keep platform schema changes separate from tenant schema changes."
+          },
+          {
+            "name": "tenantMigrationPath",
+            "visibility": "public",
+            "static": true,
+            "returns": "string",
+            "summary": "Locate Core's tenant migration directory for tenant eligibility configuration and tenant database operations."
+          },
+          {
+            "name": "configurePackage",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "package",
+                "type": "Package"
+              }
+            ],
+            "returns": "void",
+            "summary": "Describe Core's package name and declare translations, views, routes, and the provisioning command through the Package Tools lifecycle."
+          },
+          {
+            "name": "packageRegistered",
+            "visibility": "public",
+            "returns": "void",
+            "summary": "Choose Core's tenant migration commands and shared locale-context service when Package Tools finishes registering the package definition."
+          },
+          {
+            "name": "bootingPackage",
+            "visibility": "public",
+            "returns": "void",
+            "summary": "Prepare Core's request routing, migrations, and locale-aware presentation during package boot so central schema discovery and panel direction are available."
+          },
+          {
+            "name": "bootTenancyRouting",
+            "visibility": "private",
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Localization/Http/Middleware/SetLocale.php": {
+    "summary": "Resolves query/session locale preferences and applies a scoped request locale.",
+    "namespace": "IslamDev\\Core\\Localization\\Http\\Middleware",
+    "classes": [
+      {
+        "name": "SetLocale",
+        "kind": "class",
+        "final": true,
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "resolver",
+                "type": "LocaleResolver"
+              },
+              {
+                "name": "locales",
+                "type": "LocaleContext"
+              }
+            ]
+          },
+          {
+            "name": "handle",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "request",
+                "type": "Request"
+              },
+              {
+                "name": "next",
+                "type": "Closure"
+              }
+            ],
+            "returns": "Response"
+          }
+        ],
+        "properties": [
+          {
+            "name": "resolver",
+            "visibility": "private",
+            "promoted": true,
+            "type": "LocaleResolver"
+          },
+          {
+            "name": "locales",
+            "visibility": "private",
+            "promoted": true,
+            "type": "LocaleContext"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Localization/README.md": {
+    "summary": "Core localization ownership and conventions."
+  },
+  "plugins/islamdev/core/src/Localization/Services/FilamentLocaleDirection.php": {
+    "summary": "Synchronizes Filament layout direction with the current locale.",
+    "namespace": "IslamDev\\Core\\Localization\\Services",
+    "classes": [
+      {
+        "name": "FilamentLocaleDirection",
+        "kind": "class",
+        "final": true,
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "translator",
+                "type": "Translator"
+              },
+              {
+                "name": "presentation",
+                "type": "LocalePresentation"
+              }
+            ]
+          },
+          {
+            "name": "synchronize",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "locale",
+                "type": "string"
+              }
+            ],
+            "returns": "void"
+          }
+        ],
+        "properties": [
+          {
+            "name": "translator",
+            "visibility": "private",
+            "promoted": true,
+            "type": "Translator"
+          },
+          {
+            "name": "presentation",
+            "visibility": "private",
+            "promoted": true,
+            "type": "LocalePresentation"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Localization/Services/LocaleConfiguration.php": {
+    "summary": "Validates enabled locale metadata and configured default/fallback locales.",
+    "namespace": "IslamDev\\Core\\Localization\\Services",
+    "classes": [
+      {
+        "name": "LocaleConfiguration",
+        "kind": "class",
+        "final": true,
+        "methods": [
+          {
+            "name": "registry",
+            "visibility": "public",
+            "static": true,
+            "parameters": [
+              {
+                "name": "definitions",
+                "type": "array"
+              }
+            ],
+            "returns": "array"
+          },
+          {
+            "name": "validate",
+            "visibility": "public",
+            "static": true,
+            "parameters": [
+              {
+                "name": "locales",
+                "type": "mixed"
+              },
+              {
+                "name": "defaultLocale",
+                "type": "mixed"
+              },
+              {
+                "name": "fallbackLocale",
+                "type": "mixed"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "validateMetadata",
+            "visibility": "private",
+            "static": true,
+            "parameters": [
+              {
+                "name": "locale",
+                "type": "string"
+              },
+              {
+                "name": "metadata",
+                "type": "mixed"
+              }
+            ],
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Localization/Services/LocaleContext.php": {
+    "summary": "Captures the application default and scopes locale changes with restoration.",
+    "namespace": "IslamDev\\Core\\Localization\\Services",
+    "classes": [
+      {
+        "name": "LocaleContext",
+        "kind": "class",
+        "final": true,
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "application",
+                "type": "Application"
+              },
+              {
+                "name": "resolver",
+                "type": "LocaleResolver"
+              },
+              {
+                "name": "applicationDefault",
+                "type": "string"
+              }
+            ]
+          },
+          {
+            "name": "defaultLocale",
+            "visibility": "public",
+            "returns": "string"
+          },
+          {
+            "name": "scopeDefault",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "scopeLocale",
+                "type": "mixed",
+                "optional": true,
+                "default": "null"
+              }
+            ],
+            "returns": "string"
+          },
+          {
+            "name": "reset",
+            "visibility": "public",
+            "returns": "void"
+          },
+          {
+            "name": "run",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "locale",
+                "type": "mixed"
+              },
+              {
+                "name": "callback",
+                "type": "Closure"
+              },
+              {
+                "name": "scopeLocale",
+                "type": "mixed",
+                "optional": true,
+                "default": "null"
+              }
+            ],
+            "returns": "mixed"
+          }
+        ],
+        "properties": [
+          {
+            "name": "application",
+            "visibility": "private",
+            "promoted": true,
+            "type": "Application"
+          },
+          {
+            "name": "resolver",
+            "visibility": "private",
+            "promoted": true,
+            "type": "LocaleResolver"
+          },
+          {
+            "name": "applicationDefault",
+            "visibility": "private",
+            "promoted": true,
+            "type": "string",
+            "readonly": true
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Localization/Services/LocalePresentation.php": {
+    "summary": "Provides locale-aware document direction, number, and Gregorian date presentation.",
+    "namespace": "IslamDev\\Core\\Localization\\Services",
+    "classes": [
+      {
+        "name": "LocalePresentation",
+        "kind": "class",
+        "final": true,
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "resolver",
+                "type": "LocaleResolver"
+              },
+              {
+                "name": "locales",
+                "type": "LocaleContext"
+              }
+            ]
+          },
+          {
+            "name": "locale",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "locale",
+                "type": "?string",
+                "optional": true,
+                "default": "null"
+              }
+            ],
+            "returns": "string"
+          },
+          {
+            "name": "languageTag",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "locale",
+                "type": "?string",
+                "optional": true,
+                "default": "null"
+              }
+            ],
+            "returns": "string"
+          },
+          {
+            "name": "direction",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "locale",
+                "type": "?string",
+                "optional": true,
+                "default": "null"
+              }
+            ],
+            "returns": "string"
+          },
+          {
+            "name": "number",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "value",
+                "type": "int|float"
+              },
+              {
+                "name": "precision",
+                "type": "int",
+                "optional": true
+              },
+              {
+                "name": "locale",
+                "type": "?string",
+                "optional": true,
+                "default": "null"
+              }
+            ],
+            "returns": "string"
+          },
+          {
+            "name": "date",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "value",
+                "type": "DateTimeInterface"
+              },
+              {
+                "name": "locale",
+                "type": "?string",
+                "optional": true,
+                "default": "null"
+              }
+            ],
+            "returns": "string"
+          },
+          {
+            "name": "dateTime",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "value",
+                "type": "DateTimeInterface"
+              },
+              {
+                "name": "locale",
+                "type": "?string",
+                "optional": true,
+                "default": "null"
+              }
+            ],
+            "returns": "string"
+          },
+          {
+            "name": "displayDate",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "value",
+                "type": "DateTimeInterface"
+              },
+              {
+                "name": "locale",
+                "type": "?string"
+              }
+            ],
+            "returns": "CarbonImmutable"
+          }
+        ],
+        "properties": [
+          {
+            "name": "resolver",
+            "visibility": "private",
+            "promoted": true,
+            "type": "LocaleResolver"
+          },
+          {
+            "name": "locales",
+            "visibility": "private",
+            "promoted": true,
+            "type": "LocaleContext"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Localization/Services/LocaleResolver.php": {
+    "summary": "Resolves supported locales from ordered preference candidates.",
+    "namespace": "IslamDev\\Core\\Localization\\Services",
+    "classes": [
+      {
+        "name": "LocaleResolver",
+        "kind": "class",
+        "final": true,
+        "methods": [
+          {
+            "name": "supported",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "candidate",
+                "type": "mixed"
+              },
+              {
+                "name": "supportedLocales",
+                "type": "array"
+              }
+            ],
+            "returns": "?string"
+          },
+          {
+            "name": "resolve",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "supportedLocales",
+                "type": "array"
+              },
+              {
+                "name": "defaultLocale",
+                "type": "string"
+              },
+              {
+                "name": "queryLocale",
+                "type": "mixed",
+                "optional": true,
+                "default": "null"
+              },
+              {
+                "name": "sessionLocale",
+                "type": "mixed",
+                "optional": true,
+                "default": "null"
+              },
+              {
+                "name": "userLocale",
+                "type": "mixed",
+                "optional": true,
+                "default": "null"
+              },
+              {
+                "name": "scopeLocale",
+                "type": "mixed",
+                "optional": true,
+                "default": "null"
+              }
+            ],
+            "returns": "string"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/ModuleManagement/README.md": {
+    "summary": "Reserved Core optional-module management responsibility."
+  },
+  "plugins/islamdev/core/src/PackageServiceProvider.php": {
+    "summary": "Shared package-provider base extending Spatie Laravel Package Tools.",
+    "namespace": "IslamDev\\Core",
+    "classes": [
+      {
+        "name": "PackageServiceProvider",
+        "kind": "class",
+        "extends": "BasePackageServiceProvider",
+        "abstract": true
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Security/README.md": {
+    "summary": "Reserved Core security responsibility; not implemented access-management functionality."
+  },
+  "plugins/islamdev/core/src/Settings/README.md": {
+    "summary": "Reserved Core settings responsibility."
+  },
+  "plugins/islamdev/core/src/Tenancy/Commands/Concerns/RunsTenantMigrations.php": {
+    "summary": "Shared tenant migration execution using validated eligible paths.",
+    "namespace": "IslamDev\\Core\\Tenancy\\Commands\\Concerns",
+    "classes": [
+      {
+        "name": "RunsTenantMigrations",
+        "kind": "trait",
+        "methods": [
+          {
+            "name": "runTenantMigrations",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "operation",
+                "type": "callable"
+              },
+              {
+                "name": "startingEvent",
+                "type": "string"
+              },
+              {
+                "name": "completedEvent",
+                "type": "string"
+              }
+            ],
+            "returns": "int",
+            "summary": "Run the requested database action for each selected tenant. Stop when an action reports failure, while attempting to restore the caller's tenant and database connection after each action."
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Tenancy/Commands/MigrateTenants.php": {
+    "summary": "Stancl tenant migrate adapter using Core migration eligibility.",
+    "namespace": "IslamDev\\Core\\Tenancy\\Commands",
+    "classes": [
+      {
+        "name": "MigrateTenants",
+        "kind": "class",
+        "extends": "Migrate",
+        "traits": [
+          "RunsTenantMigrations"
+        ],
+        "methods": [
+          {
+            "name": "handle",
+            "visibility": "public",
+            "returns": "int",
+            "summary": "Apply pending migrations from every directory eligible for the selected tenants."
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Tenancy/Commands/MigrateTenantsFresh.php": {
+    "summary": "Stancl tenant fresh-migration adapter using Core migration eligibility.",
+    "namespace": "IslamDev\\Core\\Tenancy\\Commands",
+    "classes": [
+      {
+        "name": "MigrateTenantsFresh",
+        "kind": "class",
+        "extends": "Command",
+        "traits": [
+          "RunsTenantMigrations"
+        ],
+        "properties": [
+          {
+            "name": "signature",
+            "visibility": "protected"
+          },
+          {
+            "name": "description",
+            "visibility": "protected"
+          }
+        ],
+        "methods": [
+          {
+            "name": "handle",
+            "visibility": "public",
+            "returns": "int",
+            "summary": "Wipe each selected tenant database and rebuild it from eligible migrations."
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Tenancy/Commands/RollbackTenantMigrations.php": {
+    "summary": "Stancl tenant rollback adapter using Core migration eligibility.",
+    "namespace": "IslamDev\\Core\\Tenancy\\Commands",
+    "classes": [
+      {
+        "name": "RollbackTenantMigrations",
+        "kind": "class",
+        "extends": "Rollback",
+        "traits": [
+          "RunsTenantMigrations"
+        ],
+        "methods": [
+          {
+            "name": "handle",
+            "visibility": "public",
+            "returns": "int",
+            "summary": "Reverse migrations using the selected tenants' complete eligible directory set."
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Tenancy/Console/Commands/CreateLocalTenant.php": {
+    "summary": "Local/testing-only provisioning command delegating to the shared service.",
+    "namespace": "IslamDev\\Core\\Tenancy\\Console\\Commands",
+    "classes": [
+      {
+        "name": "CreateLocalTenant",
+        "kind": "class",
+        "extends": "Command",
+        "methods": [
+          {
+            "name": "handle",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "provisioner",
+                "type": "TenantProvisioner"
+              }
+            ],
+            "returns": "int",
+            "summary": "Delegate provisioning and display its result; reject use outside local/testing."
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Tenancy/Http/Middleware/HandleTenantRequests.php": {
+    "summary": "Validates platform/tenant hosts and route boundaries; restores tenant, session, auth, and locale state.",
+    "namespace": "IslamDev\\Core\\Tenancy\\Http\\Middleware",
+    "classes": [
+      {
+        "name": "HandleTenantRequests",
+        "kind": "class",
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "router",
+                "type": "Router"
+              },
+              {
+                "name": "locales",
+                "type": "LocaleContext"
+              }
+            ]
+          },
+          {
+            "name": "handle",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "request",
+                "type": "Request"
+              },
+              {
+                "name": "next",
+                "type": "Closure"
+              }
+            ],
+            "returns": "Response"
+          },
+          {
+            "name": "forgetRequestState",
+            "visibility": "private",
+            "returns": "void"
+          },
+          {
+            "name": "notFound",
+            "visibility": "private",
+            "returns": "Response"
+          }
+        ],
+        "properties": [
+          {
+            "name": "router",
+            "visibility": "private",
+            "promoted": true,
+            "type": "Router"
+          },
+          {
+            "name": "locales",
+            "visibility": "private",
+            "promoted": true,
+            "type": "LocaleContext"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Tenancy/Http/Middleware/ScopeTenantLivewireSessions.php": {
+    "summary": "Applies tenant session scoping to shared Livewire update requests.",
+    "namespace": "IslamDev\\Core\\Tenancy\\Http\\Middleware",
+    "classes": [
+      {
+        "name": "ScopeTenantLivewireSessions",
+        "kind": "class",
+        "methods": [
+          {
+            "name": "handle",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "request",
+                "type": "Request"
+              },
+              {
+                "name": "next",
+                "type": "Closure"
+              }
+            ],
+            "returns": "Response"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Tenancy/Jobs/LocalQueueProbe.php": {
+    "summary": "Local/testing queue probe for tenant-aware worker diagnostics.",
+    "namespace": "IslamDev\\Core\\Tenancy\\Jobs",
+    "classes": [
+      {
+        "name": "LocalQueueProbe",
+        "kind": "class",
+        "implements": [
+          "ShouldQueue"
+        ],
+        "traits": [
+          "Queueable"
+        ],
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "run",
+                "type": "string"
+              },
+              {
+                "name": "recordId",
+                "type": "int"
+              },
+              {
+                "name": "value",
+                "type": "string"
+              },
+              {
+                "name": "expectedTenant",
+                "type": "?string"
+              },
+              {
+                "name": "failOnce",
+                "type": "bool",
+                "optional": true,
+                "default": "false"
+              },
+              {
+                "name": "alwaysFail",
+                "type": "bool",
+                "optional": true,
+                "default": "false"
+              }
+            ],
+            "summary": "Create a new job instance. /"
+          },
+          {
+            "name": "handle",
+            "visibility": "public",
+            "returns": "void",
+            "summary": "Execute the job. /"
+          }
+        ],
+        "properties": [
+          {
+            "name": "run",
+            "visibility": "public",
+            "promoted": true,
+            "type": "string"
+          },
+          {
+            "name": "recordId",
+            "visibility": "public",
+            "promoted": true,
+            "type": "int"
+          },
+          {
+            "name": "value",
+            "visibility": "public",
+            "promoted": true,
+            "type": "string"
+          },
+          {
+            "name": "expectedTenant",
+            "visibility": "public",
+            "promoted": true,
+            "type": "?string"
+          },
+          {
+            "name": "failOnce",
+            "visibility": "public",
+            "promoted": true,
+            "type": "bool"
+          },
+          {
+            "name": "alwaysFail",
+            "visibility": "public",
+            "promoted": true,
+            "type": "bool"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Tenancy/Listeners/BootstrapTenancySafely.php": {
+    "summary": "Bootstraps tenant isolation with recovery when initialization fails.",
+    "namespace": "IslamDev\\Core\\Tenancy\\Listeners",
+    "classes": [
+      {
+        "name": "BootstrapTenancySafely",
+        "kind": "class",
+        "methods": [
+          {
+            "name": "bootstrap",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "event",
+                "type": "TenancyInitialized"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "reset",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "event",
+                "type": "TenancyEnded"
+              }
+            ],
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Tenancy/Listeners/EnsureCentralMigrationConnection.php": {
+    "summary": "Rejects Core central migrations on an unintended database connection.",
+    "namespace": "IslamDev\\Core\\Tenancy\\Listeners",
+    "classes": [
+      {
+        "name": "EnsureCentralMigrationConnection",
+        "kind": "class",
+        "final": true,
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "database",
+                "type": "DatabaseManager"
+              },
+              {
+                "name": "migrator",
+                "type": "Migrator"
+              }
+            ]
+          },
+          {
+            "name": "handle",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "event",
+                "type": "MigrationStarted"
+              }
+            ],
+            "returns": "void"
+          }
+        ],
+        "properties": [
+          {
+            "name": "database",
+            "visibility": "private",
+            "promoted": true,
+            "type": "DatabaseManager"
+          },
+          {
+            "name": "migrator",
+            "visibility": "private",
+            "promoted": true,
+            "type": "Migrator"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Tenancy/Models/Tenant.php": {
+    "summary": "Central tenant registry model with domain relations and required runtime database credentials.",
+    "namespace": "IslamDev\\Core\\Tenancy\\Models",
+    "classes": [
+      {
+        "name": "Tenant",
+        "kind": "class",
+        "extends": "BaseTenant",
+        "implements": [
+          "TenantWithDatabase"
+        ],
+        "traits": [
+          "HasDatabase",
+          "HasDomains"
+        ],
+        "methods": [
+          {
+            "name": "getCustomColumns",
+            "visibility": "public",
+            "static": true,
+            "returns": "array"
+          },
+          {
+            "name": "database",
+            "visibility": "public",
+            "returns": "DatabaseConfig"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Tenancy/Providers/LivewireServiceProvider.php": {
+    "summary": "Registers shared Livewire endpoints and validates snapshot tenant identity.",
+    "namespace": "IslamDev\\Core\\Tenancy\\Providers",
+    "classes": [
+      {
+        "name": "LivewireServiceProvider",
+        "kind": "class",
+        "extends": "ServiceProvider",
+        "methods": [
+          {
+            "name": "boot",
+            "visibility": "public",
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Tenancy/Providers/TenancyServiceProvider.php": {
+    "summary": "Registers tenancy events and central/tenant queue context checks and cleanup.",
+    "namespace": "IslamDev\\Core\\Tenancy\\Providers",
+    "classes": [
+      {
+        "name": "TenancyServiceProvider",
+        "kind": "class",
+        "extends": "ServiceProvider",
+        "methods": [
+          {
+            "name": "boot",
+            "visibility": "public",
+            "returns": "void"
+          },
+          {
+            "name": "bootQueue",
+            "visibility": "protected",
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Tenancy/README.md": {
+    "summary": "Tenancy ownership boundary."
+  },
+  "plugins/islamdev/core/src/Tenancy/Services/TenantMigrationPaths.php": {
+    "summary": "Validates per-operation eligible migration directories and rejects central paths or duplicate migration names.",
+    "namespace": "IslamDev\\Core\\Tenancy\\Services",
+    "classes": [
+      {
+        "name": "TenantMigrationPaths",
+        "kind": "class",
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "files",
+                "type": "Filesystem"
+              }
+            ],
+            "summary": "Provide the filesystem reader used to inspect migration filenames."
+          },
+          {
+            "name": "resolve",
+            "visibility": "public",
+            "final": true,
+            "parameters": [
+              {
+                "name": "tenant",
+                "type": "Tenant"
+              }
+            ],
+            "returns": "array",
+            "summary": "Return the validated migration directories allowed for this tenant operation."
+          },
+          {
+            "name": "eligiblePaths",
+            "visibility": "protected",
+            "parameters": [
+              {
+                "name": "tenant",
+                "type": "Tenant"
+              }
+            ],
+            "returns": "array",
+            "summary": "Provide the candidate migration directories for the supplied tenant."
+          }
+        ],
+        "properties": [
+          {
+            "name": "files",
+            "visibility": "private",
+            "promoted": true,
+            "type": "Filesystem"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Tenancy/Services/TenantProvisioner.php": {
+    "summary": "Provisions restricted tenant databases with locking, migrations, health checks, cleanup, and context restoration.",
+    "namespace": "IslamDev\\Core\\Tenancy\\Services",
+    "classes": [
+      {
+        "name": "TenantProvisioner",
+        "kind": "class",
+        "properties": [
+          {
+            "name": "lock",
+            "visibility": "private",
+            "type": "?PDO"
+          },
+          {
+            "name": "admin",
+            "visibility": "private",
+            "type": "?PDO"
+          },
+          {
+            "name": "database",
+            "visibility": "private",
+            "type": "?string"
+          },
+          {
+            "name": "role",
+            "visibility": "private",
+            "type": "?string"
+          },
+          {
+            "name": "locked",
+            "visibility": "private",
+            "type": "bool"
+          },
+          {
+            "name": "databaseCreated",
+            "visibility": "private",
+            "type": "bool"
+          },
+          {
+            "name": "roleCreated",
+            "visibility": "private",
+            "type": "bool"
+          },
+          {
+            "name": "registered",
+            "visibility": "private",
+            "type": "bool"
+          },
+          {
+            "name": "phase",
+            "visibility": "private",
+            "type": "string"
+          },
+          {
+            "name": "cleanupWarning",
+            "visibility": "private",
+            "type": "?string"
+          },
+          {
+            "name": "migrationPaths",
+            "visibility": "private",
+            "promoted": true,
+            "type": "TenantMigrationPaths"
+          }
+        ],
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "migrationPaths",
+                "type": "TenantMigrationPaths"
+              }
+            ]
+          },
+          {
+            "name": "provision",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "label",
+                "type": "string"
+              }
+            ],
+            "returns": "TenantProvisioningResult",
+            "summary": "Prepare a tenant, or confirm that an existing tenant is healthy."
+          },
+          {
+            "name": "provisionFromCentral",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "label",
+                "type": "string"
+              }
+            ],
+            "returns": "TenantProvisioningResult"
+          },
+          {
+            "name": "validateSubdomain",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "label",
+                "type": "string"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "validateCentralContext",
+            "visibility": "private",
+            "returns": "void"
+          },
+          {
+            "name": "resetState",
+            "visibility": "private",
+            "returns": "void"
+          },
+          {
+            "name": "validateConfiguration",
+            "visibility": "private",
+            "returns": "void"
+          },
+          {
+            "name": "acquireLock",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "label",
+                "type": "string"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "releaseLock",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "label",
+                "type": "string"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "connectAdministrator",
+            "visibility": "private",
+            "returns": "void"
+          },
+          {
+            "name": "existingHealthyTenant",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "label",
+                "type": "string"
+              }
+            ],
+            "returns": "?Tenant"
+          },
+          {
+            "name": "prepareTenant",
+            "visibility": "private",
+            "returns": "Tenant"
+          },
+          {
+            "name": "createRole",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "tenant",
+                "type": "Tenant"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "createDatabase",
+            "visibility": "private",
+            "returns": "void"
+          },
+          {
+            "name": "restrictDatabaseAccess",
+            "visibility": "private",
+            "returns": "void"
+          },
+          {
+            "name": "configureTenantAdministratorConnection",
+            "visibility": "private",
+            "returns": "void"
+          },
+          {
+            "name": "enableVector",
+            "visibility": "private",
+            "returns": "void"
+          },
+          {
+            "name": "runTenantMigrations",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "tenant",
+                "type": "Tenant"
+              }
+            ],
+            "returns": "void",
+            "summary": "Apply all migrations eligible for the supplied tenant during provisioning."
+          },
+          {
+            "name": "registerTenant",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "tenant",
+                "type": "Tenant"
+              },
+              {
+                "name": "label",
+                "type": "string"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "checkHealth",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "tenant",
+                "type": "Tenant"
+              },
+              {
+                "name": "admin",
+                "type": "PDO"
+              }
+            ],
+            "returns": "void",
+            "summary": "Verify that an existing or newly prepared tenant is ready for use."
+          },
+          {
+            "name": "validateTenantCredentials",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "tenant",
+                "type": "Tenant"
+              }
+            ],
+            "returns": "array"
+          },
+          {
+            "name": "checkDatabasePermissions",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "admin",
+                "type": "PDO"
+              },
+              {
+                "name": "database",
+                "type": "string"
+              },
+              {
+                "name": "username",
+                "type": "string"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "checkTenantConnection",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "username",
+                "type": "string"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "checkPendingMigrations",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "tenant",
+                "type": "Tenant"
+              }
+            ],
+            "returns": "void",
+            "summary": "Check whether every eligible migration has been recorded for this tenant."
+          },
+          {
+            "name": "removeUnregisteredResources",
+            "visibility": "private",
+            "returns": "void"
+          },
+          {
+            "name": "restoreCentral",
+            "visibility": "private",
+            "returns": "void"
+          },
+          {
+            "name": "closeAdministratorConnections",
+            "visibility": "private",
+            "returns": "void"
+          },
+          {
+            "name": "identifier",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "value",
+                "type": "string"
+              }
+            ],
+            "returns": "string"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Tenancy/Services/TenantProvisioningFailed.php": {
+    "summary": "Provisioning failure contract with phase and optional cleanup warning.",
+    "namespace": "IslamDev\\Core\\Tenancy\\Services",
+    "classes": [
+      {
+        "name": "TenantProvisioningFailed",
+        "kind": "class",
+        "extends": "RuntimeException",
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "phase",
+                "type": "string"
+              },
+              {
+                "name": "message",
+                "type": "string"
+              },
+              {
+                "name": "cleanupWarning",
+                "type": "?string",
+                "optional": true,
+                "default": "null"
+              }
+            ],
+            "summary": "Describe failure phase and optional cleanup warning without attaching raw database errors."
+          }
+        ],
+        "properties": [
+          {
+            "name": "phase",
+            "visibility": "public",
+            "promoted": true,
+            "type": "string",
+            "readonly": true
+          },
+          {
+            "name": "cleanupWarning",
+            "visibility": "public",
+            "promoted": true,
+            "type": "?string",
+            "readonly": true
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Tenancy/Services/TenantProvisioningResult.php": {
+    "summary": "Provisioning result carrying tenant identity, database name, and creation status.",
+    "namespace": "IslamDev\\Core\\Tenancy\\Services",
+    "classes": [
+      {
+        "name": "TenantProvisioningResult",
+        "kind": "class",
+        "final": true,
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "tenantId",
+                "type": "string"
+              },
+              {
+                "name": "database",
+                "type": "string"
+              },
+              {
+                "name": "created",
+                "type": "bool"
+              }
+            ],
+            "summary": "Describe the healthy tenant identity, database and whether this attempt created it."
+          }
+        ],
+        "properties": [
+          {
+            "name": "tenantId",
+            "visibility": "public",
+            "promoted": true,
+            "type": "string"
+          },
+          {
+            "name": "database",
+            "visibility": "public",
+            "promoted": true,
+            "type": "string"
+          },
+          {
+            "name": "created",
+            "visibility": "public",
+            "promoted": true,
+            "type": "bool"
+          }
+        ],
+        "readonly": true
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Tenancy/helpers.php": {
+    "summary": "Core tenancy helper functions exposed through the root helper entry point.",
+    "functions": [
+      {
+        "name": "context_lock",
+        "parameters": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "seconds",
+            "type": "int",
+            "optional": true
+          }
+        ],
+        "returns": "Lock"
+      }
+    ]
+  },
+  "plugins/islamdev/core/tests/Feature/Bootstrap/CoreApplicationTest.php": {
+    "summary": "Tests core application."
+  },
+  "plugins/islamdev/core/tests/Feature/Localization/CoreLocaleRequestsTest.php": {
+    "summary": "Tests core locale requests."
+  },
+  "plugins/islamdev/core/tests/Feature/Localization/CoreTranslationsTest.php": {
+    "summary": "Tests core translations."
+  },
+  "plugins/islamdev/core/tests/Feature/Localization/LocaleLifecycleTest.php": {
+    "summary": "Tests locale lifecycle."
+  },
+  "plugins/islamdev/core/tests/Feature/Localization/LocalePresentationTest.php": {
+    "summary": "Tests locale presentation."
+  },
+  "plugins/islamdev/core/tests/Feature/Localization/LocalizationBootstrapTest.php": {
+    "summary": "Tests localization bootstrap."
+  },
+  "plugins/islamdev/core/tests/Feature/PackageLoading/CoreServiceProviderTest.php": {
+    "summary": "Tests core service provider."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/CentralMigrationCompatibilityTest.php": {
+    "summary": "Tests central migration compatibility."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Isolation/CacheIsolationTest.php": {
+    "summary": "Tests cache isolation."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Isolation/FilesystemIsolationTest.php": {
+    "summary": "Tests filesystem isolation."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Isolation/LivewireStateIsolationTest.php": {
+    "summary": "Tests livewire state isolation."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Isolation/SessionIsolationTest.php": {
+    "summary": "Tests session isolation."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Isolation/StateRecoveryTest.php": {
+    "summary": "Tests state recovery."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Platform/ConfigurationContractTest.php": {
+    "summary": "Tests configuration contract."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Platform/PlatformInfrastructureTest.php": {
+    "summary": "Tests platform infrastructure."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Provisioning/ConcurrentProvisioningTest.php": {
+    "summary": "Tests concurrent provisioning."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Provisioning/CreateLocalTenantTest.php": {
+    "summary": "Tests create local tenant."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Provisioning/ProvisioningFailureTest.php": {
+    "summary": "Tests provisioning failure."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Queues/QueueFailureTest.php": {
+    "summary": "Tests queue failure."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Queues/QueueIsolationTest.php": {
+    "summary": "Tests queue isolation."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Queues/QueueOwnershipTest.php": {
+    "summary": "Tests queue ownership."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Queues/QueuedJobCompatibilityTest.php": {
+    "summary": "Tests queued job compatibility."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Queues/WorkerLifecycleTest.php": {
+    "summary": "Tests worker lifecycle."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Routing/CoreRoutingBoundariesTest.php": {
+    "summary": "Tests core routing boundaries."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Routing/HostRoutingTest.php": {
+    "summary": "Tests host routing."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Routing/RequestIsolationTest.php": {
+    "summary": "Tests request isolation."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Routing/TenantLivewireRoutingTest.php": {
+    "summary": "Tests tenant livewire routing."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/TenantMigrationScopeTest.php": {
+    "summary": "Tests tenant migration scope."
+  },
+  "plugins/islamdev/core/tests/Helpers/ArchivedQueuePayload.php": {
+    "summary": "Loads archived serialized payloads for queue compatibility verification."
+  },
+  "plugins/islamdev/core/tests/Helpers/TenantFixtures.php": {
+    "summary": "Owned tenant fixtures and cleanup shared by Core tenancy tests."
+  },
+  "plugins/islamdev/core/tests/Helpers/TenantMigrationTestPaths.php": {
+    "summary": "Test migration-path eligibility overrides."
+  },
+  "plugins/islamdev/core/tests/Helpers/capture-legacy-jobs.php": {
+    "summary": "Captures legacy serialized queue fixtures for compatibility testing."
+  },
+  "plugins/islamdev/core/tests/Helpers/locale-worker.php": {
+    "summary": "Worker helper for locale lifecycle checks."
+  },
+  "plugins/islamdev/core/tests/Helpers/queue-worker.php": {
+    "summary": "Bounded worker helper for real queue lifecycle checks."
+  },
+  "plugins/islamdev/core/tests/TestCase.php": {
+    "summary": "Shared Core feature-test application setup."
+  },
+  "plugins/islamdev/core/tests/Unit/Bootstrap/CoreBootstrapSafetyTest.php": {
+    "summary": "Tests core bootstrap safety."
+  },
+  "plugins/islamdev/core/tests/Unit/Bootstrap/CoreTestDiscoveryTest.php": {
+    "summary": "Tests core test discovery."
+  },
+  "plugins/islamdev/core/tests/Unit/Localization/Services/LocaleConfigurationTest.php": {
+    "summary": "Tests locale configuration."
+  },
+  "plugins/islamdev/core/tests/Unit/Localization/Services/LocaleResolverTest.php": {
+    "summary": "Tests locale resolver."
+  },
+  "plugins/islamdev/core/tests/bootstrap.php": {
+    "summary": "Delegates to the guarded root test bootstrap."
+  },
+  "resources/css/app.css": {
+    "summary": "Root Tailwind stylesheet."
+  },
+  "resources/js/app.js": {
+    "summary": "Root JavaScript build entry point."
+  },
+  "resources/views/layouts/app.blade.php": {
+    "summary": "Root layout consuming Core localization presentation components."
+  },
+  "resources/views/welcome.blade.php": {
+    "summary": "Root welcome view template."
+  },
+  "routes/console.php": {
+    "summary": "Root console route definitions."
+  },
+  "routes/testing.php": {
+    "summary": "Testing-only request, state, and infrastructure probe routes."
+  },
+  "tests/Feature/ExampleTest.php": {
+    "summary": "Tests example."
+  },
+  "tests/Feature/TenantInfrastructure/Routing/NginxBoundaryTest.php": {
+    "summary": "Tests nginx boundary."
+  },
+  "tests/Pest.php": {
+    "summary": "Binds root and Core feature directories to their test cases."
+  },
+  "tests/Support/NginxProbe.php": {
+    "summary": "Real Nginx boundary test helper."
+  },
+  "tests/Support/QueueProbeJob.php": {
+    "summary": "Legacy test-job compatibility wrapper."
+  },
+  "tests/Support/check-infrastructure.sh": {
+    "summary": "Runs the full isolated infrastructure lifecycle and regression checks."
+  },
+  "tests/Support/infrastructure-check.php": {
+    "summary": "Infrastructure lifecycle validation helper."
+  },
+  "tests/Support/queue-worker.php": {
+    "summary": "Root worker compatibility helper."
+  },
+  "tests/TestCase.php": {
+    "summary": "Root Laravel test case."
+  },
+  "tests/Unit/ExampleTest.php": {
+    "summary": "Tests example."
+  },
+  "tests/Unit/TenantInfrastructure/Platform/ComposeParityTest.php": {
+    "summary": "Tests compose parity."
+  },
+  "tests/Unit/TenantInfrastructure/Platform/TestEnvironmentTest.php": {
+    "summary": "Tests test environment."
+  },
+  "tests/bootstrap.php": {
+    "summary": "Rejects unsafe environments; requires the isolated testing Compose workspace."
+  },
+  "tests/commands.md": {
+    "summary": "Testing preparation, serial execution, infrastructure verification, and cleanup commands."
+  },
+  "vite.config.js": {
+    "summary": "Builds root CSS/JS entry points with Laravel and Tailwind plugins."
+  }
+}

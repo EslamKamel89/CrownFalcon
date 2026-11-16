@@ -1,9 +1,9 @@
 # Current Feature
 
 - **Active feature:** [Core foundation and access management](features/step-2-core-foundation-and-access-management/README.md).
-- **Current step:** [Step 25 — Extract the shared provisioning service](features/step-2-core-foundation-and-access-management/implementation.md#step-25--extract-the-shared-provisioning-service) — not started.
-- **Last completed:** Step 24 — Test ownership and queued-job compatibility, on 2026-11-16. Reviewed coverage and developer-confirmed passing checks are recorded in the [completion record](features/step-2-core-foundation-and-access-management/implementation.md#step-24-completion-record). Steps 01–24 and the first twelve implementation/testing pairs are complete.
-- **Immediate objective:** When requested, prepare Step 25 to extract the existing provisioning algorithm into one shared service, preserving validation, central-entry invariants, locking, migration-path resolution, health checks, cleanup, and context restoration. Keep console presentation and the local/testing restriction in the command.
+- **Current step:** [Step 26 — Test service extraction and command delegation](features/step-2-core-foundation-and-access-management/implementation.md#step-26--test-service-extraction-and-command-delegation) — not started.
+- **Last completed:** Step 25 — Extract the shared provisioning service, on 2026-11-16. Reviewed changes and developer-confirmed passing checks are recorded in the [completion record](features/step-2-core-foundation-and-access-management/implementation.md#step-25-completion-record). Steps 01–25 are complete; twelve implementation/testing pairs are complete, and Steps 25–26 remain open pending dedicated testing.
+- **Immediate objective:** When requested, prepare Step 26 to test the shared provisioning service directly and command delegation, preserving migration-path eligibility, validation, central-entry invariants, observable command results, and the command-only local/testing restriction.
 
 Read this entry point first when starting feature work. Keep detailed scope, progress, decisions, and verification in the feature folder. An explicit user request to work on another feature takes precedence.
 
