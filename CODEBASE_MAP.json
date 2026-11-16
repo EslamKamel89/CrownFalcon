@@ -2032,5 +2032,14 @@
   },
   "vite.config.js": {
     "summary": "Builds root CSS/JS entry points with Laravel and Tailwind plugins."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Provisioning/TenantProvisionerTest.php": {
+    "summary": "Tests direct provisioning across application environments, restricted resources, healthy reuse, input/configuration rejection and caller-context preservation."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Provisioning/CreateLocalTenantDelegationTest.php": {
+    "summary": "Tests command delegation, exact input and result presentation, cleanup warnings and rejection outside local/testing without invoking the service."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Provisioning/ProvisioningMigrationPathsTest.php": {
+    "summary": "Tests shared eligible migration execution before tenant registration and pending-migration refusal through direct-service and command entry points."
   }
 }
