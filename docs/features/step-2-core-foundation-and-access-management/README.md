@@ -31,7 +31,8 @@ Roadmap milestone 2 establishes mandatory Core package loading, moves the existi
 - **Completed:** Step 26 — Test service extraction and command delegation, on 2026-11-16. The three new test files and map entries were reviewed with no blocking findings. The assistant observed 35 new cases passing with 684 assertions and 120 combined regressions passing with 2,109 assertions, without skips; the developer confirmed all checks passed. Steps 01–26 and the first thirteen implementation/testing pairs are complete.
 - **Completed:** Step 27 — Make provisioning retry and failure contracts explicit, on 2026-11-18. The service and map diffs were reviewed with no blocking findings; executable code matches the guide, and the developer confirmed all checks passed. Its dedicated Step 28 testing is now complete; Steps 27–28 form the fourteenth completed pair.
 - **Completed:** Step 28 — Test provisioning retries, concurrency, and cleanup, on 2026-11-18. The three new test files, guarded subprocess fixture and map diff were reviewed with no blocking findings; the developer confirmed all checks passed. Steps 01–28 and the first fourteen implementation/testing pairs are complete.
-- **Next step:** Step 29 — Define configured database servers.
+- **Completed:** Step 29 — Define configured database servers, on 2026-11-18. The new configuration/resolver and environment/map diffs were reviewed with no blocking findings; the developer confirmed all checks passed. Steps 01–29 are complete; fourteen pairs are complete, while dedicated Step 30 testing remains pending.
+- **Next step:** Step 30 — Test server configuration resolution.
 - **Plan and progress:** [Detailed implementation plan](implementation.md).
 - **Step 17 path-set decision (2026-11-01; foundation implemented):** Use one shared set of eligible tenant migration directories for provisioning, maintenance, and pending checks, initially containing Core only. Later roadmap Step 3 extends it with tenant-specific active plugins and explicit dependency-aware activation setup; discovering deployed plugins alone does not make their migrations eligible. See the [Step 17 contract](implementation.md#step-17--establish-the-tenant-migration-path).
 - **Resource registration decision (2026-11-01):** Apply shared provider/package declarations, ordinary Laravel hooks, and separate Filament plugin contributions in their owning future pairs. Keep registration and cached routes stable; roadmap milestone 3 owns tenant-specific optional availability and explicit job/scheduler lifecycle behavior. See the [resource contract and step allocation](implementation.md#resource-registration-and-availability-contract). The decision preserved completed Steps 01–16; Steps 17–18 implementation and testing are now recorded separately, while optional lifecycle work remains planned.
@@ -53,6 +54,7 @@ Roadmap milestone 2 establishes mandatory Core package loading, moves the existi
 - **Step 15 migration ownership, verification, and limits:** [Completion record](implementation.md#step-15-completion-record).
 - **Step 16 migration compatibility coverage and verification:** [Completion record](implementation.md#step-16-completion-record).
 - **Step 17 migration paths, command integration, verification, and limits:** [Completion record](implementation.md#step-17-completion-record).
+- **Step 29 server configuration/resolution and verification:** [Completion record](implementation.md#step-29-completion-record).
 - **Step 28 retry/concurrency/recovery coverage and verification:** [Completion record](implementation.md#step-28-completion-record).
 - **Step 27 retry/failure contracts, cleanup boundaries and verification:** [Completion record](implementation.md#step-27-completion-record).
 - **Step 26 service extraction and command-delegation coverage:** [Completion record](implementation.md#step-26-completion-record).
@@ -64,6 +66,7 @@ Roadmap milestone 2 establishes mandatory Core package loading, moves the existi
 - **Step 20 routing coverage and verification:** [Completion record](implementation.md#step-20-completion-record).
 - **Step 19 changes, adjustments, and verification:** [Completion record](implementation.md#step-19-completion-record).
 - **Step 18 migration scope coverage, verification, and limits:** [Completion record](implementation.md#step-18-completion-record).
+- **Configured database-server implementation instructions:** [Step 29](../../../implementations/step-2-core-foundation-and-access-management/step-29-define-configured-database-servers.md).
 - **Provisioning retry/concurrency/cleanup testing instructions:** [Step 28](../../../implementations/step-2-core-foundation-and-access-management/step-28-test-provisioning-retries-concurrency-and-cleanup.md).
 - **Provisioning retry/failure implementation instructions:** [Step 27](../../../implementations/step-2-core-foundation-and-access-management/step-27-make-provisioning-retry-and-failure-contracts-explicit.md).
 - **Service extraction and command-delegation testing instructions:** [Step 26](../../../implementations/step-2-core-foundation-and-access-management/step-26-test-service-extraction-and-command-delegation.md).

@@ -2199,5 +2199,95 @@
         ]
       }
     ]
+  },
+  "config/tenant_servers.php": {
+    "summary": "Defines stable PostgreSQL server IDs, the compatibility default, explicit endpoint settings and separate environment-supplied administrator credentials."
+  },
+  ".env.example": {
+    "summary": "Documents application/infrastructure environment inputs, including the tenant-server default ID and optional separate primary administrator overrides."
+  },
+  "plugins/islamdev/core/src/Tenancy/Services/TenantDatabaseServerResolver.php": {
+    "summary": "Validates all configured PostgreSQL servers and resolves one explicit/default ID without fallback, connections or credential disclosure in errors.",
+    "namespace": "IslamDev\\Core\\Tenancy\\Services",
+    "classes": [
+      {
+        "name": "TenantDatabaseServerResolver",
+        "kind": "class",
+        "final": true,
+        "methods": [
+          {
+            "name": "resolve",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "serverId",
+                "type": "?string",
+                "optional": true,
+                "default": "null"
+              }
+            ],
+            "returns": "array",
+            "summary": "Return internal separate tenant-template and administrator connection arrays for a validated server."
+          },
+          {
+            "name": "normalize",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "id",
+                "type": "string"
+              },
+              {
+                "name": "definition",
+                "type": "mixed"
+              }
+            ],
+            "returns": "array"
+          },
+          {
+            "name": "isIdentifier",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "value",
+                "type": "mixed"
+              }
+            ],
+            "returns": "bool"
+          },
+          {
+            "name": "validateKeys",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "values",
+                "type": "array"
+              },
+              {
+                "name": "keys",
+                "type": "array"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "stringValue",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "value",
+                "type": "mixed"
+              }
+            ],
+            "returns": "string"
+          },
+          {
+            "name": "invalid",
+            "visibility": "private",
+            "returns": "never"
+          }
+        ]
+      }
+    ]
   }
 }
