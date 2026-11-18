@@ -2094,5 +2094,110 @@
   },
   "plugins/islamdev/core/tests/Feature/Tenancy/Provisioning/ProvisioningMigrationPathsTest.php": {
     "summary": "Tests shared eligible migration execution before tenant registration and pending-migration refusal through direct-service and command entry points."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Provisioning/ProvisioningRetryTest.php": {
+    "summary": "Tests same-instance failure/retry across creation, extension, migration and registry phases, predating-resource preservation, transaction rejection and reentry."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Provisioning/ProvisioningRecoveryTest.php": {
+    "summary": "Tests committed and uncertain registry preservation, primary and teardown failure phases, blocked database/role cleanup, safe warnings and attempt-state reset."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Provisioning/ProvisioningServiceConcurrencyTest.php": {
+    "summary": "Coordinates two real direct-service processes behind one label lock and verifies one migrated registration, safe reuse, closed connections and owned cleanup."
+  },
+  "plugins/islamdev/core/tests/Fixtures/Tenancy/provision-service.php": {
+    "summary": "Guarded subprocess fixture invoking the real provisioning service with a reserved UUID and returning safe JSON result/context information."
+  },
+  "plugins/islamdev/core/tests/Helpers/ProvisioningProbe.php": {
+    "summary": "Provides provisioning labels, owned candidates, registry/resource snapshots, isolated connections, lock/context assertions, command attempts and temporary migration fixtures.",
+    "namespace": "IslamDev\\Core\\Tests\\Helpers",
+    "classes": [
+      {
+        "name": "ProvisioningProbe",
+        "kind": "class",
+        "final": true,
+        "methods": [
+          {
+            "name": "label",
+            "visibility": "public",
+            "static": true,
+            "returns": "string"
+          },
+          {
+            "name": "snapshot",
+            "visibility": "public",
+            "static": true,
+            "returns": "array"
+          },
+          {
+            "name": "connect",
+            "visibility": "public",
+            "static": true,
+            "parameters": [
+              {
+                "name": "tenant",
+                "type": "?Tenant",
+                "optional": true,
+                "default": "null"
+              },
+              {
+                "name": "database",
+                "type": "?string",
+                "optional": true,
+                "default": "null"
+              }
+            ],
+            "returns": "PDO"
+          },
+          {
+            "name": "assertCentralAndUnlocked",
+            "visibility": "public",
+            "static": true,
+            "parameters": [
+              {
+                "name": "label",
+                "type": "string"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "reserve",
+            "visibility": "public",
+            "static": true,
+            "parameters": [
+              {
+                "name": "fixtures",
+                "type": "TenantFixtures"
+              }
+            ],
+            "returns": "Tenant"
+          },
+          {
+            "name": "attempt",
+            "visibility": "public",
+            "static": true,
+            "parameters": [
+              {
+                "name": "label",
+                "type": "string"
+              },
+              {
+                "name": "candidate",
+                "type": "?Tenant",
+                "optional": true,
+                "default": "null"
+              }
+            ],
+            "returns": "int"
+          },
+          {
+            "name": "migration",
+            "visibility": "public",
+            "static": true,
+            "returns": "string"
+          }
+        ]
+      }
+    ]
   }
 }

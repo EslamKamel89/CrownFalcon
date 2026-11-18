@@ -1,9 +1,9 @@
 # Current Feature
 
 - **Active feature:** [Core foundation and access management](features/step-2-core-foundation-and-access-management/README.md).
-- **Current step:** [Step 28 — Test provisioning retries, concurrency, and cleanup](features/step-2-core-foundation-and-access-management/implementation.md#step-28--test-provisioning-retries-concurrency-and-cleanup) — not started.
-- **Last completed:** Step 27 — Make provisioning retry and failure contracts explicit, on 2026-11-18. Reviewed implementation and developer-confirmed passing checks are recorded in the [completion record](features/step-2-core-foundation-and-access-management/implementation.md#step-27-completion-record). Steps 01–27 and the first thirteen implementation/testing pairs are complete; Steps 27–28 await dedicated Step 28 testing.
-- **Immediate objective:** When requested, prepare Step 28 dedicated coverage for provisioning retries, coordinated real-process concurrency, failure phases, resource ownership, cleanup, lock release and central restoration. Preserve the shared migration-path resolver; do not add orchestration or server selection.
+- **Current step:** [Step 29 — Define configured database servers](features/step-2-core-foundation-and-access-management/implementation.md#step-29--define-configured-database-servers) — not started.
+- **Last completed:** Step 28 — Test provisioning retries, concurrency, and cleanup, on 2026-11-18. Reviewed coverage and developer-confirmed passing checks are recorded in the [completion record](features/step-2-core-foundation-and-access-management/implementation.md#step-28-completion-record). Steps 01–28 and the first fourteen implementation/testing pairs are complete.
+- **Immediate objective:** When requested, prepare Step 29 to define stable configured PostgreSQL server IDs, a compatibility default, validated connection parameters and separately supplied administrator credentials. Reject unknown/invalid configuration and URL overrides without fallback or secret disclosure; preserve restricted tenant runtime credentials.
 
 Read this entry point first when starting feature work. Keep detailed scope, progress, decisions, and verification in the feature folder. An explicit user request to work on another feature takes precedence.
 
