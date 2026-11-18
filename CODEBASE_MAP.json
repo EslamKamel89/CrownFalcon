@@ -2289,5 +2289,14 @@
         ]
       }
     ]
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Platform/TenantDatabaseServerResolverTest.php": {
+    "summary": "Tests explicit/default server resolution, strict registry and endpoint validation, credential separation, no fallback or side effects, current configuration reads and safe errors/traces."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Platform/TenantDatabaseServerConfigurationCacheTest.php": {
+    "summary": "Uses fresh guarded processes and an owned cache to verify cached server settings, runtime environment precedence, no fallback, empty versus unset administrator overrides and cleanup."
+  },
+  "plugins/islamdev/core/tests/Fixtures/Tenancy/resolve-server.php": {
+    "summary": "Guarded subprocess fixture building an owned custom config cache or resolving servers and returning only safe result/error booleans without credentials."
   }
 }
