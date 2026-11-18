@@ -1403,13 +1403,28 @@
     ]
   },
   "plugins/islamdev/core/src/Tenancy/Services/TenantProvisioner.php": {
-    "summary": "Provisions restricted tenant databases with locking, migrations, health checks, cleanup, and context restoration.",
+    "summary": "Provisions tenants with label-serialized retries, explicit attempt ownership, conservative registry-outcome cleanup and independent safe teardown.",
     "namespace": "IslamDev\\Core\\Tenancy\\Services",
     "classes": [
       {
         "name": "TenantProvisioner",
         "kind": "class",
         "properties": [
+          {
+            "name": "running",
+            "visibility": "private",
+            "type": "bool"
+          },
+          {
+            "name": "registrationStarted",
+            "visibility": "private",
+            "type": "bool"
+          },
+          {
+            "name": "tenantId",
+            "visibility": "private",
+            "type": "?string"
+          },
           {
             "name": "lock",
             "visibility": "private",
@@ -1722,6 +1737,44 @@
               }
             ],
             "returns": "string"
+          },
+          {
+            "name": "finishAttempt",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "label",
+                "type": "string"
+              },
+              {
+                "name": "failed",
+                "type": "bool"
+              }
+            ],
+            "returns": "?string",
+            "summary": "Attempt each teardown boundary independently and return the first teardown failure phase."
+          },
+          {
+            "name": "warn",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "message",
+                "type": "string"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "warnOwnedResources",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "reason",
+                "type": "string"
+              }
+            ],
+            "returns": "void"
           }
         ]
       }
