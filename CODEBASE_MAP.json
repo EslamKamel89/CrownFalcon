@@ -1272,7 +1272,7 @@
     ]
   },
   "plugins/islamdev/core/src/Tenancy/Models/Tenant.php": {
-    "summary": "Central tenant registry model with domain relations and required runtime database credentials.",
+    "summary": "Central tenant registry model with explicit immutable configured placement, no fallback, domain relations and required restricted runtime credentials.",
     "namespace": "IslamDev\\Core\\Tenancy\\Models",
     "classes": [
       {
@@ -1292,6 +1292,17 @@
             "visibility": "public",
             "static": true,
             "returns": "array"
+          },
+          {
+            "name": "booted",
+            "visibility": "protected",
+            "static": true,
+            "returns": "void"
+          },
+          {
+            "name": "serverId",
+            "visibility": "public",
+            "returns": "string"
           },
           {
             "name": "database",
@@ -1403,7 +1414,7 @@
     ]
   },
   "plugins/islamdev/core/src/Tenancy/Services/TenantProvisioner.php": {
-    "summary": "Provisions tenants with label-serialized retries, explicit attempt ownership, conservative registry-outcome cleanup and independent safe teardown.",
+    "summary": "Provisions tenants with explicit validated historical primary placement, label-serialized retries, attempt ownership, conservative cleanup and independent safe teardown.",
     "namespace": "IslamDev\\Core\\Tenancy\\Services",
     "classes": [
       {
@@ -1422,6 +1433,11 @@
           },
           {
             "name": "tenantId",
+            "visibility": "private",
+            "type": "?string"
+          },
+          {
+            "name": "serverId",
             "visibility": "private",
             "type": "?string"
           },
@@ -1480,6 +1496,12 @@
             "visibility": "private",
             "promoted": true,
             "type": "TenantMigrationPaths"
+          },
+          {
+            "name": "assignments",
+            "visibility": "private",
+            "promoted": true,
+            "type": "TenantServerAssignment"
           }
         ],
         "methods": [
@@ -1490,6 +1512,10 @@
               {
                 "name": "migrationPaths",
                 "type": "TenantMigrationPaths"
+              },
+              {
+                "name": "assignments",
+                "type": "TenantServerAssignment"
               }
             ]
           },
@@ -2170,7 +2196,8 @@
                 "type": "TenantFixtures"
               }
             ],
-            "returns": "Tenant"
+            "returns": "Tenant",
+            "summary": "Prepare an owned unsaved candidate with explicit primary assignment and generated restricted credentials."
           },
           {
             "name": "attempt",
@@ -2298,5 +2325,119 @@
   },
   "plugins/islamdev/core/tests/Fixtures/Tenancy/resolve-server.php": {
     "summary": "Guarded subprocess fixture building an owned custom config cache or resolving servers and returning only safe result/error booleans without credentials."
+  },
+  "plugins/islamdev/core/src/Tenancy/Services/TenantServerAssignment.php": {
+    "summary": "Validates explicit configured server assignments without fallback and guards historical primary placement against legacy endpoint mismatches; does not connect or route servers.",
+    "namespace": "IslamDev\\Core\\Tenancy\\Services",
+    "classes": [
+      {
+        "name": "TenantServerAssignment",
+        "kind": "class",
+        "final": true,
+        "constants": [
+          {
+            "name": "LEGACY_SERVER_ID",
+            "visibility": "public",
+            "type": "string"
+          }
+        ],
+        "properties": [
+          {
+            "name": "servers",
+            "visibility": "private",
+            "promoted": true,
+            "type": "TenantDatabaseServerResolver"
+          }
+        ],
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "servers",
+                "type": "TenantDatabaseServerResolver"
+              }
+            ]
+          },
+          {
+            "name": "validate",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "serverId",
+                "type": "mixed"
+              }
+            ],
+            "returns": "string"
+          },
+          {
+            "name": "currentServerId",
+            "visibility": "public",
+            "returns": "string"
+          },
+          {
+            "name": "assertCurrentServer",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "serverId",
+                "type": "string"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "assertEndpoint",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "actual",
+                "type": "mixed"
+              },
+              {
+                "name": "expected",
+                "type": "array"
+              }
+            ],
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/database/migrations/central/2026_11_22_000031_add_server_assignment_to_tenants_table.php": {
+    "summary": "Central PostgreSQL migration that backfills explicit primary server IDs without moving databases, requires valid non-null assignments and prevents reassignment with a trigger.",
+    "classes": [
+      {
+        "kind": "class",
+        "anonymous": true,
+        "extends": "Migration",
+        "properties": [
+          {
+            "name": "connection",
+            "visibility": "protected"
+          }
+        ],
+        "methods": [
+          {
+            "name": "up",
+            "visibility": "public",
+            "returns": "void"
+          },
+          {
+            "name": "down",
+            "visibility": "public",
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/tests/Helpers/CentralMigrationProbe.php": {
+    "summary": "Owns isolated central/tenant probe databases, historical migration identities and guarded subprocesses for central migration compatibility; removes only its fixtures."
+  },
+  "plugins/islamdev/core/tests/Helpers/central-migration-boot.php": {
+    "summary": "Guarded subprocess checking historical versus current central migration execution, preservation except the intentional placement addition, repeat safety and central/tenant scope rejection."
   }
 }

@@ -115,6 +115,7 @@ function core16SeedHistory(): void
         'created_at' => $time, 'updated_at' => $time,
         'tenancy_db_name' => 'historic_database', 'tenancy_db_username' => 'historic_role',
         'tenancy_db_password' => 'opaque-historical-fixture-value',
+        ...(Schema::connection('central')->hasColumn('tenants', 'server_id') ? ['server_id' => 'primary'] : []),
     ]);
     DB::table('domains')->insert(['domain' => 'pre-core-domain', 'tenant_id' => 'pre-core-tenant', 'created_at' => $time, 'updated_at' => $time]);
     DB::table('permissions')->insert(['id' => 16, 'name' => 'historical.permission', 'guard_name' => 'web']);
@@ -128,8 +129,12 @@ $historicalPath = base_path('plugins/islamdev/core/tests/Fixtures/Migrations/Bef
 $options = $mode === 'upgrade' ? ['--path' => [$historicalPath], '--realpath' => true] : [];
 core16Migrate($options);
 
-Assert::assertSame(CentralMigrationProbe::MIGRATIONS, DB::connection('central')->table('migrations')->orderBy('migration')->pluck('migration')->all());
-Assert::assertSame(CentralMigrationProbe::MIGRATIONS, array_column($started, 'name'));
+$placementMigration = '2026_11_22_000031_add_server_assignment_to_tenants_table';
+$expectedMigrations = $mode === 'upgrade'
+    ? CentralMigrationProbe::MIGRATIONS
+    : [...CentralMigrationProbe::MIGRATIONS, $placementMigration];
+Assert::assertSame($expectedMigrations, DB::connection('central')->table('migrations')->orderBy('migration')->pluck('migration')->all());
+Assert::assertSame($expectedMigrations, array_column($started, 'name'));
 $expectedPath = realpath($mode === 'upgrade' ? $historicalPath : CoreServiceProvider::centralMigrationPath());
 foreach ($started as $event) {
     Assert::assertSame('up', $event['method']);
@@ -159,11 +164,31 @@ if ($mode === 'fresh') {
     if ($mode === 'upgrade') {
         $started = [];
         core16Migrate();
-        Assert::assertSame([], $started, 'The Core path reran a historical migration.');
-        Assert::assertSame($before, core16Snapshot('central'));
+        Assert::assertSame([$placementMigration], array_column($started, 'name'));
+        Assert::assertSame('up', $started[0]['method']);
+        Assert::assertSame(realpath(CoreServiceProvider::centralMigrationPath()), dirname($started[0]['file']));
+        Assert::assertSame('primary', DB::connection('central')->table('tenants')->where('id', 'pre-core-tenant')->value('server_id'));
+        $history = DB::connection('central')->table('migrations')->where('migration', $placementMigration)->get();
+        Assert::assertCount(1, $history);
+        Assert::assertSame(2, (int) $history[0]->batch);
+        $after = core16Snapshot('central');
+        $historical = $after;
+        $historical['columns']['tenants'] = array_values(array_filter(
+            $historical['columns']['tenants'], fn (string $column): bool => $column !== 'server_id',
+        ));
+        foreach ($historical['rows']['tenants'] as &$row) {
+            Assert::assertSame('primary', $row['server_id']);
+            unset($row['server_id']);
+        }
+        unset($row);
+        $historical['rows']['migrations'] = array_values(array_filter(
+            $historical['rows']['migrations'], fn (array $row): bool => $row['migration'] !== $placementMigration,
+        ));
+        Assert::assertSame($before, $historical, 'Historical schema/data changed beyond the placement addition.');
+        $started = [];
         core16Migrate();
         Assert::assertSame([], $started);
-        Assert::assertSame($before, core16Snapshot('central'));
+        Assert::assertSame($after, core16Snapshot('central'));
         Assert::assertSame('before-core@example.test', DB::connection('central')->table('users')->value('email'));
     } else {
         $sentinelPath = app(TenantMigrationPaths::class)->resolve(new Tenant)[0].'/2099_01_01_000016_core16_'.$token.'.php';

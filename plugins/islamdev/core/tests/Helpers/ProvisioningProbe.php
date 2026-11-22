@@ -62,6 +62,7 @@ final class ProvisioningProbe
     public static function reserve(TenantFixtures $fixtures): Tenant
     {
         $tenant = new Tenant;
+        $tenant->server_id = 'primary';
         $tenant->id = (string) Str::uuid();
         $suffix = str_replace('-', '', $tenant->id);
         $tenant->tenancy_db_name = 'cf_t_'.$suffix;
