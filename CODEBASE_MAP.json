@@ -2013,6 +2013,39 @@
   "plugins/islamdev/core/tests/Feature/Tenancy/TenantMigrationScopeTest.php": {
     "summary": "Tests tenant migration scope."
   },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Platform/TwoServerFixtureSafetyTest.php": {
+    "summary": "Tests independent, required PostgreSQL fixture servers and assignment-scoped database, role, and central registry cleanup.",
+    "functions": [
+      {
+        "name": "fixture34Administrator",
+        "parameters": [
+          {
+            "name": "server",
+            "type": "string"
+          }
+        ],
+        "returns": "PDO"
+      },
+      {
+        "name": "fixture34CatalogCounts",
+        "parameters": [
+          {
+            "name": "admin",
+            "type": "PDO"
+          },
+          {
+            "name": "database",
+            "type": "string"
+          },
+          {
+            "name": "role",
+            "type": "string"
+          }
+        ],
+        "returns": "array"
+      }
+    ]
+  },
   "plugins/islamdev/core/tests/Helpers/ArchivedQueuePayload.php": {
     "summary": "Loads archived serialized payloads for queue compatibility verification."
   },
