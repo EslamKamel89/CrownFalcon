@@ -169,7 +169,7 @@
     "summary": "Core tenant model, Stancl bootstrappers, isolation settings, and tenant migration parameters."
   },
   "docker-compose.testing.yaml": {
-    "summary": "Isolated serial testing stack with copied source, dedicated storage, and workers."
+    "summary": "Isolated serial testing stack with copied source, workers, and separately stored primary and secondary PostgreSQL clusters."
   },
   "docker-compose.yaml": {
     "summary": "Development PostgreSQL/pgvector, Redis, Nginx, PHP, and central/tenant worker services."
@@ -2017,7 +2017,73 @@
     "summary": "Loads archived serialized payloads for queue compatibility verification."
   },
   "plugins/islamdev/core/tests/Helpers/TenantFixtures.php": {
-    "summary": "Owned tenant fixtures and cleanup shared by Core tenancy tests."
+    "summary": "Tracks owned tenant fixtures by testing server and PostgreSQL cluster identity, then removes resources on that cluster and the matching central registration.",
+    "namespace": "IslamDev\\Core\\Tests\\Helpers",
+    "classes": [
+      {
+        "name": "TenantFixtures",
+        "kind": "class",
+        "methods": [
+          {
+            "name": "create",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "label",
+                "type": "?string",
+                "default": "null"
+              }
+            ],
+            "returns": "Tenant"
+          },
+          {
+            "name": "remember",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "tenant",
+                "type": "Tenant"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "cleanup",
+            "visibility": "public",
+            "returns": "void"
+          },
+          {
+            "name": "administrator",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "server",
+                "type": "string"
+              }
+            ],
+            "returns": "PDO"
+          },
+          {
+            "name": "clusterId",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "admin",
+                "type": "PDO"
+              }
+            ],
+            "returns": "string"
+          }
+        ],
+        "properties": [
+          {
+            "name": "owned",
+            "visibility": "private",
+            "type": "array"
+          }
+        ]
+      }
+    ]
   },
   "plugins/islamdev/core/tests/Helpers/TenantMigrationTestPaths.php": {
     "summary": "Test migration-path eligibility overrides."
@@ -2104,7 +2170,7 @@
     "summary": "Tests test environment."
   },
   "tests/bootstrap.php": {
-    "summary": "Rejects unsafe environments; requires the isolated testing Compose workspace."
+    "summary": "Rejects unsafe test workspaces and checks the isolated Compose environment, including the secondary PostgreSQL endpoint and administrator settings."
   },
   "tests/commands.md": {
     "summary": "Testing preparation, serial execution, infrastructure verification, and cleanup commands."

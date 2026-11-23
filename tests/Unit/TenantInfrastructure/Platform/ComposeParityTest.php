@@ -8,7 +8,7 @@ it('keeps the isolated testing stack aligned with development runtime settings',
     $testing = Yaml::parseFile($root.'/docker-compose.testing.yaml')['services'];
     $services = array_keys($testing);
     sort($services);
-    expect($services)->toBe(['app', 'nginx', 'postgres', 'redis', 'tests', 'worker-central', 'worker-tenant']);
+    expect($services)->toBe(['app', 'nginx', 'postgres', 'postgres-secondary', 'redis', 'tests', 'worker-central', 'worker-tenant']);
     foreach (['postgres', 'redis', 'nginx'] as $name) {
         expect($testing[$name]['image'])->toBe($development[$name]['image']);
     }

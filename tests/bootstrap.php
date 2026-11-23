@@ -11,6 +11,10 @@ $expected = [
     'DB_DATABASE' => 'crownfalcon_test',
     'DB_USERNAME' => 'crownfalcon_test_app',
     'DB_URL' => '',
+    'TEST_SECONDARY_DB_HOST' => 'postgres-secondary',
+    'TEST_SECONDARY_DB_PORT' => '5432',
+    'TEST_SECONDARY_DB_USERNAME' => 'crownfalcon_test_secondary_admin',
+    'TEST_SECONDARY_DB_PASSWORD' => 'test-secondary-admin-password',
     'REDIS_HOST' => 'redis',
 ];
 

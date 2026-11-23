@@ -16,6 +16,10 @@ x-php: &php
     DB_USERNAME: crownfalcon_test_app
     DB_PASSWORD: test-app-password
     POSTGRES_PASSWORD: test-admin-password
+    TEST_SECONDARY_DB_HOST: postgres-secondary
+    TEST_SECONDARY_DB_PORT: "5432"
+    TEST_SECONDARY_DB_USERNAME: crownfalcon_test_secondary_admin
+    TEST_SECONDARY_DB_PASSWORD: test-secondary-admin-password
     DB_URL: ""
     DB_SSLMODE: disable
     REDIS_HOST: redis
@@ -42,6 +46,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      postgres-secondary:
+        condition: service_healthy
       redis:
         condition: service_healthy
     healthcheck:
@@ -65,6 +71,24 @@ services:
       - ./docker/postgres/10-create-platform.sh:/docker-entrypoint-initdb.d/10-create-platform.sh:ro
     healthcheck:
       test: [CMD-SHELL, "pg_isready -h 127.0.0.1 -U postgres -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    networks: [application]
+
+  postgres-secondary:
+    image: pgvector/pgvector:0.8.6-pg18-trixie
+    environment:
+      POSTGRES_USER: crownfalcon_test_secondary_admin
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: test-secondary-admin-password
+    volumes:
+      - postgres_secondary_data:/var/lib/postgresql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'PGPASSWORD="$$POSTGRES_PASSWORD" psql -X -w -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -v ON_ERROR_STOP=1 -Atc "SELECT 1"'
       interval: 5s
       timeout: 5s
       retries: 20
@@ -168,6 +192,7 @@ networks:
 
 volumes:
   postgres_data:
+  postgres_secondary_data:
   redis_data:
   test_app:
   test_work:
