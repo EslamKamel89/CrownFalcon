@@ -2319,7 +2319,7 @@
     "summary": "Coordinates two real direct-service processes behind one label lock and verifies one migrated registration, safe reuse, closed connections and owned cleanup."
   },
   "plugins/islamdev/core/tests/Fixtures/Tenancy/provision-service.php": {
-    "summary": "Guarded provisioning subprocess using a reserved UUID and reporting central context and closure of scoped connections."
+    "summary": "Guarded provisioning subprocess with a reserved UUID and optional server selection. Reports the result or safe failure phase, central context, and scoped connection teardown."
   },
   "plugins/islamdev/core/tests/Helpers/ProvisioningProbe.php": {
     "summary": "Provides provisioning labels, owned candidates, registry/resource snapshots, isolated connections, lock/context assertions, command attempts and temporary migration fixtures.",
@@ -2633,5 +2633,113 @@
   },
   "plugins/islamdev/core/tests/Feature/Tenancy/Platform/TenantServerAssignmentMigrationTest.php": {
     "summary": "Tests real-tenant placement upgrade and repeat safety, preserved central records and independent tenant database/login identities/history/contents, rejected and partially failed upgrade rollback, and required well-formed raw insert assignments."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Provisioning/ServerAwareProvisioningTest.php": {
+    "summary": "Exercises real two-server provisioning placement, restricted multi-directory migrations, retry and race behavior, and attempt-owned cleanup after migration failure.",
+    "functions": [
+      {
+        "name": "step36Administrators",
+        "returns": "array",
+        "summary": "Connect independently to the two guarded test endpoints and verify distinct cluster identities."
+      },
+      {
+        "name": "step36Catalog",
+        "parameters": [
+          {
+            "name": "administrator",
+            "type": "PDO"
+          }
+        ],
+        "returns": "array",
+        "summary": "Read sorted database and role names from the specified cluster."
+      },
+      {
+        "name": "step36ResourceCounts",
+        "parameters": [
+          {
+            "name": "administrator",
+            "type": "PDO"
+          },
+          {
+            "name": "tenant",
+            "type": "Tenant"
+          }
+        ],
+        "returns": "array",
+        "summary": "Count the candidate database and role in the specified cluster."
+      },
+      {
+        "name": "step36Reserve",
+        "parameters": [
+          {
+            "name": "fixtures",
+            "type": "TenantFixtures"
+          },
+          {
+            "name": "server",
+            "type": "string"
+          },
+          {
+            "name": "admins",
+            "type": "array"
+          }
+        ],
+        "returns": "Tenant",
+        "summary": "Reserve a fresh provisioning identity on its assigned cluster for fixture cleanup."
+      },
+      {
+        "name": "step36WithCandidate",
+        "parameters": [
+          {
+            "name": "candidate",
+            "type": "Tenant"
+          },
+          {
+            "name": "operation",
+            "type": "Closure"
+          }
+        ],
+        "returns": "mixed",
+        "summary": "Run a provisioning call with the reserved UUID and restore normal UUID generation."
+      },
+      {
+        "name": "step36Restricted",
+        "parameters": [
+          {
+            "name": "tenant",
+            "type": "Tenant"
+          }
+        ],
+        "returns": "PDO",
+        "summary": "Connect to a fixture database with its restricted login without initializing Stancl."
+      },
+      {
+        "name": "step36ObserveConnections",
+        "parameters": [
+          {
+            "name": "opened",
+            "type": "array",
+            "byReference": true
+          }
+        ],
+        "returns": "void",
+        "summary": "Capture the operation connections from real Laravel connection-established events."
+      },
+      {
+        "name": "step36AssertClosed",
+        "parameters": [
+          {
+            "name": "opened",
+            "type": "array"
+          },
+          {
+            "name": "expectedNames",
+            "type": "array"
+          }
+        ],
+        "returns": "void",
+        "summary": "Check expected connection names, disconnected PDO slots, and absence from the connection manager."
+      }
+    ]
   }
 }
