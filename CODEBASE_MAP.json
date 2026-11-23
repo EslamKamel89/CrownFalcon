@@ -2439,5 +2439,11 @@
   },
   "plugins/islamdev/core/tests/Helpers/central-migration-boot.php": {
     "summary": "Guarded subprocess checking historical versus current central migration execution, preservation except the intentional placement addition, repeat safety and central/tenant scope rejection."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Platform/TenantServerAssignmentTest.php": {
+    "summary": "Tests explicit assignment validation, historical endpoint compatibility and redacted errors, physical placement persistence, required new assignments, immutable model/quiet/bulk writes, no fallback and provisioning integration."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Platform/TenantServerAssignmentMigrationTest.php": {
+    "summary": "Tests real-tenant placement upgrade and repeat safety, preserved central records and independent tenant database/login identities/history/contents, rejected and partially failed upgrade rollback, and required well-formed raw insert assignments."
   }
 }
