@@ -1288,11 +1288,11 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Status:** Current step. Unstarted.
 
-**Affected areas:** Core provisioning service, administrator connection creation, and thin command server-selection input.
+**Affected areas:** Core provisioning service, operation-scoped database connections, testing server registry, and thin command server-selection input.
 
-**Work:** Route role/database creation, pgvector, grants, tenant migrations, health checks, and cleanup through the selected server. Persist that assignment with registry/domain creation. Default command placement remains backward-compatible; explicit selection resolves through the same service. Keep the central identity lock authoritative across servers. Server selection changes the target connection, not the migration eligibility policy: retain the same shared tenant path-set resolver for migration execution and pending health checks.
+**Work:** Keep the central identity lock authoritative across servers. Under that lock, look up the registration before opening any tenant-server connection. For a new tenant, use explicit selection or the configured default, which ships as primary. For an existing tenant, use stored placement when selection is omitted, including after a default change. Reject conflicting explicit selection before connecting to either tenant server. The local/testing command delegates selection to the shared service. Use the selected administrator connection for role/database creation, pgvector, grants, privileged checks, and attempt-owned cleanup. Use an operation-scoped connection with the restricted tenant login for tenant migrations and restricted health checks. General Stancl runtime routing remains primary-only until Step 37. Reuse the shared eligible migration-path resolver for execution and pending checks. Persist placement with the atomic central tenant/domain write and preserve uncertain-commit safeguards. Register the real secondary for the disposable application, test runner, and both workers using the existing testing endpoint and administrator settings.
 
-**Acceptance:** A tenant is fully provisioned only on its chosen server. Existing-tenant checks use stored placement; a retry requesting a conflicting placement fails rather than creating a second tenant.
+**Acceptance:** A tenant is fully provisioned only on its chosen server. Existing-tenant checks use stored placement. A conflicting explicit retry fails before opening a tenant-server connection or creating resources. Provisioning closes operation-scoped connections and restores the central caller context.
 
 **Immediate checks:** Run the existing focused checks for the affected areas and demonstrate the acceptance behavior. New coverage is delivered separately in Step 36.
 
@@ -1300,7 +1300,7 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Type:** Tests for Step 35. **Prerequisite:** Its implementation diff and immediate checks accepted.
 
-**New or extended coverage:** Provision on each real instance and inspect both for presence/absence of resources. Test repeated calls, cross-server competing requests for one tenant identity, migration failure cleanup, and existing-resource preservation. Verify administrator connections close and central context returns. Preserve the multi-directory test extension from Step 18 so selecting a server cannot reduce migration execution or pending checks to a separately hard-coded Core path.
+**New or extended coverage:** Provision on each real instance and inspect both for presence/absence of resources. Verify both administrator and restricted operation connections close and central context returns. Preserve the multi-directory test extension from Step 18 so selecting a server cannot reduce migration execution or pending checks to a separately hard-coded Core path. Verify a new tenant with omitted selection uses the configured default, a retry with omitted selection uses stored placement after the default changes, and an explicit same-server retry reuses the tenant. Race two requests for the same label on different servers and verify the losing request creates nothing on its requested cluster. Force a migration failure and verify attempt-owned cleanup preserves same-named resources on the other cluster and unrelated resources on the selected cluster.
 
 **Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
 
@@ -1310,7 +1310,7 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Affected areas:** Core Stancl integration, runtime tenant connection construction and request connection lifecycle.
 
-**Work:** Combine stored placement with restricted tenant credentials for runtime connections. Purge stale connections when switching host/port/database/user. Expose the same resolver for the following maintenance increment. Reject unknown/unavailable assignments before any alternate connection can be used.
+**Work:** Combine stored placement with restricted tenant credentials for runtime connections. Purge stale connections when switching host/port/database/user. Expose the same resolver for the following maintenance increment. Reject unknown/unavailable assignments before any alternate connection can be used. Preserve historical primary endpoint validation. Replace the Step 32 assertion that rejects configured secondary runtime placement while retaining coverage for missing or unknown assignments and historical primary compatibility.
 
 **Acceptance:** Requests consistently reach the assigned database; administrator credentials never become runtime credentials.
 
@@ -1320,7 +1320,7 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Type:** Tests for Step 37. **Prerequisite:** Its implementation diff and immediate checks accepted.
 
-**New or extended coverage:** Create tenants on both instances, using matching database names where safe to expose host-routing mistakes. Exercise A → B → central requests with real database reads and writes. Assert writes land only on the target and restricted logins cannot access another tenant database.
+**New or extended coverage:** Create tenants on both instances, using matching database names where safe to expose host-routing mistakes. Exercise A → B → central requests with real database reads and writes. Assert writes land only on the target and restricted logins cannot access another tenant database. Include a historical primary tenant. Verify invalid or unknown placement fails before an alternate tenant connection is opened.
 
 **Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
 
@@ -1330,7 +1330,7 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Affected areas:** Core tenant migration commands, provisioning health checks, and maintenance connection cleanup.
 
-**Work:** Finish maintenance integration using the runtime resolver from step 37. Require an explicit tenant scope, resolve its stored placement, and use the matching restricted or administrator connection only for the operation that needs it. Use the Step 17 path-set resolver for the selected tenant on every maintenance invocation; execution and pending checks must inspect the same complete eligible set. Do not cache a tenant's path set globally, replace it with a single directory, or scan every deployed plugin indiscriminately. During this feature production eligibility remains Core only, with test-package extensions used for coverage. Keep central migrations separate and restore central state after command success or failure.
+**Work:** Finish maintenance integration using the runtime resolver from step 37. Require explicit tenant IDs and document the change from an empty selection previously targeting every registered tenant. Resolve each selected tenant’s stored placement and use the matching restricted or administrator connection only for the operation that needs it. Reuse the Step 35 pending check and the Step 17 path-set resolver for the selected tenant on every maintenance invocation; execution and pending checks must inspect the same complete eligible set. Do not cache a tenant's path set globally, replace it with a single directory, or scan every deployed plugin indiscriminately. During this feature production eligibility remains Core only, with test-package extensions used for coverage. Keep central migrations separate and restore the caller’s original tenant and database context after command success or failure, including when tenancy was already initialized.
 
 **Acceptance:** Existing and newly provisioned tenants can be checked and migrated on either server without changing placement or executing against another database.
 
@@ -1340,7 +1340,7 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Type:** Tests for Step 39. **Prerequisite:** Its implementation diff and immediate checks accepted.
 
-**New or extended coverage:** Run pending tenant migrations and health checks against A/B on separate servers. Prove changes reach only the selected database, central-only migrations stay central, and failed maintenance restores context. Exercise unknown placement and insufficient privileges without fallback. Give the selected tenant Core plus an additional eligible test-package path; detect a pending migration in that second path, apply it only to the selected database, and verify it is no longer pending afterward. Leave an ineligible deployed path unexecuted and switch tenant operations to prove no retained eligible-path state leaks. No production activation store is needed for these fixtures.
+**New or extended coverage:** Run pending tenant migrations and health checks against A/B on separate servers. Prove changes reach only the selected database, central-only migrations stay central, and failed maintenance restores context. Exercise unknown placement and insufficient privileges without fallback. Give the selected tenant Core plus an additional eligible test-package path; detect a pending migration in that second path, apply it only to the selected database, and verify it is no longer pending afterward. Leave an ineligible deployed path unexecuted and switch tenant operations to prove no retained eligible-path state leaks. No production activation store is needed for these fixtures. Verify empty selection fails before running migrations, and cover restoration for central callers and callers with tenancy already initialized.
 
 **Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
 
@@ -1350,7 +1350,7 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Affected areas:** Core queue tenancy initialization/teardown and worker connection lifecycle.
 
-**Work:** Resolve placement for each tenant job using central registry data. Clear previous database and tenant state on success and exception; central jobs must remain central. Ensure worker behavior does not depend on the first processed server. Keep stored job identity compatible with existing payloads.
+**Work:** Resolve placement for each tenant job using central registry data. Clear previous database and tenant state on success and exception; central jobs must remain central. Ensure worker behavior does not depend on the first processed server. Keep stored job identity compatible with existing payloads. Extend the existing job lifecycle, including cleanup when tenant initialization fails. Preserve session, authentication, and locale restoration and central failed-job and batch bookkeeping.
 
 **Acceptance:** One real worker can process tenant A, tenant B, and central jobs repeatedly without retaining a previous server connection.
 
@@ -1360,7 +1360,7 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Type:** Tests for Step 41. **Prerequisite:** Its implementation diff and immediate checks accepted.
 
-**New or extended coverage:** Run A → B → central → A through one long-lived worker, including a tenant exception between healthy jobs. Assert exact destination writes, correct restricted credentials, restored context, and central failed-job/batch bookkeeping. Avoid synchronous queue execution as proof of this behavior. Repeat locale restoration checks across both database servers, including user-directed localized output, central jobs, and failure recovery.
+**New or extended coverage:** Run A → B → central → A through one long-lived worker, including a tenant exception between healthy jobs. Assert exact destination writes, correct restricted credentials, restored context, and central failed-job/batch bookkeeping. Avoid synchronous queue execution as proof of this behavior. Repeat locale restoration checks across both database servers, including user-directed localized output, central jobs, and failure recovery. Retain compatibility evidence from the frozen historical payload fixtures.
 
 **Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
 
@@ -1370,7 +1370,7 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Affected areas:** Core connection/provisioning error translation, connection cleanup, and caller-visible failure results.
 
-**Work:** Provide bounded controlled failures for unavailable or invalid assigned servers. Clear broken connections so later healthy tenants work. Never use another server as a fallback, and never report an unverified provisioning result as ready. Preserve original placement for an explicit retry.
+**Work:** Provide bounded controlled failures for unavailable or invalid assigned servers. Clear broken connections so later healthy tenants work. Never use another server as a fallback, and never report an unverified provisioning result as ready. Preserve original placement for an explicit retry. Include bounded, caller-safe failures during tenant initialization for requests and worker jobs.
 
 **Acceptance:** A failing server affects its operation without redirecting work; subsequent operations on a healthy instance succeed in the same request/worker lifecycle where applicable.
 
@@ -1380,7 +1380,7 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Type:** Tests for Step 43. **Prerequisite:** Its implementation diff and immediate checks accepted.
 
-**New or extended coverage:** Make one testing instance unreachable in a controlled, reversible way. Exercise provisioning, requests, maintenance, and worker jobs; inspect the healthy server for absence of unintended writes. Restore availability, retry safely, and verify both healthy-context continuation and recovery of the original tenant.
+**New or extended coverage:** Start a healthy disposable two-server stack, then stop the secondary while the primary, app, and worker stay running. Use the running stack to distinguish runtime behavior from the Step 34 fixture readiness check. Exercise provisioning, requests, maintenance, and worker jobs; inspect the healthy server for absence of unintended writes. Restore availability, retry safely, and verify both healthy-context continuation and recovery of the original tenant. Verify a job that fails during tenant initialization is followed by a healthy job in the same worker.
 
 **Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
 
@@ -1390,9 +1390,9 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Affected areas:** Existing User model, factory/seeder references, authentication provider configuration, and relationships/imports.
 
-**Work:** Move User into Core Security while retaining active-connection semantics and existing attributes/traits. Update factory discovery, auth configuration, seeders, and callers. Do not introduce separate platform/tenant User classes or Aureus business relationships. Preserve compatibility for any serialized references discovered during inspection.
+**Work:** Move User into Core Security while retaining active-connection semantics and existing attributes/traits. Update factory discovery, auth configuration, seeders, and callers. Do not introduce separate platform/tenant User classes or Aureus business relationships. Preserve compatibility for any serialized references discovered during inspection. Preserve the historical User morph identity for both central authorization pivots or explicitly migrate their stored discriminators as part of the move. Keep compatibility for relevant frozen serialized references.
 
-**Acceptance:** Existing central login behavior and factories still work; the model can resolve records from the explicitly established tenant context.
+**Acceptance:** Existing central login behavior and factories still work; historical central role assignments and direct permissions remain effective. Verify tenant record resolution in Step 48 once its schema exists.
 
 **Immediate checks:** Run the existing focused checks for the affected areas and demonstrate the acceptance behavior. New coverage is delivered separately in Step 46.
 
@@ -1400,7 +1400,7 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Type:** Tests for Step 45. **Prerequisite:** Its implementation diff and immediate checks accepted.
 
-**New or extended coverage:** Create central and tenant-context user fixtures only where schema exists; add tenant cases after step 47. Verify existing central authentication/factories now use Core and no hard-coded central connection was introduced. Retain serialization compatibility checks when applicable.
+**New or extended coverage:** Verify that the pre-Core role assignment and direct permission still grant effective access after the move. Cover the tenant model and factory in Step 48. Verify existing central authentication/factories now use Core and no hard-coded central connection was introduced. Retain serialization compatibility checks when applicable.
 
 **Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
 
@@ -1410,7 +1410,7 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Affected areas:** Core tenant user/authentication migrations and explicit maintenance commands for existing tenants.
 
-**Work:** Create only authentication tables required by the chosen login/recovery scope. Reuse the central user shape deliberately, without copying central-only jobs/cache/session tables. Place these migrations in Core's tenant directory and execute them through the shared eligible path set. Define an explicit upgrade command sequence for existing tenants on their assigned servers; do not bypass the resolver with a separate single-directory runner, rerun provisioning, or migrate inside HTTP requests. Add a nullable preferred locale to both central and tenant users using separate scoped migrations; null means use the scope default. Preserve existing users with null and validate preferences against the supported language list.
+**Work:** Create only the authentication tables required for the approved login scope. Include recovery tables only if recovery is approved. Reuse the central user shape deliberately, without copying central-only jobs/cache/session tables. Place these migrations in Core's tenant directory and execute them through the shared eligible path set. Define an upgrade command sequence using the explicit tenant IDs required by Step 39 so existing tenants migrate on their assigned servers; do not bypass the resolver with a separate single-directory runner, rerun provisioning, or migrate inside HTTP requests. Add a nullable preferred locale to both central and tenant users using separate scoped migrations; null means use the scope default. Preserve existing users with null and validate preferences against the supported language list.
 
 **Acceptance:** Fresh and existing tenants have usable independent user records; current central users and existing tenant data are preserved.
 
@@ -1420,7 +1420,7 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Type:** Tests for Step 47. **Prerequisite:** Its implementation diff and immediate checks accepted.
 
-**New or extended coverage:** Run fresh provisioning and existing-tenant upgrades on both instances. Verify matching user IDs/emails can exist independently across central/A/B, migrations are repeatable, central-only tables are absent, and prior tenant data survives. Verify central and tenant preference migrations preserve existing users, accept independent configured-locale preferences, including a third test locale, and retain null as the default.
+**New or extended coverage:** Run fresh provisioning and existing-tenant upgrades on both instances. Verify matching user IDs/emails can exist independently across central/A/B, migrations are repeatable, central-only tables are absent, and prior tenant data survives. Verify central and tenant preference migrations preserve existing users, accept independent configured-locale preferences, including a third test locale, and retain null as the default. Verify the shared Core User model and factory use each initialized tenant database.
 
 **Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
 
@@ -1430,7 +1430,7 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Affected areas:** Core authentication configuration, providers/guards, middleware ordering, session identity, and tenancy teardown.
 
-**Work:** Establish tenancy before tenant user resolution and keep platform authentication central. Choose explicit guard/provider boundaries consistent with the shared model. Clear resolved users when context changes; preserve existing cookie/session isolation and logout behavior. Keep password recovery/invitations outside scope unless separately selected. Connect the authenticated user’s persisted preference to the early resolver after identity resolution, below supported query/session choices. Reset it on logout/context changes; never inherit another tenant’s preference through a matching user ID.
+**Work:** Establish tenancy before tenant user resolution and keep platform authentication central. Keep the platform web guard to preserve historical central authorization data. Establish a distinct tenant authentication guard/provider boundary using the shared model and document the guard name tenant permission records will use. Clear resolved users when context changes; preserve existing cookie/session isolation and logout behavior. Keep password recovery/invitations outside scope unless separately selected. Connect the authenticated user’s persisted preference to the early resolver after identity resolution, below supported query/session choices. Reset it on logout/context changes; never inherit another tenant’s preference through a matching user ID.
 
 **Acceptance:** Credentials and sessions authenticate only in their intended central or tenant boundary, including when IDs and emails match.
 
@@ -1440,7 +1440,7 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Type:** Tests for Step 49. **Prerequisite:** Its implementation diff and immediate checks accepted.
 
-**New or extended coverage:** Use central/A/B records with matching IDs and emails but distinct credentials/roles. Test successful local login, wrong-boundary credentials, session replay, logout, rejected unknown hosts, and context changes in a reused application process. Verify no cached authenticated user survives a boundary change. Use matching central/A/B identities with different language preferences. Assert database-backed query → session → user → default precedence, including retention of a scoped guest session choice after login when that session survives regeneration, logout behavior under the existing session-invalidation contract, and locale restoration after authentication failure.
+**New or extended coverage:** Use central/A/B records with matching IDs and emails but distinct credentials/roles. Test successful local login, wrong-boundary credentials, session replay, logout, rejected unknown hosts, and context changes in a reused application process. Verify no cached authenticated user survives a boundary change. Use matching central/A/B identities with different language preferences. Assert database-backed query → session → user → default precedence, including retention of a scoped guest session choice after login when that session survives regeneration, logout behavior under the existing session-invalidation contract, and locale restoration after authentication failure. Verify central authentication still uses the web guard.
 
 **Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
 
@@ -1450,9 +1450,9 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Affected areas:** Existing AdminPanelProvider, Core Security panel integration, and host/authentication middleware.
 
-**Work:** Keep package provider registration distinct from the Filament plugin. Define platform and tenant panels using explicit domain, auth context, and database boundaries; preserve compatible existing platform URLs where practical. Restrict panel admission using the current boundary. Limit entry-point UI to login/logout, a minimal landing page, and the self-service language preference operation described below; user/access-management resources follow later. Localize login/logout and landing screens immediately. Reuse the registry-driven query selector for guests and authenticated users; query switching writes only the current boundary’s session. Provide a separate self-service profile language field/action using registry options to save a supported preference on the current user record; when that preference changes, synchronize the session and current locale and redirect to the profile URL without a stale lang query, following Aureus’s profile-save flow. Do not import unrelated ERP profile fields or relationships. Reuse the established RTL/LTR layout and resolver. Implement Core contributions through a separate Filament plugin with explicit panel-specific resource/page/widget registration. Keep the contribution convention reusable by future packages without consulting tenant activation during provider boot; optional-module runtime access enforcement belongs to roadmap Step 3. Navigation visibility is presentation and never substitutes for endpoint/action authorization.
+**Work:** Keep package provider registration distinct from the Filament plugin. Define platform and tenant panels using explicit domain, auth context, and database boundaries; preserve the existing platform /admin entry point. Gate the minimal panel and self-service profile by host, tenancy, guard, and authenticated identity. Step 57 adds local permission-based panel admission. Limit entry-point UI to login/logout, a minimal landing page, and the self-service language preference operation described below; user/access-management resources follow later. Localize login/logout and landing screens immediately. Reuse the registry-driven query selector for guests and authenticated users; query switching writes only the current boundary’s session. Provide a separate self-service profile language field/action using registry options to save a supported preference on the current user record; when that preference changes, synchronize the session and current locale and redirect to the profile URL without a stale lang query, following Aureus’s profile-save flow. Do not import unrelated ERP profile fields or relationships. Reuse the established RTL/LTR layout and resolver. Implement Core contributions through a separate Filament plugin with explicit panel-specific resource/page/widget registration. Keep the contribution convention reusable by future packages without consulting tenant activation during provider boot; optional-module runtime access enforcement belongs to roadmap Step 3. Navigation visibility is presentation and never substitutes for endpoint/action authorization.
 
-**Acceptance:** Each authorized identity reaches its own panel; tenant hosts cannot expose platform administration, including direct action/update endpoints.
+**Acceptance:** Each authenticated identity reaches its own minimal panel and profile; tenant hosts cannot expose platform administration, including direct action/update endpoints.
 
 **Immediate checks:** Run the existing focused checks for the affected areas and demonstrate the acceptance behavior. New coverage is delivered separately in Step 52.
 
@@ -1460,7 +1460,7 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Type:** Tests for Step 51. **Prerequisite:** Its implementation diff and immediate checks accepted.
 
-**New or extended coverage:** Create HTTP/component access tests for guest/authenticated central/A/B users, wrong hosts, and direct panel/action endpoints. Cover tenant Livewire authentication context. Include manual browser login/logout and asset verification instructions without introducing a browser dependency. Test login validation and language switching using configured locales, including a third test locale, session-only query switching, ignored unsupported query input, self-only validated profile preference updates, and saved preference after a new login without a query/session override. Verify a changed profile language synchronizes the session and is not overridden by a stale lang query on the redirect. Browser checks cover both directions. Verify the separate Core Filament plugin contributes only to its intended panels without duplicate registration, including after cache building and context changes.
+**New or extended coverage:** Create HTTP/component access tests for guest/authenticated central/A/B users, wrong hosts, and direct panel/action endpoints. Verify host, tenancy, guard, identity, and locale on initial panel requests and shared Livewire updates. Cover permission-based panel admission in Step 58. Include manual browser login/logout and asset verification instructions without introducing a browser dependency. Test login validation and language switching using configured locales, including a third test locale, session-only query switching, ignored unsupported query input, self-only validated profile preference updates, and saved preference after a new login without a query/session override. Verify a changed profile language synchronizes the session and is not overridden by a stale lang query on the redirect. Browser checks cover both directions. Verify the separate Core Filament plugin contributes only to its intended panels without duplicate registration, including after cache building and context changes.
 
 **Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
 
@@ -1470,7 +1470,7 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Affected areas:** Core Security permission configuration, existing central permission migration, new tenant permission migrations, and factories.
 
-**Work:** Use the installed Spatie Permission version. Preserve existing central role data and create tenant permission tables in Core's tenant directory through the shared tenant migration-path resolver. Define a small stable Core permission catalogue for panel access, users, roles, and settings; scope role/permission relationships to the current database and matching guards. Document package ownership and collision-safe names for future permission contributions. Seed/bootstrap only the intended scope through explicit setup operations, never provider boot; optional permission discovery and activation setup remain roadmap Step 3.
+**Work:** Use the installed Spatie Permission version. Preserve existing central role data and create tenant permission tables in Core's tenant directory through the shared tenant migration-path resolver. Define a small stable Core permission catalogue for panel access, users, roles, and settings; scope role/permission relationships to the current database and matching guards. Document package ownership and collision-safe names for future permission contributions. Seed/bootstrap only the intended scope through explicit setup operations, never provider boot; optional permission discovery and activation setup remain roadmap Step 3. Retain web for existing central authorization data and use the tenant permission guard name documented in Step 49.
 
 **Acceptance:** Central and each tenant maintain independent roles/permissions. Same-named roles do not imply shared authority.
 
@@ -1480,7 +1480,7 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Type:** Tests for Step 53. **Prerequisite:** Its implementation diff and immediate checks accepted.
 
-**New or extended coverage:** Create central/A/B fixtures with matching role IDs/names and deliberately different permissions. Verify local role assignment and effective permissions, guard mismatch rejection, existing central compatibility, and upgrades on both servers.
+**New or extended coverage:** Create central/A/B fixtures with matching role IDs/names and deliberately different permissions. Verify local role assignment and effective permissions, guard mismatch rejection, existing central compatibility, and upgrades on both servers. Verify historical central web assignments remain effective.
 
 **Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
 
@@ -1500,7 +1500,7 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Type:** Tests for Step 55. **Prerequisite:** Its implementation diff and immediate checks accepted.
 
-**New or extended coverage:** Warm conflicting permission state in central/A/B, then switch repeatedly in one process and one real reused worker. Update/revoke a role and assert effective authorization changes in its scope while unrelated tenants retain their permissions.
+**New or extended coverage:** Warm conflicting permission registrar and resolved user/model state in central/A/B, then switch repeatedly in one process and one real reused worker. Update/revoke a role and assert effective authorization changes in its scope while unrelated tenants retain their permissions.
 
 **Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
 
@@ -1510,7 +1510,7 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Affected areas:** Core policies, role/permission initialization, and a controlled operator bootstrap entry point.
 
-**Work:** Authorize user, role, and settings operations on the server. Define least-privilege defaults, explicit administrator grants, and protection against self-escalation and removing the last usable administrator. Provide an explicit idempotent operator procedure for initial platform/tenant administrators without default passwords; automated owner creation remains milestone 4.
+**Work:** Authorize user, role, and settings operations on the server. Define least-privilege defaults, explicit administrator grants, and protection against self-escalation and removing the last usable administrator. Provide an explicit idempotent operator procedure for initial platform/tenant administrators without default passwords; automated owner creation remains milestone 4. Enforce the owning scope’s panel-access permission at admission and applicable direct action/update boundaries. Apply last-administrator protection consistently to user changes, role edits, and permission revocation.
 
 **Acceptance:** Fresh installations can be administered, ordinary users cannot elevate themselves, and platform administrators gain no implicit tenant session merely by sharing a user ID.
 
@@ -1520,7 +1520,7 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Type:** Tests for Step 57. **Prerequisite:** Its implementation diff and immediate checks accepted.
 
-**New or extended coverage:** Exercise authorized/denied operations directly and through available endpoints. Verify idempotent bootstrap, explicit target scope, no privilege grant to an unrelated matching identity, last-administrator protection, and recovery guidance without hidden bypasses.
+**New or extended coverage:** Exercise authorized/denied operations directly and through available endpoints. Verify idempotent bootstrap, explicit target scope, no privilege grant to an unrelated matching identity, last-administrator protection, and recovery guidance without hidden bypasses. Test permission-based panel admission and denial, including direct actions and updates. Exercise last-administrator protection through user changes, role edits, and permission revocation.
 
 **Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
 
@@ -1530,7 +1530,7 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Affected areas:** Core Security platform-facing user resources, forms, policies, and navigation registration.
 
-**Work:** Provide listing, creation, and editing of central accounts plus authorized role assignment. Validate input and password handling; avoid unrelated profile/invitation workflows. Bind queries and mutations to central context and expose only permitted actions. Keep navigation and action authorization consistent. Ship labels, messages, and validation in the initially supplied Arabic/English catalogues while keeping resource behavior independent of the configured language set; apply existing direction and formatting conventions.
+**Work:** Provide listing, creation, and editing of central accounts plus authorized role assignment. Validate input and password handling; avoid unrelated profile/invitation workflows. Bind queries and mutations to central context and expose only permitted actions. Keep navigation and action authorization consistent. Ship labels, messages, and validation in the initially supplied Arabic/English catalogues while keeping resource behavior independent of the configured language set; apply existing direction and formatting conventions. Apply Step 57 policies to every direct action in the current panel context.
 
 **Acceptance:** Platform administrators manage central accounts through the platform panel; denied actions cannot execute through crafted requests.
 
@@ -1550,7 +1550,7 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Affected areas:** Core Security tenant-facing user resource registration and shared reusable form/action behavior.
 
-**Work:** Reuse appropriate user-management components while keeping context enforcement explicit. Tenant administrators list/create/edit users and assign allowed roles only within their tenant. Do not accept caller-supplied database/server/tenant identifiers to retarget a mutation. Ship labels, messages, and validation in the initially supplied Arabic/English catalogues while keeping resource behavior independent of the configured language set; apply existing direction and formatting conventions.
+**Work:** Reuse appropriate user-management components while keeping context enforcement explicit. Tenant administrators list/create/edit users and assign allowed roles only within their tenant. Do not accept caller-supplied database/server/tenant identifiers to retarget a mutation. Ship labels, messages, and validation in the initially supplied Arabic/English catalogues while keeping resource behavior independent of the configured language set; apply existing direction and formatting conventions. Apply Step 57 policies to every direct action in the current panel context.
 
 **Acceptance:** Tenants on different servers can manage their own users independently, including matching record IDs and email addresses.
 
@@ -1570,7 +1570,7 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Affected areas:** Core Security role resources, permission selection, policies, and panel plugin registration.
 
-**Work:** Expose local role management and assignment of the fixed Core permission catalogue. Reuse resources where safe while enforcing each panel boundary. Keep permission creation tied to deployed capabilities; do not build optional-module permission discovery or tenant activation UI yet. Apply last-administrator protections and local cache invalidation. Ship labels, messages, and validation in the initially supplied Arabic/English catalogues while keeping resource behavior independent of the configured language set; apply existing direction and formatting conventions.
+**Work:** Expose local role management and assignment of the fixed Core permission catalogue. Reuse resources where safe while enforcing each panel boundary. Keep permission creation tied to deployed capabilities; do not build optional-module permission discovery or tenant activation UI yet. Apply last-administrator protections and local cache invalidation. Ship labels, messages, and validation in the initially supplied Arabic/English catalogues while keeping resource behavior independent of the configured language set; apply existing direction and formatting conventions. Apply Step 57 policies to every direct action in the current panel context.
 
 **Acceptance:** Authorized administrators change access only in their current scope; newly granted/revoked permissions take effect without a worker restart.
 
@@ -1580,7 +1580,7 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Type:** Tests for Step 63. **Prerequisite:** Its implementation diff and immediate checks accepted.
 
-**New or extended coverage:** Cover role create/edit/delete or protected rejection, forbidden permission assignment, unauthorized direct actions, and immediate permission revocation. Exercise both panels and matching IDs across servers; verify navigation visibility complements rather than replaces policy enforcement. Exercise translated validation and representative permitted/denied actions across configured test locales, with manual RTL/LTR layout checks where relevant.
+**New or extended coverage:** Cover role create/edit/delete or protected rejection, forbidden permission assignment, unauthorized direct actions, and effective revocation on the next authorization check in a reused process, including for an already signed-in user. Exercise both panels and matching IDs across servers; verify navigation visibility complements rather than replaces policy enforcement. Exercise translated validation and representative permitted/denied actions across configured test locales, with manual RTL/LTR layout checks where relevant.
 
 **Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
 
@@ -1590,7 +1590,7 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Affected areas:** Core Settings classes, central/tenant storage migrations, configuration defaults, and cache lifecycle.
 
-**Work:** Use Aureus settings organization as the starting point. For this plan, limit the initial concrete settings to administration display name, default locale, and display timezone, independently owned by platform and each tenant. Store values in the owning database; use explicit defaults and validation. Place tenant settings migrations in Core's tenant directory and run fresh/existing-tenant upgrades through the shared eligible path set; keep central settings migrations separate. Inspect upstream before choosing storage integration; additional settings packages require a justified dependency decision rather than an automatic import. Attach the persisted platform/tenant default locale to the early resolver; do not create a second resolution mechanism. Keep Aureus query/session-first precedence intact: supported query → supported session → supported current-user preference → supported owning-scope default → application default. This scope-default insertion is a CrownFalcon extension, not upstream behavior. Document package ownership and namespacing of setting definitions and their separate panel contributions. Implement only the three Core settings here; optional-plugin setting availability and lifecycle integration remain roadmap Step 3, without a universal settings scanner.
+**Work:** Use Aureus settings organization as the starting point. For this plan, limit the initial concrete settings to administration display name, default locale, and display timezone, independently owned by platform and each tenant. Store values in the owning database; use explicit defaults and validation. Place tenant settings migrations in Core's tenant directory and run fresh/existing-tenant upgrades through the shared eligible path set; keep central settings migrations separate. Inspect upstream before choosing storage integration; additional settings packages require a justified dependency decision rather than an automatic import. Supply the owning scope’s persisted default to the existing locale resolver below the current-user preference added in Step 49; do not create a second resolution mechanism. Keep Aureus query/session-first precedence intact: supported query → supported session → supported current-user preference → supported owning-scope default → application default. This scope-default insertion is a CrownFalcon extension, not upstream behavior. Document package ownership and namespacing of setting definitions and their separate panel contributions. Implement only the three Core settings here; optional-plugin setting availability and lifecycle integration remain roadmap Step 3, without a universal settings scanner. Before the owning settings table exists during an upgrade, use application defaults for presentation and require the migration before settings writes.
 
 **Acceptance:** Settings have typed/validated values, predictable defaults, isolated storage/cache, and a defined resolution order: owning-scope persisted value, then application default. Tenant settings never inherit platform custom values implicitly. Locale choices are limited to supported translations; database timestamps remain unchanged.
 
@@ -1600,7 +1600,7 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Type:** Tests for Step 65. **Prerequisite:** Its implementation diff and immediate checks accepted.
 
-**New or extended coverage:** Create tests for missing values/defaults, valid persistence, unsupported locale/timezone and invalid display-name input. Warm matching setting keys in central/A/B and switch requests/workers; prove values never cross contexts. Verify existing-tenant migrations and per-scope invalidation. Verify actual query → session → user preference → owning-scope default → application default resolution, including disabled-locale preferences, null/stale preferences, and immediate default changes without overriding explicit user choices.
+**New or extended coverage:** Create tests for missing values/defaults, valid persistence, unsupported locale/timezone and invalid display-name input. Warm matching setting keys in central/A/B and switch requests/workers; prove values never cross contexts. Verify existing-tenant migrations and per-scope invalidation. Verify actual query → session → user preference → owning-scope default → application default resolution, including disabled-locale preferences, null/stale preferences, and immediate default changes without overriding explicit user choices. Verify presentation uses application defaults before the owning settings table exists.
 
 **Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
 
@@ -1610,7 +1610,7 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Affected areas:** Core Settings pages, authorization, and panel request presentation context.
 
-**Work:** Provide a settings page in each panel guarded by its local settings permission. Apply display name to administration branding, locale to supported UI translation, and timezone to display formatting. Reset presentation state on context teardown. Do not add email delivery, company accounting settings, public registration, invitations, or password-reset switches without implementing their full behavior separately. Administer existing localization defaults rather than introducing localization here. Apply scoped timezone to the established display formatter and retain Gregorian/storage conventions.
+**Work:** Provide a settings page in each panel guarded by its local settings permission. Apply display name to administration branding, locale to supported UI translation, and timezone to display formatting. Reset presentation state on context teardown. Do not add email delivery, company accounting settings, public registration, invitations, or password-reset switches without implementing their full behavior separately. Administer existing localization defaults rather than introducing localization here. Pass the owning scope’s timezone to the existing display formatter. Preserve Gregorian formatting, stored timestamps, and the application-wide timezone.
 
 **Acceptance:** Authorized changes persist and visibly affect only the owning administration area. Unauthorized users cannot save through direct actions; a reused process does not retain a previous tenant’s locale/timezone.
 
@@ -1620,7 +1620,7 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Type:** Tests for Step 67. **Prerequisite:** Its implementation diff and immediate checks accepted.
 
-**New or extended coverage:** Create component/request tests for permitted and denied updates, validation, effective branding/locale/timezone, and post-switch restoration. Cover central and two-server tenants with identical setting keys. Include a brief manual browser check of each panel’s updated presentation. Confirm changes to default locale affect requests without supported query/session/user preferences, preserve explicit choices, and update RTL/LTR presentation without leaking to other scopes.
+**New or extended coverage:** Create component/request tests for permitted and denied updates, validation, effective branding/locale/timezone, and post-switch restoration. Cover central and two-server tenants with identical setting keys. Include a brief manual browser check of each panel’s updated presentation. Confirm changes to default locale affect requests without supported query/session/user preferences, preserve explicit choices, and update RTL/LTR presentation without leaking to other scopes. Verify a display timezone change affects formatting while preserving stored timestamps and the application-wide timezone.
 
 **Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
 
@@ -1630,7 +1630,7 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Affected areas:** Core installation/upgrade wiring, existing setup scripts, and any narrowly required integration fixes.
 
-**Work:** Walk through a fresh install and an upgrade from the completed pre-Core infrastructure. Ensure central migrations, tenant placement backfill, explicit tenant schema upgrades, administrator bootstrap, and two-server use happen in a documented order. Verify setup, provisioning, maintenance, and pending checks all retain the shared tenant path-set contract and keep production eligibility Core only until roadmap Step 3. Fix only integration gaps exposed by this walkthrough. Preserve queued work and existing data; never use a destructive reset as an upgrade strategy. Verify shared provider declarations, ordinary Laravel hooks, and separate Filament registration still compose without duplicate registration or a tenant-dependent route cache. Retain the explicit command/job and scheduler handoff contracts; do not introduce new optional-module infrastructure during integration.
+**Work:** Document separate fresh and upgrade sequences. For fresh setup, run central setup, provision on both servers, and explicitly bootstrap platform and tenant administrators. For upgrade, start with an existing pre-Core tenant on the historical primary. Apply central migrations and placement backfill, then upgrade the tenant by explicit ID on its stored server. Preserve effective permissions, data, migration history, and queued work. Bootstrap required administrators and provision a new secondary tenant after the upgrade. Verify setup, provisioning, maintenance, and pending checks all retain the shared tenant path-set contract and keep production eligibility Core only until roadmap Step 3. Fix only integration gaps exposed by this walkthrough. Preserve queued work and existing data; never use a destructive reset as an upgrade strategy. Verify shared provider declarations, ordinary Laravel hooks, and separate Filament registration still compose without duplicate registration or a tenant-dependent route cache. Retain the explicit command/job and scheduler handoff contracts; do not introduce new optional-module infrastructure during integration.
 
 **Acceptance:** Both paths reach a usable Core with platform access and independent tenant administration. Setup is repeatable and does not require Website/Blog or optional-state tables.
 
@@ -1640,13 +1640,13 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 **Type:** Tests for Step 69. **Prerequisite:** Its implementation diff and immediate checks accepted.
 
-**New or extended coverage:** Create end-to-end infrastructure tests for disposable fresh setup and representative pre-Core persisted data/queued work. Exercise the real migration/provisioning entry points, bootstrap access, then log in and perform one authorized operation in central/A/B. Assert migration history, data, placement, and isolation survive. Retain evidence that migration execution and pending checks share the resolver, include every eligible test-package directory, and exclude deployed-but-ineligible and central-only paths; optional-module activation remains outside this feature. Retain cached-route and panel-contribution evidence from Steps 20 and 52 alongside command/job registration and restoration evidence from Step 24.
+**New or extended coverage:** Reuse the disposable infrastructure checks and historical data and queue fixtures. For fresh setup, use the real central setup and provisioning entry points, provision on both servers, bootstrap access, and verify one authorized operation in central/A/B. For upgrade, start with a pre-Core tenant on the historical primary. Verify preservation of its data, placement, migration history, effective central permissions, and queued work. Provision a new secondary tenant and verify both tenants can independently authenticate and administer their own data. Retain evidence that migration execution and pending checks share the resolver, include every eligible test-package directory, and exclude deployed-but-ineligible and central-only paths; optional-module activation remains outside this feature. Retain cached-route and panel-contribution evidence from Steps 20 and 52 alongside command/job registration and restoration evidence from Step 24.
 
 **Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
 
 ### Step 71 — Close remaining Core integration gaps
 
-**Type:** Implementation. **Prerequisite:** Step 70 verified.
+**Type:** Integration review and implementation fixes if needed. **Prerequisite:** Step 70 verified.
 
 **Affected areas:** Only Core integration seams identified by the completed coverage matrix; operator verification instructions in the eventual step output.
 
@@ -1658,15 +1658,15 @@ This documentation sync reviewed the applied diff and retained verification outp
 
 ### Step 72 — Test the complete Core journey and close the feature
 
-**Type:** Tests for Step 71. **Prerequisite:** Its implementation diff and immediate checks accepted.
+**Type:** Final integration tests. **Prerequisite:** Accepted Step 71 verification and handoff, including the implementation diff and immediate checks if Step 71 required a fix.
 
-**New or extended coverage:** Add the final cross-capability scenario: provision A/B on different servers, authenticate matching identities, administer isolated users/roles/settings, revoke access, switch a reused worker, encounter one server outage, and recover. Reuse dedicated tests for detailed branches. Run the full regression suite, formatting/build checks as applicable, and documented browser checks; resolve all findings before completion. Include users with matching IDs and different configured locales (Arabic, English, and a third test locale), distinct tenant defaults, guest language selection, translated validation, RTL/LTR browser checks, and locale restoration after an outage.
+**New or extended coverage:** Add the final cross-capability scenario: provision A/B on different servers, authenticate matching identities, administer isolated users/roles/settings, revoke access, switch a reused worker, encounter one server outage, and recover. Reuse dedicated worker, outage, authorization, and locale tests for detailed branches. Run the full serial regression and infrastructure lifecycle checks, formatting/build checks as applicable, and documented browser checks; resolve all findings before completion. Include users with matching IDs and different configured locales (Arabic, English, and a third test locale), distinct tenant defaults, guest language selection, translated validation, RTL/LTR browser checks, and locale restoration after an outage.
 
-**Completion evidence:** Test diff, focused execution results, and any specified process/browser evidence. Investigate failures in the preceding implementation before advancing; the pair is complete only after review and passing required checks.
+**Completion evidence:** Final test diff, full regression and infrastructure results, and any required build, formatting, and browser evidence. Close the feature after all required checks pass and review findings are resolved.
 
 ## Resource registration and availability contract
 
-**Approved planning decision — 2026-11-01.** Originally adopted for then-unstarted Steps 17–72; completed Steps 01–16 remain historical and unchanged. Steps 17–18 have since implemented and tested the migration-path foundation; see the [Step 18 completion record](#step-18-completion-record). Steps 19–20 established and tested Core route registration and request wiring. Steps 21–22 moved the remaining custom isolation behavior and established additional isolation coverage. Steps 23–24 moved queue/command ownership and verified historical job compatibility and registration. Steps 25–72 remain unstarted. This contract describes requirements, not completion evidence for future work. The shared provider remains a thin Spatie extension; Core registration and migration integration do not implement a tenant-aware optional-module lifecycle.
+**Approved planning decision — 2026-11-01.** Originally adopted for then-unstarted Steps 17–72; completed Steps 01–16 remain historical and unchanged. Steps 17–18 have since implemented and tested the migration-path foundation; see the [Step 18 completion record](#step-18-completion-record). Steps 19–20 established and tested Core route registration and request wiring. Steps 21–22 moved the remaining custom isolation behavior and established additional isolation coverage. Steps 23–24 moved queue/command ownership and verified historical job compatibility and registration. Steps 25–34 completed the shared provisioning, retry and recovery, server configuration, placement, and two-server fixture pairs. Step 35 is current and Steps 35–72 remain unstarted. This contract describes requirements, not completion evidence for future work. The shared provider remains a thin Spatie extension; Core registration and migration integration do not implement a tenant-aware optional-module lifecycle.
 
 Follow Aureus's shared package provider, package declarations, and separate Filament plugin structure. Use ordinary Laravel provider hooks for bindings, listeners, observers, components, and assets; introduce a named contribution registry only when a concrete consumer needs it. Do not build a universal directory scanner or a second package loader. Namespaces and registration ownership must prevent collisions and duplicates.
 
