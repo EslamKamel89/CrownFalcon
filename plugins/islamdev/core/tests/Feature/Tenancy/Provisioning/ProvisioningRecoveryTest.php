@@ -6,12 +6,33 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use IslamDev\Core\Tenancy\Models\Tenant;
+use IslamDev\Core\Tenancy\Services\TenantDatabaseServerResolver;
+use IslamDev\Core\Tenancy\Services\TenantMigrationPaths;
 use IslamDev\Core\Tenancy\Services\TenantProvisioner;
 use IslamDev\Core\Tenancy\Services\TenantProvisioningFailed;
 use IslamDev\Core\Tests\Helpers\ProvisioningProbe as Probe;
 use Ramsey\Uuid\Uuid;
 use Stancl\Tenancy\Events\CreatingDomain;
-use Stancl\Tenancy\Events\EndingTenancy;
+
+function provisioningRecoveryService(Closure $beforeRestore): TenantProvisioner
+{
+    return new class(app(TenantMigrationPaths::class), app(TenantDatabaseServerResolver::class), $beforeRestore) extends TenantProvisioner
+    {
+        public function __construct(
+            TenantMigrationPaths $migrationPaths,
+            TenantDatabaseServerResolver $servers,
+            private Closure $beforeRestore,
+        ) {
+            parent::__construct($migrationPaths, $servers);
+        }
+
+        protected function restoreCentral(): void
+        {
+            ($this->beforeRestore)();
+            parent::restoreCentral();
+        }
+    };
+}
 
 it('preserves a committed registration when reporting its failure and reconciles the next call', function (string $mode, string $warning) {
     $candidate = Probe::reserve($this->tenantFixtures);
@@ -52,8 +73,8 @@ it('preserves a committed registration when reporting its failure and reconciles
         expect($failure?->phase)->toBe('registry write');
         expect($failure?->cleanupWarning)->toContain($warning);
         expect($failure?->getPrevious())->toBeNull();
-        expect($failure?->getMessage())->not->toContain('step28-secret-SQL', config('database.connections.provisioning.password'));
-        expect(array_keys(DB::getConnections()))->not->toContain('tenant', 'provisioning_tenant', 'provisioning');
+        expect($failure?->getMessage())->not->toContain('step28-secret-SQL', config('tenant_servers.servers.primary.administrator.password'));
+        expect(array_keys(DB::getConnections()))->not->toContain('provisioning_restricted', 'provisioning_tenant', 'provisioning_admin');
         Probe::assertCentralAndUnlocked($label);
         $this->assertDatabaseHas('domains', ['domain' => $label, 'tenant_id' => $candidate->id], 'central');
         $tenant = Tenant::query()->findOrFail($candidate->id);
@@ -94,11 +115,10 @@ it('keeps the migration failure phase when restoration also fails and retries re
     $candidate = Probe::reserve($this->tenantFixtures);
     $label = Probe::label();
     $path = Probe::migration();
-    $service = app(TenantProvisioner::class);
     $before = Probe::snapshot();
     $armed = true;
     $failure = null;
-    Event::listen(EndingTenancy::class, function () use (&$armed): void {
+    $service = provisioningRecoveryService(function () use (&$armed): void {
         if ($armed) {
             $armed = false;
             throw new RuntimeException('step28-secret-SQL restoration failure');
@@ -118,7 +138,7 @@ it('keeps the migration failure phase when restoration also fails and retries re
         expect($failure?->cleanupWarning)->toContain('restoration');
         expect($failure?->getPrevious())->toBeNull();
         expect($failure?->cleanupWarning)->not->toContain('step28-secret-SQL');
-        expect(array_keys(DB::getConnections()))->not->toContain('tenant', 'provisioning_tenant', 'provisioning');
+        expect(array_keys(DB::getConnections()))->not->toContain('provisioning_restricted', 'provisioning_tenant', 'provisioning_admin');
         expect(Probe::snapshot())->toBe($before);
         Probe::assertCentralAndUnlocked($label);
         config(['step8.fail_migration' => false]);
@@ -141,17 +161,16 @@ it('keeps the migration failure phase when restoration also fails and retries re
 it('reports a final teardown phase without deleting a successfully registered tenant', function (string $mode, string $phase) {
     $candidate = Probe::reserve($this->tenantFixtures);
     $label = Probe::label();
-    $service = app(TenantProvisioner::class);
     $armed = true;
-    $failEnding = false;
+    $failRestoring = false;
     $failure = null;
-    Event::listen(TransactionCommitted::class, function (TransactionCommitted $event) use ($label, $mode, &$armed, &$failEnding): void {
+    Event::listen(TransactionCommitted::class, function (TransactionCommitted $event) use ($label, $mode, &$armed, &$failRestoring): void {
         if (! $armed || $event->connectionName !== 'central') {
             return;
         }
         $armed = false;
         if ($mode === 'restoration') {
-            $failEnding = true;
+            $failRestoring = true;
         } else {
             $statement = $event->connection->getPdo()->prepare(
                 'SELECT CASE WHEN pg_advisory_unlock(73401, hashtext(?)) THEN 1 ELSE 0 END'
@@ -160,9 +179,9 @@ it('reports a final teardown phase without deleting a successfully registered te
             expect((int) $statement->fetchColumn())->toBe(1);
         }
     });
-    Event::listen(EndingTenancy::class, function () use (&$failEnding): void {
-        if ($failEnding) {
-            $failEnding = false;
+    $service = provisioningRecoveryService(function () use (&$failRestoring): void {
+        if ($failRestoring) {
+            $failRestoring = false;
             throw new RuntimeException('step28-secret-SQL final restoration failure');
         }
     });
@@ -175,11 +194,11 @@ it('reports a final teardown phase without deleting a successfully registered te
             $failure = $exception;
         }
         expect($armed)->toBeFalse();
-        expect($failEnding)->toBeFalse();
+        expect($failRestoring)->toBeFalse();
         expect($failure?->phase)->toBe($phase);
         expect($failure?->cleanupWarning)->toContain($phase);
         expect($failure?->getPrevious())->toBeNull();
-        expect(array_keys(DB::getConnections()))->not->toContain('tenant', 'provisioning_tenant', 'provisioning');
+        expect(array_keys(DB::getConnections()))->not->toContain('provisioning_restricted', 'provisioning_tenant', 'provisioning_admin');
         Probe::assertCentralAndUnlocked($label);
         $this->assertDatabaseHas('domains', ['domain' => $label, 'tenant_id' => $candidate->id], 'central');
         $snapshot = Probe::snapshot();
@@ -188,7 +207,7 @@ it('reports a final teardown phase without deleting a successfully registered te
         Probe::assertCentralAndUnlocked($label);
     } finally {
         $armed = false;
-        $failEnding = false;
+        $failRestoring = false;
         Str::createUuidsNormally();
     }
 })->with([
@@ -204,7 +223,7 @@ it('preserves an owned database and login when cleanup is blocked and does not s
     $blocker = null;
     $armed = true;
     $failure = null;
-    $originalPassword = config('database.connections.provisioning.password');
+    $originalPassword = config('tenant_servers.servers.primary.administrator.password');
     DB::listen(function (QueryExecuted $event) use ($candidate, &$armed, &$blocker): void {
         if (! $armed || $event->connectionName !== 'provisioning_tenant' || ! str_contains($event->sql, 'CREATE EXTENSION')) {
             return;
@@ -250,7 +269,7 @@ it('preserves an owned database and login when cleanup is blocked and does not s
         $this->assertDatabaseMissing('tenants', ['id' => $candidate->id], 'central');
         $this->assertDatabaseHas('domains', ['domain' => $label, 'tenant_id' => $next->id], 'central');
 
-        config(['database.connections.provisioning.password' => '']);
+        config(['tenant_servers.servers.primary.administrator.password' => '']);
         $freshFailure = null;
         try {
             $service->provision($label);
@@ -259,13 +278,13 @@ it('preserves an owned database and login when cleanup is blocked and does not s
         }
         expect($freshFailure?->phase)->toBe('configuration');
         expect($freshFailure?->cleanupWarning)->toBeNull();
-        config(['database.connections.provisioning.password' => $originalPassword]);
+        config(['tenant_servers.servers.primary.administrator.password' => $originalPassword]);
         expect(Probe::snapshot())->toBe($afterRetry);
         Probe::assertCentralAndUnlocked($label);
     } finally {
         $armed = false;
         $blocker = null;
-        config(['database.connections.provisioning.password' => $originalPassword]);
+        config(['tenant_servers.servers.primary.administrator.password' => $originalPassword]);
         Str::createUuidsNormally();
         $this->tenantFixtures->cleanup();
     }

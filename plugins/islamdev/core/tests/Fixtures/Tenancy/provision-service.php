@@ -31,7 +31,7 @@ try {
         'created' => $result->created,
         'central' => ! tenancy()->initialized && DB::getDefaultConnection() === 'central',
         'connectionsClosed' => array_intersect(
-            ['tenant', 'provisioning_tenant', 'provisioning'], array_keys(DB::getConnections()),
+            ['provisioning_restricted', 'provisioning_tenant', 'provisioning_admin'], array_keys(DB::getConnections()),
         ) === [],
     ];
 } catch (TenantProvisioningFailed $exception) {

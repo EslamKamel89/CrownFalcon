@@ -36,6 +36,8 @@ Include files that contain significant:
 
 Prioritize files where human review is most likely to uncover defects or improve understanding.
 
+Exclude all test-related files from the final list, including test cases, fixtures, mocks, test helpers, test runner configuration, and test-only infrastructure such as Docker Compose files. Identify them by purpose even when they live outside a test directory. Application files remain eligible when tests also use them.
+
 Exclude files containing only:
 
 - Formatting, imports, or trivial refactoring.
@@ -43,9 +45,8 @@ Exclude files containing only:
 - Simple configuration changes without behavioral impact.
 - Documentation-only changes.
 - Straightforward UI styling or static content.
-- Tests that merely duplicate behavior already clear from implementation.
 
-Do not exclude a file solely because it is small, a test, or a configuration file. Include it when its changes introduce meaningful risk or important behavior.
+Small files and application configuration files are eligible when their changes introduce meaningful risk or important behavior.
 
 ### 3. Optimize Review Order
 
@@ -58,7 +59,6 @@ Generally review:
 3. State management and orchestration.
 4. API endpoints, controllers, and integration boundaries.
 5. UI components with meaningful behavior.
-6. High-value tests validating complex or critical behavior.
 
 Adjust this order when execution flow or dependency relationships provide a clearer learning path.
 

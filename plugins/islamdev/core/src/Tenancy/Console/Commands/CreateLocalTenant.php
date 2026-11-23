@@ -8,7 +8,7 @@ use Illuminate\Console\Command;
 use IslamDev\Core\Tenancy\Services\TenantProvisioner;
 use IslamDev\Core\Tenancy\Services\TenantProvisioningFailed;
 
-#[Signature('tenants:create-local {subdomain}')]
+#[Signature('tenants:create-local {subdomain} {--server= : Tenant database server ID}')]
 #[Description('Prepare a local tenant database and restricted login')]
 class CreateLocalTenant extends Command
 {
@@ -27,8 +27,17 @@ class CreateLocalTenant extends Command
 
         $label = (string) $this->argument('subdomain');
 
+        $server = $this->option('server');
+        if ($server === null && $this->input->hasParameterOption('--server', true)) {
+            $this->error('Pass a server ID with --server=<id>.');
+
+            return self::FAILURE;
+        }
+
         try {
-            $result = $provisioner->provision($label);
+            $result = $server === null
+                ? $provisioner->provision($label)
+                : $provisioner->provision($label, (string) $server);
         } catch (TenantProvisioningFailed $exception) {
             $this->error($exception->getMessage());
 

@@ -182,9 +182,9 @@ it('rejects new registry models without a valid explicit assignment', function (
 ]);
 
 it('persists primary independently of default changes and reuses the same healthy tenant', function () {
-    config(['tenant_servers.default' => 'secondary']);
     $label = Probe::label();
     $tenant = $this->tenantFixtures->create($label);
+    config(['tenant_servers.default' => 'secondary']);
     $row = DB::connection('central')->table('tenants')->where('id', $tenant->id)->first();
     expect($row->server_id)->toBe('primary');
     expect(array_key_exists('server_id', json_decode($row->data ?? '{}', true, 512, JSON_THROW_ON_ERROR)))->toBeFalse();
@@ -288,18 +288,18 @@ it('refuses configured unsupported placement before using the legacy endpoint', 
     expect(DB::getDefaultConnection())->toBe('central');
 });
 
-it('rejects provisioning configuration mismatches before creating resources', function () {
+it('rejects an invalid configured provisioning endpoint before creating resources', function () {
     $before = Probe::snapshot();
-    $host = config('database.connections.provisioning.host');
+    $host = config('tenant_servers.servers.primary.host');
     $label = Probe::label();
-    config(['database.connections.provisioning.host' => 'different.example.invalid']);
+    config(['tenant_servers.servers.primary.host' => 'invalid host']);
     $failure = null;
     try {
         app(TenantProvisioner::class)->provision($label);
     } catch (TenantProvisioningFailed $exception) {
         $failure = $exception;
     } finally {
-        config(['database.connections.provisioning.host' => $host]);
+        config(['tenant_servers.servers.primary.host' => $host]);
     }
 
     expect($failure)->toBeInstanceOf(TenantProvisioningFailed::class);

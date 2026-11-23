@@ -2,17 +2,28 @@
 
 namespace IslamDev\Core\Tenancy\Services;
 
+use Illuminate\Database\Connection;
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use IslamDev\Core\Tenancy\Models\Tenant;
 use PDO;
 use RuntimeException;
+use SensitiveParameter;
 use Stancl\Tenancy\Database\Models\Domain;
 use Throwable;
 
 class TenantProvisioner
 {
+    private const string ADMIN = 'provisioning_admin';
+
+    private const string SETUP = 'provisioning_tenant';
+
+    private const string RESTRICTED = 'provisioning_restricted';
+
+    /** @var array<string, true> */
+    private array $connections = [];
+
     private bool $running = false;
 
     private bool $registrationStarted = false;
@@ -42,12 +53,11 @@ class TenantProvisioner
     private ?string $cleanupWarning = null;
 
     /**
-     * Keep the required migration-path resolver for later tenant checks and setup.
-     * Receives the resolver; does not connect to a database or provision a tenant.
+     * Inject the migration-path and server resolvers without opening connections.
      */
     public function __construct(
         private TenantMigrationPaths $migrationPaths,
-        private TenantServerAssignment $assignments,
+        private TenantDatabaseServerResolver $servers,
     ) {}
 
     /**
@@ -59,12 +69,12 @@ class TenantProvisioner
      * Conditions: requires central context, no existing central transaction, and
      * administrator credentials. Rejects another active call on this same instance.
      * Different processes using this service wait for the same label's lock.
-     * Separate instances must not overlap within the same application's tenancy state.
+     * Separate instances must not overlap within the same application process.
      *
      * Output: a result object, conceptually
      * {"tenantId":"550e8400-e29b-41d4-a716-446655440000","database":"cf_t_550e8400e29b41d4a716446655440000","created":true}.
-     * New tenants require a validated explicit primary assignment internally; this
-     * entry point does not yet accept another server. Stored placement must resolve.
+     * New tenants use the explicit server ID or configured default. Existing tenants
+     * use stored placement and reject conflicting explicit selections.
      * A healthy same-label retry returns the same identity with created=false.
      * Unhealthy existing registrations are refused without repair. Entry rejections
      * leave caller context alone. Later failures stop with a safe phase/message and
@@ -86,7 +96,7 @@ class TenantProvisioner
      *
      * @throws TenantProvisioningFailed If entry, provisioning or final teardown fails.
      */
-    public function provision(string $label): TenantProvisioningResult
+    public function provision(string $label, #[SensitiveParameter] ?string $serverId = null): TenantProvisioningResult
     {
         if ($this->running) {
             throw new TenantProvisioningFailed('attempt context', 'This provisioner already has an active attempt.');
@@ -101,7 +111,7 @@ class TenantProvisioner
 
         try {
             try {
-                $result = $this->provisionFromCentral($label);
+                $result = $this->provisionFromCentral($label, $serverId);
             } catch (Throwable) {
                 $failurePhase = $this->phase;
             }
@@ -124,38 +134,36 @@ class TenantProvisioner
     }
 
     /**
-     * Prepare a healthy tenant while holding the requested label's lock.
-     *
-     * Input: required, already validated label, such as "acme". The caller must have
-     * reset attempt state and established central context. Configuration, existing
-     * registrations, database permissions and eligible migrations affect success.
-     * Output: tenant ID, database name and created=true for new work, or created=false
-     * for a healthy existing tenant. Errors propagate for the caller to sanitize.
-     * Side effects: acquires the lock, creates resources and may save registration.
-     * The outer caller owns final cleanup, connection closure and lock release.
-     *
-     * Steps:
-     * 1. Validate configuration, lock the label and connect as administrator.
-     * 2. IF a registration exists, check its health and return it without rebuilding.
-     * 3. Prepare credentials; create the login and database; restrict database access.
-     * 4. Prepare the database's administrator connection and vector extension.
-     * 5. Run eligible migrations, check health and save the tenant/domain together.
-     * 6. Return the new tenant's identity; STOP at the first error and retain its phase.
+     * Resolve placement after the locked central lookup, then provision or verify it.
+     * The outer attempt owns cleanup and lock release.
      */
-    private function provisionFromCentral(string $label): TenantProvisioningResult
+    private function provisionFromCentral(string $label, #[SensitiveParameter] ?string $requestedServerId): TenantProvisioningResult
     {
-        $this->validateConfiguration();
-
         $this->phase = 'label lock';
         $this->acquireLock($label);
 
-        $this->phase = 'administrator connection';
-        $this->connectAdministrator();
+        $this->phase = 'existing tenant lookup';
+        $existing = $this->findExistingTenant($label);
 
-        $this->phase = 'existing tenant health check';
-        $existing = $this->existingHealthyTenant($label);
+        $this->phase = 'configuration';
+        $storedServerId = $existing?->serverId();
+
+        if ($storedServerId !== null && $requestedServerId !== null && $requestedServerId !== $storedServerId) {
+            $this->phase = 'server assignment';
+
+            throw new RuntimeException('Requested server conflicts with stored placement.');
+        }
+
+        $server = $this->servers->resolve($storedServerId ?? $requestedServerId);
+        $this->serverId = $server['id'];
+
+        $this->phase = 'administrator connection';
+        $this->admin = $this->openConnection(self::ADMIN, $server['administrator'])->getPdo();
 
         if ($existing !== null) {
+            $this->phase = 'existing tenant health check';
+            $this->checkHealth($existing, $server['connection']);
+
             return new TenantProvisioningResult(
                 (string) $existing->id,
                 (string) $existing->tenancy_db_name,
@@ -174,14 +182,13 @@ class TenantProvisioner
         $this->restrictDatabaseAccess();
 
         $this->phase = 'vector setup';
-        $this->configureTenantAdministratorConnection();
-        $this->enableVector();
+        $this->enableVector($server['administrator']);
 
         $this->phase = 'tenant migrations';
-        $this->runTenantMigrations($tenant);
+        $this->runTenantMigrations($tenant, $server['connection']);
 
         $this->phase = 'tenant health check';
-        $this->checkHealth($tenant, $this->admin);
+        $this->checkHealth($tenant, $server['connection']);
 
         $this->phase = 'registry write';
         $this->registerTenant($tenant, $label);
@@ -205,7 +212,7 @@ class TenantProvisioner
      * close connections, release the lock and append safe warnings.
      *
      * Steps:
-     * 1. Try restoring central context and closing the tenant administrator connection.
+     * 1. Try restoring central context and closing both tenant database connections.
      * 2. IF the main operation failed, attempt removal of its unregistered resources.
      * 3. Try closing administrator connections, then releasing the label lock.
      * 4. FOR EACH step that throws, retain the first failure phase and append a warning.
@@ -218,8 +225,11 @@ class TenantProvisioner
             'central restoration' => function (): void {
                 $this->restoreCentral();
             },
+            'restricted connection closure' => function (): void {
+                $this->closeConnection(self::RESTRICTED);
+            },
             'tenant administrator closure' => function (): void {
-                DB::purge('provisioning_tenant');
+                $this->closeConnection(self::SETUP);
             },
             'resource cleanup' => function () use ($failed): void {
                 if ($failed) {
@@ -309,6 +319,7 @@ class TenantProvisioner
      */
     private function resetState(): void
     {
+        $this->connections = [];
         $this->registrationStarted = false;
         $this->tenantId = null;
         $this->serverId = null;
@@ -322,26 +333,6 @@ class TenantProvisioner
         $this->registered = false;
         $this->phase = 'configuration';
         $this->cleanupWarning = null;
-    }
-
-    /**
-     * Require administrator credentials and the validated historical placement.
-     * Reads loaded configuration and records the explicit primary ID for new work.
-     * A mismatched endpoint, invalid registry or URL override stops before resources
-     * are created. Does not connect, route another server or change configuration.
-     */
-    private function validateConfiguration(): void
-    {
-        if (
-            blank(config('database.connections.provisioning.password'))
-            || filled(config('database.connections.central.url'))
-        ) {
-            throw new RuntimeException(
-                'Administrator password required; central DB_URL must be empty.'
-            );
-        }
-
-        $this->serverId = $this->assignments->currentServerId();
     }
 
     /**
@@ -409,31 +400,37 @@ class TenantProvisioner
     }
 
     /**
-     * Open and retain the configured provisioning administrator's database session.
-     * Receives no arguments and returns nothing. Missing credentials, an unreachable
-     * server or rejected login stops the operation with an error.
+     * Register a connection for this attempt without adding to Laravel configuration.
+     *
+     * @param  array<string, mixed>  $configuration
      */
-    private function connectAdministrator(): void
+    private function openConnection(string $name, #[SensitiveParameter] array $configuration): Connection
     {
-        $this->admin = DB::connection('provisioning')->getPdo();
+        $connection = DB::connectUsing($name, $configuration);
+        $this->connections[$name] = true;
+
+        $connection->setReconnector(static function (): never {
+            throw new RuntimeException('Provisioning connection was lost.');
+        });
+
+        return $connection;
     }
 
     /**
-     * Find a tenant by the required label and refuse unhealthy registrations.
-     *
-     * Input: label, such as "acme". Requires central registry access and the current
-     * administrator session. Missing domain returns null, permitting new provisioning.
-     * An existing domain must belong to a Core tenant that passes health checks;
-     * otherwise errors propagate. Returns the existing tenant when healthy.
-     * Side effects: health checks temporarily switch tenant context and attempt
-     * central restoration. Does not repair or save the existing registration.
-     *
-     * Steps:
-     * 1. Look up the domain label; IF absent, return null.
-     * 2. IF its tenant entry is missing or has an unexpected type, STOP with an error.
-     * 3. Check the tenant's health and return it only when the checks succeed.
+     * Close only a connection registered by this attempt.
      */
-    private function existingHealthyTenant(string $label): ?Tenant
+    private function closeConnection(string $name): void
+    {
+        if (isset($this->connections[$name])) {
+            DB::purge($name);
+            unset($this->connections[$name]);
+        }
+    }
+
+    /**
+     * Read the central label registration while holding the central label lock.
+     */
+    private function findExistingTenant(string $label): ?Tenant
     {
         $domain = Domain::query()->where('domain', $label)->first();
 
@@ -446,8 +443,6 @@ class TenantProvisioner
         if (! $tenant instanceof Tenant) {
             throw new RuntimeException('Missing tenant registry entry.');
         }
-
-        $this->checkHealth($tenant, $this->admin);
 
         return $tenant;
     }
@@ -468,7 +463,7 @@ class TenantProvisioner
     private function prepareTenant(): Tenant
     {
         $tenant = new Tenant;
-        $tenant->server_id = $this->assignments->validate($this->serverId);
+        $tenant->server_id = $this->serverId;
         $tenant->id = (string) Str::uuid();
         $this->tenantId = $tenant->id;
 
@@ -549,72 +544,32 @@ class TenantProvisioner
     }
 
     /**
-     * Point the temporary administrator connection at this attempt's tenant database.
-     * Receives no arguments; requires prepared database and provisioning configuration.
-     * Returns nothing. Updates application connection configuration and purges any old
-     * connection under that name so later access uses the new target. Purge errors
-     * propagate; this method does not itself open the replacement connection.
-     */
-    private function configureTenantAdministratorConnection(): void
-    {
-        config([
-            'database.connections.provisioning_tenant' => array_replace(
-                config('database.connections.provisioning'),
-                ['database' => $this->database],
-            ),
-        ]);
-
-        DB::purge('provisioning_tenant');
-    }
-
-    /**
-     * Prepare the tenant database's public schema and vector support.
+     * Set up the tenant database with the selected server's administrator.
      *
-     * Receives no arguments. Requires its configured administrator connection and
-     * permission to change schema privileges and install the available vector extension.
-     * Returns nothing on success; connection or setup errors propagate.
-     * Side effects: revokes PUBLIC schema creation, enables vector if absent, and
-     * purges the temporary connection after successful setup. Earlier changes may
-     * remain if a later statement fails; outer provisioning owns failure cleanup.
-     *
-     * Steps:
-     * 1. Open the tenant database's temporary administrator connection.
-     * 2. Revoke public schema creation and enable the vector extension if absent.
-     * 3. Close the temporary connection after both statements succeed.
+     * @param  array<string, mixed>  $administrator
      */
-    private function enableVector(): void
+    private function enableVector(#[SensitiveParameter] array $administrator): void
     {
-        $setup = DB::connection('provisioning_tenant');
+        $setup = $this->openConnection(self::SETUP, array_replace($administrator, [
+            'database' => $this->database,
+        ]));
 
         $setup->statement('REVOKE CREATE ON SCHEMA public FROM PUBLIC');
         $setup->statement('CREATE EXTENSION IF NOT EXISTS vector');
 
-        DB::purge('provisioning_tenant');
+        $this->closeConnection(self::SETUP);
     }
 
     /**
-     * Apply the migrations eligible for a prepared tenant, including an unsaved one.
+     * Run eligible migrations with the restricted login and a separate repository.
+     * The migrator temporarily selects this connection for unqualified schema calls.
      *
-     * Input: required tenant with database credentials. Its connection, eligible
-     * migration directories, migration history and migration code affect success.
-     * Returns nothing when migration and central restoration succeed. Execution errors
-     * propagate; if restoration also fails, preserve the original error and add a warning.
-     * Side effects: initializes tenant context, may create migration history and change
-     * schema/data, then attempts central restoration. Does not register tenant/domain.
-     * These changes are not one transaction with central registration.
-     *
-     * Steps:
-     * 1. Initialize the tenant and prepare a separate migration runner/history repository.
-     * 2. Use the tenant connection; create migration history IF missing.
-     * 3. Resolve eligible paths and execute their pending migrations.
-     * 4. IF execution fails, try restoring central; warn on restoration failure and
-     *    STOP with the original error.
-     * 5. OTHERWISE restore central; let any restoration error propagate.
+     * @param  array<string, mixed>  $template
      */
-    private function runTenantMigrations(Tenant $tenant): void
+    private function runTenantMigrations(Tenant $tenant, array $template): void
     {
         try {
-            tenancy()->initialize($tenant);
+            $this->openConnection(self::RESTRICTED, $this->restrictedConfiguration($tenant, $template));
 
             $migrator = new Migrator(
                 clone app('migration.repository'),
@@ -623,7 +578,7 @@ class TenantProvisioner
                 app('events'),
             );
 
-            $migrator->usingConnection('tenant', function () use ($migrator, $tenant): void {
+            $migrator->usingConnection(self::RESTRICTED, function () use ($migrator, $tenant): void {
                 if (! $migrator->repositoryExists()) {
                     $migrator->getRepository()->createRepository();
                 }
@@ -675,84 +630,62 @@ class TenantProvisioner
     }
 
     /**
-     * Verify that a tenant's credentials, database and migration history are usable.
+     * Check catalog permissions with the selected administrator and verify the
+     * actual login, vector operation, and eligible migration history as the tenant.
      *
-     * Inputs: required tenant and administrator session used to inspect database rights.
-     * Stored credentials, ownership, role capabilities, connectivity, vector support
-     * and pending eligible migrations determine success. Returns nothing if all checks
-     * and central restoration succeed; failures propagate without repairing the tenant.
-     * Side effects: after preliminary checks, temporarily initializes tenant context and
-     * attempts central restoration. If a tenant operation and restoration both fail,
-     * keeps the original error and records a restoration warning.
-     *
-     * Steps:
-     * 1. Validate the tenant's stored identity and connection names.
-     * 2. Check database ownership and the login's restricted privileges.
-     * 3. Initialize the tenant; test its actual login/vector operation and migration history.
-     * 4. IF a tenant operation fails, try restoring central and STOP with that original error.
-     * 5. OTHERWISE restore central; let any restoration error propagate.
+     * @param  array<string, mixed>  $template
      */
-    private function checkHealth(Tenant $tenant, PDO $admin): void
+    private function checkHealth(Tenant $tenant, array $template): void
     {
-        $configuration = $this->validateTenantCredentials($tenant);
+        $configuration = $this->restrictedConfiguration($tenant, $template);
 
         $this->checkDatabasePermissions(
-            $admin,
+            $this->admin,
             $configuration['database'],
             $configuration['username'],
         );
 
-        try {
-            tenancy()->initialize($tenant);
+        $connection = isset($this->connections[self::RESTRICTED])
+            ? DB::connection(self::RESTRICTED)
+            : $this->openConnection(self::RESTRICTED, $configuration);
 
-            $this->checkTenantConnection($configuration['username']);
-            $this->checkPendingMigrations($tenant);
-        } catch (Throwable $exception) {
-            try {
-                $this->restoreCentral();
-            } catch (Throwable) {
-                $this->warn('Central restoration failed after a tenant operation; final teardown will retry it.');
-            }
-
-            throw $exception;
-        }
-
-        $this->restoreCentral();
+        $this->checkTenantConnection($connection, $configuration['username']);
+        $this->checkPendingMigrations($tenant, $connection);
     }
 
     /**
-     * Check that stored connection names agree with the required tenant's UUID.
+     * Combine the selected endpoint with credentials that match the tenant UUID.
      *
-     * Input: tenant carrying an ID and database credentials. Invalid UUID, missing
-     * credentials or mismatched database/login names stops with an error.
-     * Output: its full connection-settings array, including credentials; this is
-     * internal data and must not be exposed as a public result. Does not test login
-     * or change stored data.
-     *
-     * Steps:
-     * 1. IF the tenant ID is not a UUID, STOP with an error.
-     * 2. Obtain its connection settings and derive expected names from the ID.
-     * 3. IF database or login differs, STOP; OTHERWISE return those settings.
-     *
-     * @return array<string, mixed> Internal database connection settings.
+     * @param  array<string, mixed>  $template
+     * @return array<string, mixed>
      */
-    private function validateTenantCredentials(Tenant $tenant): array
+    private function restrictedConfiguration(Tenant $tenant, array $template): array
     {
         if (! Str::isUuid($tenant->id)) {
             throw new RuntimeException('Invalid tenant identifier.');
         }
 
-        $suffix = str_replace('-', '', $tenant->id);
-        $configuration = $tenant->database()->connection();
+        if (! in_array($tenant->getInternal('db_connection'), [null, 'central'], true)) {
+            throw new RuntimeException('Tenant database connection override is not supported.');
+        }
 
-        if (
-            $configuration['database'] !== 'cf_t_'.$suffix
-            || $configuration['username'] !== 'cf_u_'.$suffix
-        ) {
+        $suffix = str_replace('-', '', $tenant->id);
+        $database = $tenant->tenancy_db_name;
+        $username = $tenant->tenancy_db_username;
+        $password = $tenant->tenancy_db_password;
+
+        if ($database !== 'cf_t_'.$suffix
+            || $username !== 'cf_u_'.$suffix
+            || ! is_string($password)
+            || $password === '') {
             throw new RuntimeException('Inconsistent tenant credentials.');
         }
 
-        return $configuration;
+        return array_replace($template, [
+            'database' => $database,
+            'username' => $username,
+            'password' => $password,
+        ]);
     }
 
     /**
@@ -792,13 +725,13 @@ class TenantProvisioner
     /**
      * Test the current tenant connection's login and vector calculation.
      * Input: required expected login name. The tenant connection must already be
-     * configured and initialized. Returns nothing if PostgreSQL reports that login
+     * open. Returns nothing if PostgreSQL reports that login
      * and zero distance between identical vectors. Wrong login, missing vector support,
      * failed calculation or connection errors stop the check. Reads only; makes no repairs.
      */
-    private function checkTenantConnection(string $username): void
+    private function checkTenantConnection(Connection $connection, string $username): void
     {
-        $row = DB::connection('tenant')->selectOne(
+        $row = $connection->selectOne(
             "SELECT current_user, '[1,2,3]'::vector <-> '[1,2,3]'::vector AS distance"
         );
 
@@ -811,7 +744,7 @@ class TenantProvisioner
      * Refuse a tenant whose eligible migration files are not all recorded as applied.
      *
      * Input: required tenant used to resolve eligible directories. Requires an already
-     * initialized tenant connection and migration-history table. Returns nothing if
+     * open restricted connection and migration-history table. Returns nothing if
      * all eligible migration names are recorded; missing history entries, invalid paths
      * or read failures stop with an error. Compares names, not changes within previously
      * applied files. Does not execute migrations or modify schema/history.
@@ -823,10 +756,9 @@ class TenantProvisioner
      *
      * @throws RuntimeException If an eligible migration is not recorded as applied.
      */
-    private function checkPendingMigrations(Tenant $tenant): void
+    private function checkPendingMigrations(Tenant $tenant, Connection $connection): void
     {
-        $ran = DB::connection('tenant')
-            ->table('migrations')
+        $ran = $connection->table('migrations')
             ->pluck('migration')
             ->all();
 
@@ -936,53 +868,26 @@ class TenantProvisioner
             $resources[] = 'role '.$this->role;
         }
 
-        $this->warn($reason.' Inspect '.implode(' and ', $resources).'; do not delete unrelated resources.');
+        $this->warn($reason.' Inspect '.implode(' and ', $resources).' on server '.$this->serverId.'; do not delete unrelated resources.');
     }
 
     /**
-     * Attempt to end tenant context and restore the central default connection.
-     *
-     * Receives no arguments and returns nothing on success. Tenant lifecycle callbacks
-     * or connection cleanup can throw. Always attempts tenant-connection purge and
-     * central-default selection, even when an earlier action fails. A later cleanup
-     * error may replace an earlier error; central default alone does not prove all
-     * tenancy state was restored. Does not release the provisioning label lock.
-     *
-     * Steps:
-     * 1. Try ending tenancy through its lifecycle callbacks.
-     * 2. Even on failure, try closing the tenant connection.
-     * 3. Even on failure there, select central as the default connection.
+     * Restore the central default after scoped migration execution.
      */
-    private function restoreCentral(): void
+    protected function restoreCentral(): void
     {
-        try {
-            tenancy()->end();
-        } finally {
-            try {
-                DB::purge('tenant');
-            } finally {
-                DB::setDefaultConnection('central');
-            }
-        }
+        DB::setDefaultConnection('central');
     }
 
     /**
-     * Attempt to close both provisioning administrator connections.
-     * Receives no arguments and returns nothing on success. Always attempts both
-     * purges and clears the retained administrator reference, even if a purge throws.
-     * Cleanup errors propagate; a later purge error can replace an earlier one.
-     * Does not clear the temporary connection configuration or release the label lock.
+     * Release the selected server's administrator session after resource cleanup.
      */
     private function closeAdministratorConnections(): void
     {
         try {
-            DB::purge('provisioning_tenant');
+            $this->closeConnection(self::ADMIN);
         } finally {
-            try {
-                DB::purge('provisioning');
-            } finally {
-                $this->admin = null;
-            }
+            $this->admin = null;
         }
     }
 

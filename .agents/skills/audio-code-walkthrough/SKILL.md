@@ -105,6 +105,12 @@ Never attempt to explain the entire file list in one response when doing so risk
 
 Treat each response as one review batch.
 
+### Batch plan and numbering
+
+- Before the first response, inspect the selected files and plan all batches in review order. Count each part of a split file as its own batch.
+- Open each walkthrough response with `Batch N of T`, using the current batch number and planned total. In the first response, give a brief numbered outline of the batches by file or section, then begin the walkthrough.
+- If the scope or a section boundary changes, announce the revised total when it changes and keep completed batch numbers unchanged.
+
 ### Batch sizing
 
 - Prefer one substantial file per response.
@@ -134,7 +140,9 @@ When the user says "continue":
 
 End each response at a natural stopping point.
 
-Briefly identify the next file or section.
+For an intermediate batch, name the next file or section and state how many batches remain.
+
+When every batch and file has been covered, end with a standalone sentence such as **Walkthrough complete. All 5 batches are finished.** Use the actual total. For a single batch, say **Walkthrough complete. The only batch is finished.**
 
 If the current file is incomplete, continue that file before advancing.
 
@@ -150,4 +158,4 @@ Do not compress or rush the final sections to fit the response.
 - Keep the explanation grounded in inspected source code.
 - Optimize for understanding per minute of listening.
 
-Begin with the first file immediately.
+Begin the first file immediately after the batch outline.

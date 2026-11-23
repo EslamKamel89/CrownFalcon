@@ -18,5 +18,21 @@ return [
                 'password' => env('TENANT_DB_PRIMARY_ADMIN_PASSWORD', env('POSTGRES_PASSWORD')),
             ],
         ],
+        ...(env('TEST_STACK') === 'crownfalcon-tests' ? [
+            'secondary' => [
+                'driver' => 'pgsql',
+                'url' => null,
+                'host' => env('TEST_SECONDARY_DB_HOST'),
+                'port' => env('TEST_SECONDARY_DB_PORT'),
+                'charset' => 'utf8',
+                'search_path' => 'public',
+                'sslmode' => 'disable',
+                'administrator' => [
+                    'database' => 'postgres',
+                    'username' => env('TEST_SECONDARY_DB_USERNAME'),
+                    'password' => env('TEST_SECONDARY_DB_PASSWORD'),
+                ],
+            ],
+        ] : []),
     ],
 ];

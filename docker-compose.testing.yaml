@@ -16,6 +16,10 @@ x-php: &php
     DB_USERNAME: crownfalcon_test_app
     DB_PASSWORD: test-app-password
     POSTGRES_PASSWORD: test-admin-password
+    TENANT_DB_DEFAULT_SERVER: primary
+    TENANT_DB_PRIMARY_ADMIN_DATABASE: postgres
+    TENANT_DB_PRIMARY_ADMIN_USERNAME: postgres
+    TENANT_DB_PRIMARY_ADMIN_PASSWORD: test-admin-password
     TEST_SECONDARY_DB_HOST: postgres-secondary
     TEST_SECONDARY_DB_PORT: "5432"
     TEST_SECONDARY_DB_USERNAME: crownfalcon_test_secondary_admin

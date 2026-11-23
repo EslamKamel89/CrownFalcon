@@ -122,7 +122,7 @@ it('rejects invalid provisioning configuration before creating resources', funct
     expect(Probe::snapshot())->toBe($before);
     Probe::assertCentralAndUnlocked($label);
 })->with([
-    'missing administrator password' => ['database.connections.provisioning.password', ''],
+    'missing administrator password' => ['tenant_servers.servers.primary.administrator.password', ''],
     'DB URL override' => ['database.connections.central.url', 'pgsql://unused.invalid/unused'],
 ]);
 

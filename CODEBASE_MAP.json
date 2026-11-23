@@ -169,7 +169,7 @@
     "summary": "Core tenant model, Stancl bootstrappers, isolation settings, and tenant migration parameters."
   },
   "docker-compose.testing.yaml": {
-    "summary": "Isolated serial testing stack with copied source, workers, and separately stored primary and secondary PostgreSQL clusters."
+    "summary": "Isolated serial test stack with two independent PostgreSQL clusters and shared application registry settings for the app, runner and both workers."
   },
   "docker-compose.yaml": {
     "summary": "Development PostgreSQL/pgvector, Redis, Nginx, PHP, and central/tenant worker services."
@@ -972,7 +972,7 @@
     ]
   },
   "plugins/islamdev/core/src/Tenancy/Console/Commands/CreateLocalTenant.php": {
-    "summary": "Local/testing-only provisioning command delegating to the shared service.",
+    "summary": "Local/testing tenant provisioning entry point that forwards an optional server ID to the shared service.",
     "namespace": "IslamDev\\Core\\Tenancy\\Console\\Commands",
     "classes": [
       {
@@ -990,7 +990,7 @@
               }
             ],
             "returns": "int",
-            "summary": "Delegate provisioning and display its result; reject use outside local/testing."
+            "summary": "Forward the label and optional server selection and display the sanitized provisioning result."
           }
         ]
       }
@@ -1414,13 +1414,18 @@
     ]
   },
   "plugins/islamdev/core/src/Tenancy/Services/TenantProvisioner.php": {
-    "summary": "Provisions tenants with explicit validated historical primary placement, label-serialized retries, attempt ownership, conservative cleanup and independent safe teardown.",
+    "summary": "Provisions tenants on resolved PostgreSQL servers under a central label lock, with scoped connections, atomic registration and conservative attempt-owned cleanup.",
     "namespace": "IslamDev\\Core\\Tenancy\\Services",
     "classes": [
       {
         "name": "TenantProvisioner",
         "kind": "class",
         "properties": [
+          {
+            "name": "connections",
+            "visibility": "private",
+            "type": "array"
+          },
           {
             "name": "running",
             "visibility": "private",
@@ -1494,14 +1499,14 @@
           {
             "name": "migrationPaths",
             "visibility": "private",
-            "promoted": true,
-            "type": "TenantMigrationPaths"
+            "type": "TenantMigrationPaths",
+            "promoted": true
           },
           {
-            "name": "assignments",
+            "name": "servers",
             "visibility": "private",
-            "promoted": true,
-            "type": "TenantServerAssignment"
+            "type": "TenantDatabaseServerResolver",
+            "promoted": true
           }
         ],
         "methods": [
@@ -1514,10 +1519,11 @@
                 "type": "TenantMigrationPaths"
               },
               {
-                "name": "assignments",
-                "type": "TenantServerAssignment"
+                "name": "servers",
+                "type": "TenantDatabaseServerResolver"
               }
-            ]
+            ],
+            "summary": "Inject the eligible migration-path resolver and database server resolver."
           },
           {
             "name": "provision",
@@ -1526,10 +1532,16 @@
               {
                 "name": "label",
                 "type": "string"
+              },
+              {
+                "name": "serverId",
+                "type": "?string",
+                "optional": true,
+                "default": "null"
               }
             ],
             "returns": "TenantProvisioningResult",
-            "summary": "Prepare a tenant, or confirm that an existing tenant is healthy."
+            "summary": "Create or verify a tenant using explicit/default or stored placement and restore central context."
           },
           {
             "name": "provisionFromCentral",
@@ -1538,9 +1550,41 @@
               {
                 "name": "label",
                 "type": "string"
+              },
+              {
+                "name": "requestedServerId",
+                "type": "?string"
               }
             ],
-            "returns": "TenantProvisioningResult"
+            "returns": "TenantProvisioningResult",
+            "summary": "Lock and read central identity before selecting and opening the tenant server."
+          },
+          {
+            "name": "finishAttempt",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "label",
+                "type": "string"
+              },
+              {
+                "name": "failed",
+                "type": "bool"
+              }
+            ],
+            "returns": "?string",
+            "summary": "Restore central default, close operation connections, clean up safely and release the lock independently."
+          },
+          {
+            "name": "warn",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "message",
+                "type": "string"
+              }
+            ],
+            "returns": "void"
           },
           {
             "name": "validateSubdomain",
@@ -1560,11 +1604,6 @@
           },
           {
             "name": "resetState",
-            "visibility": "private",
-            "returns": "void"
-          },
-          {
-            "name": "validateConfiguration",
             "visibility": "private",
             "returns": "void"
           },
@@ -1591,12 +1630,35 @@
             "returns": "void"
           },
           {
-            "name": "connectAdministrator",
+            "name": "openConnection",
             "visibility": "private",
-            "returns": "void"
+            "parameters": [
+              {
+                "name": "name",
+                "type": "string"
+              },
+              {
+                "name": "configuration",
+                "type": "array"
+              }
+            ],
+            "returns": "Connection",
+            "summary": "Register an attempt-owned dynamic connection without mutating database configuration or falling back after a disconnect."
           },
           {
-            "name": "existingHealthyTenant",
+            "name": "closeConnection",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "name",
+                "type": "string"
+              }
+            ],
+            "returns": "void",
+            "summary": "Purge a connection registered by this attempt."
+          },
+          {
+            "name": "findExistingTenant",
             "visibility": "private",
             "parameters": [
               {
@@ -1604,7 +1666,8 @@
                 "type": "string"
               }
             ],
-            "returns": "?Tenant"
+            "returns": "?Tenant",
+            "summary": "Read the central label registration before connecting to a tenant server."
           },
           {
             "name": "prepareTenant",
@@ -1633,14 +1696,16 @@
             "returns": "void"
           },
           {
-            "name": "configureTenantAdministratorConnection",
-            "visibility": "private",
-            "returns": "void"
-          },
-          {
             "name": "enableVector",
             "visibility": "private",
-            "returns": "void"
+            "parameters": [
+              {
+                "name": "administrator",
+                "type": "array"
+              }
+            ],
+            "returns": "void",
+            "summary": "Set up the extension and schema privileges through the selected administrator."
           },
           {
             "name": "runTenantMigrations",
@@ -1649,10 +1714,14 @@
               {
                 "name": "tenant",
                 "type": "Tenant"
+              },
+              {
+                "name": "template",
+                "type": "array"
               }
             ],
             "returns": "void",
-            "summary": "Apply all migrations eligible for the supplied tenant during provisioning."
+            "summary": "Apply the eligible migration paths as the restricted login with a separate repository."
           },
           {
             "name": "registerTenant",
@@ -1678,23 +1747,28 @@
                 "type": "Tenant"
               },
               {
-                "name": "admin",
-                "type": "PDO"
+                "name": "template",
+                "type": "array"
               }
             ],
             "returns": "void",
-            "summary": "Verify that an existing or newly prepared tenant is ready for use."
+            "summary": "Check catalogs through the selected administrator and inspect login and migrations through the restricted connection."
           },
           {
-            "name": "validateTenantCredentials",
+            "name": "restrictedConfiguration",
             "visibility": "private",
             "parameters": [
               {
                 "name": "tenant",
                 "type": "Tenant"
+              },
+              {
+                "name": "template",
+                "type": "array"
               }
             ],
-            "returns": "array"
+            "returns": "array",
+            "summary": "Combine the selected endpoint with validated tenant credentials."
           },
           {
             "name": "checkDatabasePermissions",
@@ -1720,11 +1794,16 @@
             "visibility": "private",
             "parameters": [
               {
+                "name": "connection",
+                "type": "Connection"
+              },
+              {
                 "name": "username",
                 "type": "string"
               }
             ],
-            "returns": "void"
+            "returns": "void",
+            "summary": "Check the restricted login and vector operation."
           },
           {
             "name": "checkPendingMigrations",
@@ -1733,62 +1812,18 @@
               {
                 "name": "tenant",
                 "type": "Tenant"
+              },
+              {
+                "name": "connection",
+                "type": "Connection"
               }
             ],
             "returns": "void",
-            "summary": "Check whether every eligible migration has been recorded for this tenant."
+            "summary": "Compare eligible migration files with restricted connection history."
           },
           {
             "name": "removeUnregisteredResources",
             "visibility": "private",
-            "returns": "void"
-          },
-          {
-            "name": "restoreCentral",
-            "visibility": "private",
-            "returns": "void"
-          },
-          {
-            "name": "closeAdministratorConnections",
-            "visibility": "private",
-            "returns": "void"
-          },
-          {
-            "name": "identifier",
-            "visibility": "private",
-            "parameters": [
-              {
-                "name": "value",
-                "type": "string"
-              }
-            ],
-            "returns": "string"
-          },
-          {
-            "name": "finishAttempt",
-            "visibility": "private",
-            "parameters": [
-              {
-                "name": "label",
-                "type": "string"
-              },
-              {
-                "name": "failed",
-                "type": "bool"
-              }
-            ],
-            "returns": "?string",
-            "summary": "Attempt each teardown boundary independently and return the first teardown failure phase."
-          },
-          {
-            "name": "warn",
-            "visibility": "private",
-            "parameters": [
-              {
-                "name": "message",
-                "type": "string"
-              }
-            ],
             "returns": "void"
           },
           {
@@ -1800,7 +1835,48 @@
                 "type": "string"
               }
             ],
-            "returns": "void"
+            "returns": "void",
+            "summary": "Identify the selected server and surviving owned resources in a caller-safe warning."
+          },
+          {
+            "name": "restoreCentral",
+            "visibility": "protected",
+            "returns": "void",
+            "summary": "Restore the central default connection."
+          },
+          {
+            "name": "closeAdministratorConnections",
+            "visibility": "private",
+            "returns": "void",
+            "summary": "Close the selected administrator session after resource cleanup."
+          },
+          {
+            "name": "identifier",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "value",
+                "type": "string"
+              }
+            ],
+            "returns": "string"
+          }
+        ],
+        "constants": [
+          {
+            "name": "ADMIN",
+            "visibility": "private",
+            "type": "string"
+          },
+          {
+            "name": "SETUP",
+            "visibility": "private",
+            "type": "string"
+          },
+          {
+            "name": "RESTRICTED",
+            "visibility": "private",
+            "type": "string"
           }
         ]
       }
@@ -2224,13 +2300,26 @@
     "summary": "Tests same-instance failure/retry across creation, extension, migration and registry phases, predating-resource preservation, transaction rejection and reentry."
   },
   "plugins/islamdev/core/tests/Feature/Tenancy/Provisioning/ProvisioningRecoveryTest.php": {
-    "summary": "Tests committed and uncertain registry preservation, primary and teardown failure phases, blocked database/role cleanup, safe warnings and attempt-state reset."
+    "summary": "Tests registered and uncertain outcome preservation, operation-scoped restoration failures, lock failure, blocked cleanup and attempt reuse.",
+    "functions": [
+      {
+        "name": "provisioningRecoveryService",
+        "parameters": [
+          {
+            "name": "beforeRestore",
+            "type": "Closure"
+          }
+        ],
+        "returns": "TenantProvisioner",
+        "summary": "Inject faults at the scoped restoration boundary of the real service."
+      }
+    ]
   },
   "plugins/islamdev/core/tests/Feature/Tenancy/Provisioning/ProvisioningServiceConcurrencyTest.php": {
     "summary": "Coordinates two real direct-service processes behind one label lock and verifies one migrated registration, safe reuse, closed connections and owned cleanup."
   },
   "plugins/islamdev/core/tests/Fixtures/Tenancy/provision-service.php": {
-    "summary": "Guarded subprocess fixture invoking the real provisioning service with a reserved UUID and returning safe JSON result/context information."
+    "summary": "Guarded provisioning subprocess using a reserved UUID and reporting central context and closure of scoped connections."
   },
   "plugins/islamdev/core/tests/Helpers/ProvisioningProbe.php": {
     "summary": "Provides provisioning labels, owned candidates, registry/resource snapshots, isolated connections, lock/context assertions, command attempts and temporary migration fixtures.",
@@ -2327,7 +2416,7 @@
     ]
   },
   "config/tenant_servers.php": {
-    "summary": "Defines stable PostgreSQL server IDs, the compatibility default, explicit endpoint settings and separate environment-supplied administrator credentials."
+    "summary": "Defines the primary PostgreSQL server, default placement and the real secondary endpoint in the disposable test stack."
   },
   ".env.example": {
     "summary": "Documents application/infrastructure environment inputs, including the tenant-server default ID and optional separate primary administrator overrides."
@@ -2540,7 +2629,7 @@
     "summary": "Guarded subprocess checking historical versus current central migration execution, preservation except the intentional placement addition, repeat safety and central/tenant scope rejection."
   },
   "plugins/islamdev/core/tests/Feature/Tenancy/Platform/TenantServerAssignmentTest.php": {
-    "summary": "Tests explicit assignment validation, historical endpoint compatibility and redacted errors, physical placement persistence, required new assignments, immutable model/quiet/bulk writes, no fallback and provisioning integration."
+    "summary": "Tests placement, primary-only runtime guards, stored placement after a default change, and invalid provisioning registry configuration."
   },
   "plugins/islamdev/core/tests/Feature/Tenancy/Platform/TenantServerAssignmentMigrationTest.php": {
     "summary": "Tests real-tenant placement upgrade and repeat safety, preserved central records and independent tenant database/login identities/history/contents, rejected and partially failed upgrade rollback, and required well-formed raw insert assignments."

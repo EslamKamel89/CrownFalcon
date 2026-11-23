@@ -209,6 +209,6 @@ it('reports invalid configuration directly without exposing its underlying error
     expect(Probe::snapshot())->toBe($before);
     Probe::assertCentralAndUnlocked($label);
 })->with([
-    'missing administrator password' => ['database.connections.provisioning.password', ''],
+    'missing administrator password' => ['tenant_servers.servers.primary.administrator.password', ''],
     'central URL override' => ['database.connections.central.url', 'pgsql://unused.invalid/unused'],
 ]);
