@@ -52,23 +52,6 @@ final class TenantServerAssignment
     }
 
     /**
-     * Refuse to run a tenant through a destination that legacy routing cannot honor.
-     * Input is an explicit ID, never a default selection. Unknown assignments fail
-     * first; configured non-primary assignments stop with a fixed routing error.
-     * No connections or configuration changes are made.
-     */
-    public function assertCurrentServer(#[SensitiveParameter] string $serverId): void
-    {
-        $this->validate($serverId);
-
-        if ($serverId !== self::LEGACY_SERVER_ID) {
-            throw new LogicException('Tenant database server routing is not available.');
-        }
-
-        $this->currentServerId();
-    }
-
-    /**
      * Compare one legacy connection with the credential-free endpoint.
      * Reject unsupported destination overrides and any difference. Arguments may
      * contain secrets; errors and argument-bearing traces must not expose them.

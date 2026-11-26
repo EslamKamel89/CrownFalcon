@@ -166,7 +166,7 @@
     "summary": "Session storage and cookie configuration used by tenant isolation."
   },
   "config/tenancy.php": {
-    "summary": "Core tenant model, Stancl bootstrappers, isolation settings, and tenant migration parameters."
+    "summary": "Core tenant model and placement-aware database bootstrapper, Stancl isolation settings, and tenant migration parameters."
   },
   "docker-compose.testing.yaml": {
     "summary": "Isolated serial test stack with two independent PostgreSQL clusters and shared application registry settings for the app, runner and both workers."
@@ -971,6 +971,71 @@
       }
     ]
   },
+  "plugins/islamdev/core/src/Tenancy/Bootstrappers/TenantDatabaseBootstrapper.php": {
+    "summary": "Switches Laravel to the assigned tenant database through Stancl and purges tenant connection variants on entry and exit.",
+    "namespace": "IslamDev\\Core\\Tenancy\\Bootstrappers",
+    "classes": [
+      {
+        "name": "TenantDatabaseBootstrapper",
+        "kind": "class",
+        "final": true,
+        "implements": [
+          "TenancyBootstrapper"
+        ],
+        "properties": [
+          {
+            "name": "tenancyDatabase",
+            "visibility": "private",
+            "promoted": true,
+            "type": "DatabaseManager"
+          },
+          {
+            "name": "database",
+            "visibility": "private",
+            "promoted": true,
+            "type": "LaravelDatabaseManager"
+          }
+        ],
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "tenancyDatabase",
+                "type": "DatabaseManager"
+              },
+              {
+                "name": "database",
+                "type": "LaravelDatabaseManager"
+              }
+            ]
+          },
+          {
+            "name": "bootstrap",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "tenant",
+                "type": "Tenant"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "revert",
+            "visibility": "public",
+            "returns": "void"
+          },
+          {
+            "name": "purgeTenantConnectionVariants",
+            "visibility": "private",
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
   "plugins/islamdev/core/src/Tenancy/Console/Commands/CreateLocalTenant.php": {
     "summary": "Local/testing tenant provisioning entry point that forwards an optional server ID to the shared service.",
     "namespace": "IslamDev\\Core\\Tenancy\\Console\\Commands",
@@ -1272,7 +1337,7 @@
     ]
   },
   "plugins/islamdev/core/src/Tenancy/Models/Tenant.php": {
-    "summary": "Central tenant registry model with explicit immutable configured placement, no fallback, domain relations and required restricted runtime credentials.",
+    "summary": "Central tenant registry model with immutable configured placement, domain relations and placement-aware restricted Stancl database configuration.",
     "namespace": "IslamDev\\Core\\Tenancy\\Models",
     "classes": [
       {
@@ -1283,7 +1348,6 @@
           "TenantWithDatabase"
         ],
         "traits": [
-          "HasDatabase",
           "HasDomains"
         ],
         "methods": [
@@ -2421,6 +2485,47 @@
   ".env.example": {
     "summary": "Documents application/infrastructure environment inputs, including the tenant-server default ID and optional separate primary administrator overrides."
   },
+  "plugins/islamdev/core/src/Tenancy/Models/TenantDatabaseConfig.php": {
+    "summary": "Supplies placement-aware restricted connection settings through Stancl DatabaseConfig.",
+    "namespace": "IslamDev\\Core\\Tenancy\\Models",
+    "classes": [
+      {
+        "name": "TenantDatabaseConfig",
+        "kind": "class",
+        "final": true,
+        "extends": "DatabaseConfig",
+        "properties": [
+          {
+            "name": "runtimeConnection",
+            "visibility": "private",
+            "promoted": true,
+            "type": "array"
+          }
+        ],
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "tenant",
+                "type": "Tenant"
+              },
+              {
+                "name": "runtimeConnection",
+                "type": "array"
+              }
+            ]
+          },
+          {
+            "name": "connection",
+            "visibility": "public",
+            "returns": "array"
+          }
+        ]
+      }
+    ]
+  },
   "plugins/islamdev/core/src/Tenancy/Services/TenantDatabaseServerResolver.php": {
     "summary": "Validates all configured PostgreSQL servers and resolves one explicit/default ID without fallback, connections or credential disclosure in errors.",
     "namespace": "IslamDev\\Core\\Tenancy\\Services",
@@ -2514,6 +2619,58 @@
   "plugins/islamdev/core/tests/Fixtures/Tenancy/resolve-server.php": {
     "summary": "Guarded subprocess fixture building an owned custom config cache or resolving servers and returning only safe result/error booleans without credentials."
   },
+  "plugins/islamdev/core/src/Tenancy/Services/TenantRuntimeConnectionResolver.php": {
+    "summary": "Builds restricted PostgreSQL connection settings from the stored server assignment and tenant credentials, validating historical primary placement.",
+    "namespace": "IslamDev\\Core\\Tenancy\\Services",
+    "classes": [
+      {
+        "name": "TenantRuntimeConnectionResolver",
+        "kind": "class",
+        "final": true,
+        "properties": [
+          {
+            "name": "servers",
+            "visibility": "private",
+            "promoted": true,
+            "type": "TenantDatabaseServerResolver"
+          },
+          {
+            "name": "assignments",
+            "visibility": "private",
+            "promoted": true,
+            "type": "TenantServerAssignment"
+          }
+        ],
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "servers",
+                "type": "TenantDatabaseServerResolver"
+              },
+              {
+                "name": "assignments",
+                "type": "TenantServerAssignment"
+              }
+            ]
+          },
+          {
+            "name": "resolve",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "tenant",
+                "type": "Tenant"
+              }
+            ],
+            "returns": "array"
+          }
+        ]
+      }
+    ]
+  },
   "plugins/islamdev/core/src/Tenancy/Services/TenantServerAssignment.php": {
     "summary": "Validates explicit configured server assignments without fallback and guards historical primary placement against legacy endpoint mismatches; does not connect or route servers.",
     "namespace": "IslamDev\\Core\\Tenancy\\Services",
@@ -2563,17 +2720,6 @@
             "name": "currentServerId",
             "visibility": "public",
             "returns": "string"
-          },
-          {
-            "name": "assertCurrentServer",
-            "visibility": "public",
-            "parameters": [
-              {
-                "name": "serverId",
-                "type": "string"
-              }
-            ],
-            "returns": "void"
           },
           {
             "name": "assertEndpoint",
@@ -2629,7 +2775,7 @@
     "summary": "Guarded subprocess checking historical versus current central migration execution, preservation except the intentional placement addition, repeat safety and central/tenant scope rejection."
   },
   "plugins/islamdev/core/tests/Feature/Tenancy/Platform/TenantServerAssignmentTest.php": {
-    "summary": "Tests placement, primary-only runtime guards, stored placement after a default change, and invalid provisioning registry configuration."
+    "summary": "Tests restricted secondary runtime configuration, missing and removed assignments, historical primary checks, stored placement and invalid provisioning configuration."
   },
   "plugins/islamdev/core/tests/Feature/Tenancy/Platform/TenantServerAssignmentMigrationTest.php": {
     "summary": "Tests real-tenant placement upgrade and repeat safety, preserved central records and independent tenant database/login identities/history/contents, rejected and partially failed upgrade rollback, and required well-formed raw insert assignments."

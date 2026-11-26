@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use IslamDev\Core\CoreServiceProvider;
+use IslamDev\Core\Tenancy\Bootstrappers\TenantDatabaseBootstrapper;
 use IslamDev\Core\Tenancy\Models\Tenant;
 use Stancl\Tenancy\Bootstrappers\CacheTenancyBootstrapper;
-use Stancl\Tenancy\Bootstrappers\DatabaseTenancyBootstrapper;
 use Stancl\Tenancy\Bootstrappers\FilesystemTenancyBootstrapper;
 use Stancl\Tenancy\Bootstrappers\QueueTenancyBootstrapper;
 use Stancl\Tenancy\Bootstrappers\RedisTenancyBootstrapper;
@@ -37,7 +37,7 @@ return [
      * To configure their behavior, see the config keys below.
      */
     'bootstrappers' => [
-        DatabaseTenancyBootstrapper::class,
+        TenantDatabaseBootstrapper::class,
         CacheTenancyBootstrapper::class,
         FilesystemTenancyBootstrapper::class,
         QueueTenancyBootstrapper::class,
@@ -45,7 +45,7 @@ return [
     ],
 
     /**
-     * Database tenancy config. Used by DatabaseTenancyBootstrapper.
+     * Database tenancy config. Used by TenantDatabaseBootstrapper.
      */
     'database' => [
         'central_connection' => env('DB_CONNECTION', 'central'),

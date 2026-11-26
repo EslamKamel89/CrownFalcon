@@ -52,7 +52,6 @@ it('resolves explicit assignments without mutation, SQL or default substitution'
     expect($assignments->validate('primary'))->toBe('primary');
     expect($assignments->validate('secondary'))->toBe('secondary');
     expect($assignments->currentServerId())->toBe('primary');
-    $assignments->assertCurrentServer('primary');
 
     expect($queries)->toBe(0);
     expect(hash('sha256', serialize([config('tenant_servers'), config('tenancy.database'), config('database.connections.central'), config('database.connections.provisioning')])))->toBe($configuration);
@@ -83,11 +82,18 @@ it('refuses malformed and unknown explicit assignments', function (string $value
     'numeric prefix' => ['1primary'], 'too long' => [str_repeat('a', 64)],
 ]);
 
-it('distinguishes an unknown assignment from configured but unsupported routing', function (string $id, string $class, string $message) {
-    assignment32Failure(fn () => app(TenantServerAssignment::class)->assertCurrentServer($id), $class, $message);
+it('requires an explicit configured assignment for runtime configuration', function (mixed $id, string $class, string $message) {
+    config(['tenant_servers.default' => 'secondary']);
+    $tenant = new Tenant;
+    $tenant->server_id = $id;
+
+    assignment32Failure(fn () => $tenant->database(), $class, $message);
+
+    expect(config('database.connections.tenant'))->toBeNull();
+    expect(DB::getDefaultConnection())->toBe('central');
 })->with([
+    'missing' => [null, LogicException::class, 'Tenant database server assignment is required.'],
     'unknown' => ['retired', InvalidArgumentException::class, 'Tenant database server is not configured.'],
-    'configured secondary' => ['secondary', LogicException::class, 'Tenant database server routing is not available.'],
 ]);
 
 it('rejects legacy destinations that cannot honor the historical assignment', function (string $key, mixed $value) {
@@ -274,17 +280,31 @@ it('refuses removed stored assignments before any tenant SQL and recovers after 
     expect(Probe::connect($tenant)->query('SELECT current_database()')->fetchColumn())->toBe($tenant->tenancy_db_name);
 });
 
-it('refuses configured unsupported placement before using the legacy endpoint', function () {
+it('builds restricted runtime settings for configured secondary placement', function () {
     $tenant = Probe::reserve($this->tenantFixtures);
     $tenant->server_id = 'secondary';
+    config([
+        'tenant_servers.servers.secondary.host' => 'secondary.example.invalid',
+        'tenant_servers.servers.secondary.port' => '6543',
+    ]);
+    $connections = DB::getConnections();
     $queries = 0;
     DB::listen(function (QueryExecuted $event) use (&$queries): void {
         $queries++;
     });
 
-    assignment32Failure(fn () => $tenant->database(), LogicException::class, 'Tenant database server routing is not available.');
+    $runtime = $tenant->database()->connection();
 
+    expect($runtime['host'])->toBe('secondary.example.invalid');
+    expect($runtime['port'])->toBe(6543);
+    expect($runtime['url'])->toBeNull();
+    expect($runtime['database'])->toBe($tenant->tenancy_db_name);
+    expect($runtime['username'])->toBe($tenant->tenancy_db_username);
+    expect(hash_equals($tenant->tenancy_db_password, $runtime['password']))->toBeTrue();
+    expect(array_key_exists('administrator', $runtime))->toBeFalse();
     expect($queries)->toBe(0);
+    expect(DB::getConnections())->toBe($connections);
+    expect(config('database.connections.tenant'))->toBeNull();
     expect(DB::getDefaultConnection())->toBe('central');
 });
 
