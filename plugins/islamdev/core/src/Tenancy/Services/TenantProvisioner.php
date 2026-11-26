@@ -13,7 +13,8 @@ use SensitiveParameter;
 use Stancl\Tenancy\Database\Models\Domain;
 use Throwable;
 
-class TenantProvisioner {
+class TenantProvisioner
+{
     private const string ADMIN = 'provisioning_admin';
 
     private const string SETUP = 'provisioning_tenant';
@@ -57,8 +58,7 @@ class TenantProvisioner {
     public function __construct(
         private TenantMigrationPaths $migrationPaths,
         private TenantDatabaseServerResolver $servers,
-    ) {
-    }
+    ) {}
 
     /**
      * Create a tenant, or return its existing registration after checking its health.
@@ -96,7 +96,8 @@ class TenantProvisioner {
      *
      * @throws TenantProvisioningFailed If entry, provisioning or final teardown fails.
      */
-    public function provision(string $label, #[SensitiveParameter] ?string $serverId = null): TenantProvisioningResult {
+    public function provision(string $label, #[SensitiveParameter] ?string $serverId = null): TenantProvisioningResult
+    {
         if ($this->running) {
             throw new TenantProvisioningFailed('attempt context', 'This provisioner already has an active attempt.');
         }
@@ -136,7 +137,8 @@ class TenantProvisioner {
      * Resolve placement after the locked central lookup, then provision or verify it.
      * The outer attempt owns cleanup and lock release.
      */
-    private function provisionFromCentral(string $label, #[SensitiveParameter] ?string $requestedServerId): TenantProvisioningResult {
+    private function provisionFromCentral(string $label, #[SensitiveParameter] ?string $requestedServerId): TenantProvisioningResult
+    {
         $this->phase = 'label lock';
         $this->acquireLock($label);
 
@@ -155,19 +157,12 @@ class TenantProvisioner {
         $server = $this->servers->resolve($storedServerId ?? $requestedServerId);
         $this->serverId = $server['id'];
 
+        if ($existing !== null) {
+            return $this->reuseExisting($existing, $server['administrator']);
+        }
+
         $this->phase = 'administrator connection';
         $this->admin = $this->openConnection(self::ADMIN, $server['administrator'])->getPdo();
-
-        if ($existing !== null) {
-            $this->phase = 'existing tenant health check';
-            $this->checkHealth($existing, $server['connection']);
-
-            return new TenantProvisioningResult(
-                (string) $existing->id,
-                (string) $existing->tenancy_db_name,
-                false,
-            );
-        }
 
         $this->phase = 'resource preparation';
         $tenant = $this->prepareTenant();
@@ -186,7 +181,7 @@ class TenantProvisioner {
         $this->runTenantMigrations($tenant, $server['connection']);
 
         $this->phase = 'tenant health check';
-        $this->checkHealth($tenant, $server['connection']);
+        $this->checkHealth($tenant, $this->restrictedConfiguration($tenant, $server['connection']));
 
         $this->phase = 'registry write';
         $this->registerTenant($tenant, $label);
@@ -195,6 +190,31 @@ class TenantProvisioner {
             (string) $tenant->id,
             (string) $tenant->tenancy_db_name,
             true,
+        );
+    }
+
+    /**
+     * Reuse a registered tenant only after checking its stored endpoint and health.
+     *
+     * @param  array<string, mixed>  $administrator
+     */
+    private function reuseExisting(
+        Tenant $tenant,
+        #[SensitiveParameter] array $administrator,
+    ): TenantProvisioningResult {
+        $this->phase = 'existing tenant health check';
+        $configuration = $this->restrictedConfiguration($tenant);
+
+        $this->phase = 'administrator connection';
+        $this->admin = $this->openConnection(self::ADMIN, $administrator)->getPdo();
+
+        $this->phase = 'existing tenant health check';
+        $this->checkHealth($tenant, $configuration);
+
+        return new TenantProvisioningResult(
+            (string) $tenant->id,
+            (string) $tenant->tenancy_db_name,
+            false,
         );
     }
 
@@ -216,7 +236,8 @@ class TenantProvisioner {
      * 4. FOR EACH step that throws, retain the first failure phase and append a warning.
      * 5. Return that phase, or null; no failed step prevents trying the remaining steps.
      */
-    private function finishAttempt(string $label, bool $failed): ?string {
+    private function finishAttempt(string $label, bool $failed): ?string
+    {
         $firstFailure = null;
         $steps = [
             'central restoration' => function (): void {
@@ -257,10 +278,11 @@ class TenantProvisioner {
      * Append the required safe message to this attempt's cleanup warning.
      * Keeps any earlier warning, separated by a space. Returns nothing.
      */
-    private function warn(string $message): void {
+    private function warn(string $message): void
+    {
         $this->cleanupWarning = $this->cleanupWarning === null
             ? $message
-            : $this->cleanupWarning . ' ' . $message;
+            : $this->cleanupWarning.' '.$message;
     }
 
     /**
@@ -271,7 +293,8 @@ class TenantProvisioner {
      * Otherwise stops with an input-validation error. Does not normalize the label
      * or change stored data.
      */
-    private function validateSubdomain(string $label): void {
+    private function validateSubdomain(string $label): void
+    {
         if (
             ! preg_match('/\A[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\z/', $label)
             || in_array($label, ['www', 'admin', 'api', 'mail', 'assets', 'vite'], true)
@@ -295,7 +318,8 @@ class TenantProvisioner {
      * 1. IF tenancy is active or the default connection is not central, STOP with an error.
      * 2. IF Laravel reports an active central transaction, STOP with an error.
      */
-    private function validateCentralContext(): void {
+    private function validateCentralContext(): void
+    {
         if (tenancy()->initialized || DB::getDefaultConnection() !== 'central') {
             throw new TenantProvisioningFailed('central context', 'Run this command from central context.');
         }
@@ -311,7 +335,8 @@ class TenantProvisioner {
      * does not delete resources, release locks or change the separate busy flag.
      * The caller must have finished the previous accepted attempt before resetting.
      */
-    private function resetState(): void {
+    private function resetState(): void
+    {
         $this->connections = [];
         $this->registrationStarted = false;
         $this->tenantId = null;
@@ -343,7 +368,8 @@ class TenantProvisioner {
      * 2. Wait for the provisioning lock associated with this label.
      * 3. Mark the lock as held only after the request succeeds.
      */
-    private function acquireLock(string $label): void {
+    private function acquireLock(string $label): void
+    {
         $this->lock = DB::connection('central')->getPdo();
 
         $statement = $this->lock->prepare(
@@ -368,7 +394,8 @@ class TenantProvisioner {
      * 2. IF unlock fails or reports no held lock, try closing central and STOP with an error.
      * 3. Always clear the local lock flag and session reference.
      */
-    private function releaseLock(string $label): void {
+    private function releaseLock(string $label): void
+    {
         try {
             if ($this->locked && $this->lock instanceof PDO) {
                 $statement = $this->lock->prepare(
@@ -395,7 +422,8 @@ class TenantProvisioner {
      *
      * @param  array<string, mixed>  $configuration
      */
-    private function openConnection(string $name, #[SensitiveParameter] array $configuration): Connection {
+    private function openConnection(string $name, #[SensitiveParameter] array $configuration): Connection
+    {
         $connection = DB::connectUsing($name, $configuration);
         $this->connections[$name] = true;
 
@@ -409,7 +437,8 @@ class TenantProvisioner {
     /**
      * Close only a connection registered by this attempt.
      */
-    private function closeConnection(string $name): void {
+    private function closeConnection(string $name): void
+    {
         if (isset($this->connections[$name])) {
             DB::purge($name);
             unset($this->connections[$name]);
@@ -419,7 +448,8 @@ class TenantProvisioner {
     /**
      * Read the central label registration while holding the central label lock.
      */
-    private function findExistingTenant(string $label): ?Tenant {
+    private function findExistingTenant(string $label): ?Tenant
+    {
         $domain = Domain::query()->where('domain', $label)->first();
 
         if ($domain === null) {
@@ -448,7 +478,8 @@ class TenantProvisioner {
      * 2. Derive database and login names from that UUID.
      * 3. Generate a random password and return the unsaved tenant carrying those values.
      */
-    private function prepareTenant(): Tenant {
+    private function prepareTenant(): Tenant
+    {
         $tenant = new Tenant;
         $tenant->server_id = $this->serverId;
         $tenant->id = (string) Str::uuid();
@@ -456,8 +487,8 @@ class TenantProvisioner {
 
         $suffix = str_replace('-', '', $tenant->id);
 
-        $this->database = 'cf_t_' . $suffix;
-        $this->role = 'cf_u_' . $suffix;
+        $this->database = 'cf_t_'.$suffix;
+        $this->role = 'cf_u_'.$suffix;
 
         $tenant->tenancy_db_name = $this->database;
         $tenant->tenancy_db_username = $this->role;
@@ -481,11 +512,12 @@ class TenantProvisioner {
      * 2. Create the restricted login; IF creation fails, STOP without claiming ownership.
      * 3. Record successful creation so failure cleanup may remove this login.
      */
-    private function createRole(Tenant $tenant): void {
+    private function createRole(Tenant $tenant): void
+    {
         $this->admin->exec(
-            'CREATE ROLE ' . $this->identifier($this->role)
-                . ' LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '
-                . $this->admin->quote($tenant->tenancy_db_password)
+            'CREATE ROLE '.$this->identifier($this->role)
+                .' LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '
+                .$this->admin->quote($tenant->tenancy_db_password)
         );
 
         $this->roleCreated = true;
@@ -504,11 +536,12 @@ class TenantProvisioner {
      * 2. Create the database; IF creation fails, STOP without claiming ownership.
      * 3. Record that this attempt created the database.
      */
-    private function createDatabase(): void {
+    private function createDatabase(): void
+    {
         $this->admin->exec(
-            'CREATE DATABASE ' . $this->identifier($this->database)
-                . ' OWNER ' . $this->identifier($this->role)
-                . " TEMPLATE template0 ENCODING 'UTF8'"
+            'CREATE DATABASE '.$this->identifier($this->database)
+                .' OWNER '.$this->identifier($this->role)
+                ." TEMPLATE template0 ENCODING 'UTF8'"
         );
 
         $this->databaseCreated = true;
@@ -520,10 +553,11 @@ class TenantProvisioner {
      * Returns nothing. Invalid names, missing database or denied permission causes an
      * error. Changes database access; does not change individual table permissions.
      */
-    private function restrictDatabaseAccess(): void {
+    private function restrictDatabaseAccess(): void
+    {
         $this->admin->exec(
-            'REVOKE ALL ON DATABASE ' . $this->identifier($this->database)
-                . ' FROM PUBLIC'
+            'REVOKE ALL ON DATABASE '.$this->identifier($this->database)
+                .' FROM PUBLIC'
         );
     }
 
@@ -532,7 +566,8 @@ class TenantProvisioner {
      *
      * @param  array<string, mixed>  $administrator
      */
-    private function enableVector(#[SensitiveParameter] array $administrator): void {
+    private function enableVector(#[SensitiveParameter] array $administrator): void
+    {
         $setup = $this->openConnection(self::SETUP, array_replace($administrator, [
             'database' => $this->database,
         ]));
@@ -549,7 +584,8 @@ class TenantProvisioner {
      *
      * @param  array<string, mixed>  $template
      */
-    private function runTenantMigrations(Tenant $tenant, array $template): void {
+    private function runTenantMigrations(Tenant $tenant, array $template): void
+    {
         try {
             $this->openConnection(
                 self::RESTRICTED,
@@ -605,7 +641,8 @@ class TenantProvisioner {
      * 2. Save the tenant and create its domain inside the central transaction.
      * 3. Mark registration confirmed only after the transaction returns successfully.
      */
-    private function registerTenant(Tenant $tenant, string $label): void {
+    private function registerTenant(Tenant $tenant, string $label): void
+    {
         $this->registrationStarted = true;
 
         DB::connection('central')->transaction(function () use ($tenant, $label): void {
@@ -620,11 +657,10 @@ class TenantProvisioner {
      * Check catalog permissions with the selected administrator and verify the
      * actual login, vector operation, and eligible migration history as the tenant.
      *
-     * @param  array<string, mixed>  $template
+     * @param  array<string, mixed>  $configuration
      */
-    private function checkHealth(Tenant $tenant, array $template): void {
-        $configuration = $this->restrictedConfiguration($tenant, $template);
-
+    private function checkHealth(Tenant $tenant, #[SensitiveParameter] array $configuration): void
+    {
         $this->checkDatabasePermissions(
             $this->admin,
             $configuration['database'],
@@ -640,12 +676,15 @@ class TenantProvisioner {
     }
 
     /**
-     * Combine the selected endpoint with credentials that match the tenant UUID.
+     * Validate provisioner-owned credential names and build restricted settings.
+     * A supplied template is the selected endpoint for a new tenant. A registered
+     * tenant uses the standard Stancl runtime configuration.
      *
-     * @param  array<string, mixed>  $template
+     * @param  array<string, mixed>|null  $template
      * @return array<string, mixed>
      */
-    private function restrictedConfiguration(Tenant $tenant, array $template): array {
+    private function restrictedConfiguration(Tenant $tenant, ?array $template = null): array
+    {
         if (! Str::isUuid($tenant->id)) {
             throw new RuntimeException('Invalid tenant identifier.');
         }
@@ -660,12 +699,16 @@ class TenantProvisioner {
         $password = $tenant->tenancy_db_password;
 
         if (
-            $database !== 'cf_t_' . $suffix
-            || $username !== 'cf_u_' . $suffix
+            $database !== 'cf_t_'.$suffix
+            || $username !== 'cf_u_'.$suffix
             || ! is_string($password)
             || $password === ''
         ) {
             throw new RuntimeException('Inconsistent tenant credentials.');
+        }
+
+        if ($template === null) {
+            return $tenant->database()->connection();
         }
 
         return array_replace($template, [
@@ -716,7 +759,8 @@ class TenantProvisioner {
      * and zero distance between identical vectors. Wrong login, missing vector support,
      * failed calculation or connection errors stop the check. Reads only; makes no repairs.
      */
-    private function checkTenantConnection(Connection $connection, string $username): void {
+    private function checkTenantConnection(Connection $connection, string $username): void
+    {
         $row = $connection->selectOne(
             "SELECT current_user, '[1,2,3]'::vector <-> '[1,2,3]'::vector AS distance"
         );
@@ -742,7 +786,8 @@ class TenantProvisioner {
      *
      * @throws RuntimeException If an eligible migration is not recorded as applied.
      */
-    private function checkPendingMigrations(Tenant $tenant, Connection $connection): void {
+    private function checkPendingMigrations(Tenant $tenant, Connection $connection): void
+    {
         $ran = $connection->table('migrations')
             ->pluck('migration')
             ->all();
@@ -778,7 +823,8 @@ class TenantProvisioner {
      *    preserving the login as well.
      * 6. IF the login is owned, drop it and clear its flag; on failure, keep the flag and warn.
      */
-    private function removeUnregisteredResources(): void {
+    private function removeUnregisteredResources(): void
+    {
         if ($this->registered || (! $this->databaseCreated && ! $this->roleCreated)) {
             return;
         }
@@ -815,7 +861,7 @@ class TenantProvisioner {
 
         if ($this->databaseCreated) {
             try {
-                $this->admin->exec('DROP DATABASE ' . $this->identifier($this->database));
+                $this->admin->exec('DROP DATABASE '.$this->identifier($this->database));
                 $this->databaseCreated = false;
             } catch (Throwable) {
                 $this->warnOwnedResources('Cleanup incomplete.');
@@ -826,7 +872,7 @@ class TenantProvisioner {
 
         if ($this->roleCreated) {
             try {
-                $this->admin->exec('DROP ROLE ' . $this->identifier($this->role));
+                $this->admin->exec('DROP ROLE '.$this->identifier($this->role));
                 $this->roleCreated = false;
             } catch (Throwable) {
                 $this->warnOwnedResources('Cleanup incomplete.');
@@ -840,31 +886,34 @@ class TenantProvisioner {
      * and login flags determine the names included; callers supply at least one owned
      * resource. Returns nothing and appends to cleanupWarning without deleting anything.
      */
-    private function warnOwnedResources(string $reason): void {
+    private function warnOwnedResources(string $reason): void
+    {
         $resources = [];
 
         if ($this->databaseCreated) {
-            $resources[] = 'database ' . $this->database;
+            $resources[] = 'database '.$this->database;
         }
 
         if ($this->roleCreated) {
-            $resources[] = 'role ' . $this->role;
+            $resources[] = 'role '.$this->role;
         }
 
-        $this->warn($reason . ' Inspect ' . implode(' and ', $resources) . ' on server ' . $this->serverId . '; do not delete unrelated resources.');
+        $this->warn($reason.' Inspect '.implode(' and ', $resources).' on server '.$this->serverId.'; do not delete unrelated resources.');
     }
 
     /**
      * Restore the central default after scoped migration execution.
      */
-    protected function restoreCentral(): void {
+    protected function restoreCentral(): void
+    {
         DB::setDefaultConnection('central');
     }
 
     /**
      * Release the selected server's administrator session after resource cleanup.
      */
-    private function closeAdministratorConnections(): void {
+    private function closeAdministratorConnections(): void
+    {
         try {
             $this->closeConnection(self::ADMIN);
         } finally {
@@ -878,11 +927,12 @@ class TenantProvisioner {
      * hexadecimal characters. Returns the name wrapped in double quotes, or stops
      * with an error if the format is invalid. Does not quote arbitrary SQL values.
      */
-    private function identifier(string $value): string {
+    private function identifier(string $value): string
+    {
         if (! preg_match('/\Acf_[tu]_[a-f0-9]{32}\z/', $value)) {
             throw new RuntimeException('Unexpected database identifier.');
         }
 
-        return '"' . $value . '"';
+        return '"'.$value.'"';
     }
 }

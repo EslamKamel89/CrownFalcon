@@ -13,13 +13,13 @@ class MigrateTenantsFresh extends Command
 
     protected $signature = 'tenants:migrate-fresh {--tenants=*} {--drop-views} {--step}';
 
-    protected $description = 'Drop all tables and re-run all eligible migrations for tenant(s)';
+    protected $description = 'Drop all tables and re-run eligible migrations for explicitly selected tenants';
 
     /**
      * Wipe each selected tenant database and rebuild it from eligible migrations.
      *
      * Input: no method arguments; tenant IDs, drop-views and step options come from
-     * this command. Empty tenant selection targets all registered tenants.
+     * this command. Supply at least one tenant ID with --tenants.
      * Output: zero on success, or the first nonzero wipe/migration status;
      * validation, connection and migration exceptions may propagate.
      *

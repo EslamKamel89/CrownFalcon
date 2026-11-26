@@ -864,7 +864,7 @@
     "summary": "Reserved Core settings responsibility."
   },
   "plugins/islamdev/core/src/Tenancy/Commands/Concerns/RunsTenantMigrations.php": {
-    "summary": "Shared tenant migration execution using validated eligible paths.",
+    "summary": "Runs eligible migrations for explicit tenant IDs using restricted connections on stored placement and restores the caller context.",
     "namespace": "IslamDev\\Core\\Tenancy\\Commands\\Concerns",
     "classes": [
       {
@@ -889,14 +889,14 @@
               }
             ],
             "returns": "int",
-            "summary": "Run the requested database action for each selected tenant. Stop when an action reports failure, while attempting to restore the caller's tenant and database connection after each action."
+            "summary": "Run each explicit tenant selection using its restricted connection and eligible paths, restoring caller context after each action."
           }
         ]
       }
     ]
   },
   "plugins/islamdev/core/src/Tenancy/Commands/MigrateTenants.php": {
-    "summary": "Stancl tenant migrate adapter using Core migration eligibility.",
+    "summary": "Migrates explicitly selected tenant databases with Core eligibility and scoped restricted connections.",
     "namespace": "IslamDev\\Core\\Tenancy\\Commands",
     "classes": [
       {
@@ -905,6 +905,12 @@
         "extends": "Migrate",
         "traits": [
           "RunsTenantMigrations"
+        ],
+        "properties": [
+          {
+            "name": "description",
+            "visibility": "protected"
+          }
         ],
         "methods": [
           {
@@ -918,7 +924,7 @@
     ]
   },
   "plugins/islamdev/core/src/Tenancy/Commands/MigrateTenantsFresh.php": {
-    "summary": "Stancl tenant fresh-migration adapter using Core migration eligibility.",
+    "summary": "Wipes and rebuilds explicitly selected tenant databases with Core eligibility and scoped restricted connections.",
     "namespace": "IslamDev\\Core\\Tenancy\\Commands",
     "classes": [
       {
@@ -950,7 +956,7 @@
     ]
   },
   "plugins/islamdev/core/src/Tenancy/Commands/RollbackTenantMigrations.php": {
-    "summary": "Stancl tenant rollback adapter using Core migration eligibility.",
+    "summary": "Rolls back explicitly selected tenant databases with Core eligibility and scoped restricted connections.",
     "namespace": "IslamDev\\Core\\Tenancy\\Commands",
     "classes": [
       {
@@ -959,6 +965,12 @@
         "extends": "Rollback",
         "traits": [
           "RunsTenantMigrations"
+        ],
+        "properties": [
+          {
+            "name": "description",
+            "visibility": "protected"
+          }
         ],
         "methods": [
           {
@@ -1478,7 +1490,7 @@
     ]
   },
   "plugins/islamdev/core/src/Tenancy/Services/TenantProvisioner.php": {
-    "summary": "Provisions tenants on resolved PostgreSQL servers under a central label lock, with scoped connections, atomic registration and conservative attempt-owned cleanup.",
+    "summary": "Provisions tenants under a central label lock and checks registered tenants through shared restricted runtime settings and a scoped administrator connection.",
     "namespace": "IslamDev\\Core\\Tenancy\\Services",
     "classes": [
       {
@@ -1622,6 +1634,22 @@
             ],
             "returns": "TenantProvisioningResult",
             "summary": "Lock and read central identity before selecting and opening the tenant server."
+          },
+          {
+            "name": "reuseExisting",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "tenant",
+                "type": "Tenant"
+              },
+              {
+                "name": "administrator",
+                "type": "array"
+              }
+            ],
+            "returns": "TenantProvisioningResult",
+            "summary": "Resolve and validate the registered tenant before opening its assigned administrator and restricted connections."
           },
           {
             "name": "finishAttempt",
@@ -1811,7 +1839,7 @@
                 "type": "Tenant"
               },
               {
-                "name": "template",
+                "name": "configuration",
                 "type": "array"
               }
             ],
@@ -1828,11 +1856,12 @@
               },
               {
                 "name": "template",
-                "type": "array"
+                "type": "?array",
+                "default": "null"
               }
             ],
             "returns": "array",
-            "summary": "Combine the selected endpoint with validated tenant credentials."
+            "summary": "Validate provisioner-owned credential names and use the shared runtime settings for registered tenants."
           },
           {
             "name": "checkDatabasePermissions",

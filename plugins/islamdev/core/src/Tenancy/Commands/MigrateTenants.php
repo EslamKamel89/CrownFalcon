@@ -12,10 +12,12 @@ class MigrateTenants extends Migrate
 {
     use RunsTenantMigrations;
 
+    protected $description = 'Run migrations for explicitly selected tenants';
+
     /**
      * Apply pending migrations from every directory eligible for the selected tenants.
      *
-     * Input: no method arguments; tenant IDs and migration options come from the command.
+     * Input: no method arguments; explicit tenant IDs and migration options come from the command.
      * Existing migration history, configuration and filesystem contents affect the result.
      * Output: a command exit code; ordinary migration exceptions propagate. A zero code
      * follows Laravel option semantics, so pretend or graceful mode does not prove that

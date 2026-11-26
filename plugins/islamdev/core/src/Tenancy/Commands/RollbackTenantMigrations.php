@@ -12,10 +12,12 @@ class RollbackTenantMigrations extends Rollback
 {
     use RunsTenantMigrations;
 
+    protected $description = 'Roll back migrations for explicitly selected tenants';
+
     /**
      * Reverse migrations using the selected tenants' complete eligible directory set.
      *
-     * Input: no method arguments; tenant IDs, batch/step and other options come from
+     * Input: no method arguments; explicit tenant IDs, batch/step and other options come from
      * the command. Available migration files and recorded history determine what can run.
      * Output: Laravel's exit status; validation or rollback exceptions may propagate.
      *
