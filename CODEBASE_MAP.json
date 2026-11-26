@@ -2144,6 +2144,9 @@
   "plugins/islamdev/core/tests/Feature/Tenancy/Routing/HostRoutingTest.php": {
     "summary": "Tests host routing."
   },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Routing/CrossServerRequestRoutingTest.php": {
+    "summary": "Exercises primary, secondary and central request reads and writes with a matching primary shadow, restricted login isolation, historical placement backfill, and failure without fallback."
+  },
   "plugins/islamdev/core/tests/Feature/Tenancy/Routing/RequestIsolationTest.php": {
     "summary": "Tests request isolation."
   },

@@ -1,9 +1,9 @@
 # Current Feature
 
 - **Active feature:** [Core foundation and access management](features/step-2-core-foundation-and-access-management/README.md).
-- **Current step:** [Step 38 — Test cross-server request routing](features/step-2-core-foundation-and-access-management/implementation.md#step-38--test-cross-server-request-routing) is unstarted.
-- **Last completed:** Step 37 — Route tenant request connections by placement, on 2026-11-26. The [completion record](features/step-2-core-foundation-and-access-management/implementation.md#step-37-completion-record) records the two-server request checks and regressions. Steps 37–38 remain open.
-- **Immediate objective:** Verify request routing, write isolation, and failed placement handling across both PostgreSQL servers.
+- **Current step:** [Step 39 — Route tenant maintenance through the assigned server](features/step-2-core-foundation-and-access-management/implementation.md#step-39--route-tenant-maintenance-through-the-assigned-server) is unstarted.
+- **Last completed:** Step 38 — Test cross-server request routing, on 2026-11-26. The [completion record](features/step-2-core-foundation-and-access-management/implementation.md#step-38-completion-record) records the regressions and lifecycle checks. Steps 37–38 form the nineteenth completed pair.
+- **Immediate objective:** Route tenant maintenance for explicitly selected tenants through their assigned PostgreSQL server and restore the caller’s context.
 
 Read this entry point first when starting feature work. Keep detailed scope, progress, decisions, and verification in the feature folder. An explicit user request to work on another feature takes precedence.
 
