@@ -2182,6 +2182,9 @@
   "plugins/islamdev/core/tests/Feature/Tenancy/Routing/TenantLivewireRoutingTest.php": {
     "summary": "Tests tenant livewire routing."
   },
+  "plugins/islamdev/core/tests/Feature/Tenancy/ServerAwareMaintenanceTest.php": {
+    "summary": "Verifies explicit tenant maintenance selection, assigned-server migration and health checks, eligible paths, privilege and placement failures without fallback, and caller context restoration."
+  },
   "plugins/islamdev/core/tests/Feature/Tenancy/TenantMigrationScopeTest.php": {
     "summary": "Tests tenant migration scope."
   },
