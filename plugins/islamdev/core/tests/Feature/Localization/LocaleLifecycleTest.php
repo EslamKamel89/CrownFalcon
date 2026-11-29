@@ -190,7 +190,7 @@ it('restores locale across tenant central and failed jobs in one real reused wor
             PHP_BINARY,
             base_path('plugins/islamdev/core/tests/Helpers/locale-worker.php'),
             $run,
-            '6',
+            implode(',', array_column($cases, 1)),
             'enabled',
         ], base_path(), ['APP_LOCALE' => $default, 'APP_FALLBACK_LOCALE' => $default], timeout: 60);
         $process->mustRun();
@@ -271,7 +271,7 @@ it('revalidates a queued recipient after its locale was disabled before worker e
             PHP_BINARY,
             base_path('plugins/islamdev/core/tests/Helpers/locale-worker.php'),
             $run,
-            '1',
+            'tenant',
             'disabled',
         ], base_path(), ['APP_LOCALE' => 'en', 'APP_FALLBACK_LOCALE' => 'en'], timeout: 60);
         $process->mustRun();

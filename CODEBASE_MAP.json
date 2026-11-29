@@ -166,7 +166,7 @@
     "summary": "Session storage and cookie configuration used by tenant isolation."
   },
   "config/tenancy.php": {
-    "summary": "Core tenant model and placement-aware database bootstrapper, Stancl isolation settings, and tenant migration parameters."
+    "summary": "Core tenant model, placement-aware database and queue bootstrappers, Stancl isolation settings, and tenant migration parameters."
   },
   "docker-compose.testing.yaml": {
     "summary": "Isolated serial test stack with two independent PostgreSQL clusters and shared application registry settings for the app, runner and both workers."
@@ -1048,6 +1048,40 @@
       }
     ]
   },
+  "plugins/islamdev/core/src/Tenancy/Bootstrappers/TenantQueueBootstrapper.php": {
+    "summary": "Starts named queue attempts from central context, delegates fresh tenant initialization to Stancl, and clears partial tenancy and cached tenant connections.",
+    "namespace": "IslamDev\\Core\\Tenancy\\Bootstrappers",
+    "classes": [
+      {
+        "name": "TenantQueueBootstrapper",
+        "kind": "class",
+        "final": true,
+        "extends": "QueueTenancyBootstrapper",
+        "methods": [
+          {
+            "name": "__constructStatic",
+            "visibility": "public",
+            "static": true,
+            "parameters": [{"name": "app", "type": "Application"}],
+            "returns": "void"
+          },
+          {
+            "name": "initializeTenancyForQueue",
+            "visibility": "protected",
+            "static": true,
+            "parameters": [{"name": "tenantId", "type": "mixed"}],
+            "returns": "void"
+          },
+          {
+            "name": "resetTenantContext",
+            "visibility": "public",
+            "static": true,
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
   "plugins/islamdev/core/src/Tenancy/Console/Commands/CreateLocalTenant.php": {
     "summary": "Local/testing tenant provisioning entry point that forwards an optional server ID to the shared service.",
     "namespace": "IslamDev\\Core\\Tenancy\\Console\\Commands",
@@ -1408,7 +1442,7 @@
     ]
   },
   "plugins/islamdev/core/src/Tenancy/Providers/TenancyServiceProvider.php": {
-    "summary": "Registers tenancy events and central/tenant queue context checks and cleanup.",
+    "summary": "Registers tenancy events and named queue payload checks, locale reset, and end-of-attempt context cleanup.",
     "namespace": "IslamDev\\Core\\Tenancy\\Providers",
     "classes": [
       {
@@ -2152,6 +2186,39 @@
   "plugins/islamdev/core/tests/Feature/Tenancy/Provisioning/ProvisioningFailureTest.php": {
     "summary": "Tests provisioning failure."
   },
+  "plugins/islamdev/core/tests/Feature/Tenancy/Queues/CrossServerWorkerReuseTest.php": {
+    "summary": "Verifies cross-server and central Redis job reuse, localized failure recovery, exact database writes, connection teardown, and central failed-job and batch bookkeeping.",
+    "functions": [
+      {
+        "name": "step42ProvisionTenant",
+        "parameters": [
+          {
+            "name": "fixtures",
+            "type": "TenantFixtures"
+          },
+          {
+            "name": "server",
+            "type": "string"
+          }
+        ],
+        "returns": "Tenant"
+      },
+      {
+        "name": "step42ConnectToTenant",
+        "parameters": [
+          {
+            "name": "tenant",
+            "type": "Tenant"
+          },
+          {
+            "name": "server",
+            "type": "string"
+          }
+        ],
+        "returns": "PDO"
+      }
+    ]
+  },
   "plugins/islamdev/core/tests/Feature/Tenancy/Queues/QueueFailureTest.php": {
     "summary": "Tests queue failure."
   },
@@ -2223,6 +2290,31 @@
   },
   "plugins/islamdev/core/tests/Helpers/ArchivedQueuePayload.php": {
     "summary": "Loads archived serialized payloads for queue compatibility verification."
+  },
+  "plugins/islamdev/core/tests/Helpers/CrossServerQueueProbeJob.php": {
+    "summary": "Extends the locale probe with real batch participation, tenant read and write connections, and destination writes that capture the executing database and login.",
+    "namespace": "IslamDev\\Core\\Tests\\Helpers",
+    "classes": [
+      {
+        "name": "CrossServerQueueProbeJob",
+        "kind": "class",
+        "final": true,
+        "extends": "LocaleLifecycleProbeJob",
+        "methods": [
+          {
+            "name": "handle",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "locales",
+                "type": "LocaleContext"
+              }
+            ],
+            "returns": "void"
+          }
+        ]
+      }
+    ]
   },
   "plugins/islamdev/core/tests/Helpers/TenantFixtures.php": {
     "summary": "Tracks owned tenant fixtures by testing server and PostgreSQL cluster identity, then removes resources on that cluster and the matching central registration.",
@@ -2300,7 +2392,7 @@
     "summary": "Captures legacy serialized queue fixtures for compatibility testing."
   },
   "plugins/islamdev/core/tests/Helpers/locale-worker.php": {
-    "summary": "Worker helper for locale lifecycle checks."
+    "summary": "Processes jobs on their named connections in one reused worker process and records job identity, locale restoration, and tenant database teardown."
   },
   "plugins/islamdev/core/tests/Helpers/queue-worker.php": {
     "summary": "Bounded worker helper for real queue lifecycle checks."

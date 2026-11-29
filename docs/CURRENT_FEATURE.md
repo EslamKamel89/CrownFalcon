@@ -1,9 +1,9 @@
 # Current Feature
 
 - **Active feature:** [Core foundation and access management](features/step-2-core-foundation-and-access-management/README.md).
-- **Current step:** [Step 41 — Switch server context safely in reused workers](features/step-2-core-foundation-and-access-management/implementation.md#step-41--switch-server-context-safely-in-reused-workers) is unstarted.
-- **Last completed:** Step 40 — Test server-aware maintenance operations, on 2026-11-26. The [completion record](features/step-2-core-foundation-and-access-management/implementation.md#step-40-completion-record) records the regressions and lifecycle checks. Steps 39–40 form the twentieth completed pair.
-- **Immediate objective:** Resolve the assigned server for each tenant job and restore worker context after successful and failed jobs.
+- **Current step:** [Step 43 — Handle unavailable database servers predictably](features/step-2-core-foundation-and-access-management/implementation.md#step-43--handle-unavailable-database-servers-predictably) is unstarted.
+- **Last completed:** Step 42 — Test cross-server worker reuse, on 2026-11-29. The [completion record](features/step-2-core-foundation-and-access-management/implementation.md#step-42-completion-record) records the regressions and lifecycle checks. Steps 41–42 form the twenty-first completed pair.
+- **Immediate objective:** Provide bounded failures for unavailable or invalid assigned servers, clear failed connections, and preserve placement for explicit retries.
 
 Read this entry point first when starting feature work. Keep detailed scope, progress, decisions, and verification in the feature folder. An explicit user request to work on another feature takes precedence.
 
