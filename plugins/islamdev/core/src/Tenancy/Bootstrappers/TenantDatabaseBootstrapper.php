@@ -3,7 +3,9 @@
 namespace IslamDev\Core\Tenancy\Bootstrappers;
 
 use Illuminate\Database\DatabaseManager as LaravelDatabaseManager;
+use IslamDev\Core\Tenancy\Services\TenantDatabaseUnavailable;
 use LogicException;
+use PDOException;
 use SensitiveParameter;
 use Stancl\Tenancy\Contracts\TenancyBootstrapper;
 use Stancl\Tenancy\Contracts\Tenant;
@@ -24,7 +26,14 @@ final class TenantDatabaseBootstrapper implements TenancyBootstrapper
         }
 
         $this->purgeTenantConnectionVariants();
-        $this->tenancyDatabase->connectToTenant($tenant);
+        try {
+            $this->tenancyDatabase->connectToTenant($tenant);
+            $this->database->connection('tenant')->getPdo();
+        } catch (LogicException|PDOException) {
+            $this->revert();
+
+            throw new TenantDatabaseUnavailable;
+        }
     }
 
     public function revert(): void

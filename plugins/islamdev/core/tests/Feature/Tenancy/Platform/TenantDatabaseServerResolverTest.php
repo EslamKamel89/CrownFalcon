@@ -46,6 +46,7 @@ it('returns exactly the selected server with a credential-free tenant template',
     $template = [
         'driver' => 'pgsql', 'url' => null, 'host' => $host, 'port' => $port,
         'charset' => 'utf8', 'prefix' => '', 'search_path' => 'public', 'sslmode' => 'require',
+        'options' => [PDO::ATTR_TIMEOUT => 5],
     ];
     expect($result)->toBe([
         'id' => $expectedId,
@@ -53,6 +54,7 @@ it('returns exactly the selected server with a credential-free tenant template',
         'administrator' => [
             'driver' => 'pgsql', 'url' => null, 'host' => $host, 'port' => $port,
             'charset' => 'utf8', 'prefix' => '', 'search_path' => 'public', 'sslmode' => 'require',
+            'options' => [PDO::ATTR_TIMEOUT => 5],
             'database' => 'postgres', 'username' => $username, 'password' => $password,
         ],
     ]);

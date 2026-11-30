@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Testing\TestResponse;
 use IslamDev\Core\Tenancy\Models\Tenant;
+use IslamDev\Core\Tenancy\Services\TenantDatabaseUnavailable;
 use IslamDev\Core\Tests\Fixtures\RoutingPackage\src\RoutingFixtureProvider;
 use IslamDev\Core\Tests\Helpers\RequestProbe;
 use PHPUnit\Framework\Assert;
@@ -132,12 +133,12 @@ $visit(RequestProbe::url('/admin/login', $a))->assertNotFound();
 $original = $a->tenancy_db_password;
 Exceptions::fake();
 try {
-    foreach (['' => LogicException::class, 'step20-invalid-password' => PDOException::class] as $password => $exception) {
+    foreach (['', 'step20-invalid-password'] as $password) {
         DB::connection('central')->table('tenants')->where('id', $a->id)->update(['tenancy_db_password' => $password]);
         config(['step20.controller_entered' => false]);
         $visit(RequestProbe::url('/__step20/context', $a))->assertInternalServerError();
         Assert::assertFalse(config('step20.controller_entered'));
-        Exceptions::assertReported($exception);
+        Exceptions::assertReported(TenantDatabaseUnavailable::class);
         $visit(RequestProbe::url('/__step20/context', $b))->assertOk()
             ->assertJsonPath('tenant', $b->id)->assertJsonPath('database', $b->tenancy_db_name);
         $visit(RequestProbe::url('/__step20/context'))->assertOk()

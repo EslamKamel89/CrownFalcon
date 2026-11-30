@@ -984,7 +984,7 @@
     ]
   },
   "plugins/islamdev/core/src/Tenancy/Bootstrappers/TenantDatabaseBootstrapper.php": {
-    "summary": "Switches Laravel to the assigned tenant database through Stancl and purges tenant connection variants on entry and exit.",
+    "summary": "Opens the assigned tenant connection during initialization and purges tenant connections on failure and teardown.",
     "namespace": "IslamDev\\Core\\Tenancy\\Bootstrappers",
     "classes": [
       {
@@ -1108,7 +1108,7 @@
     ]
   },
   "plugins/islamdev/core/src/Tenancy/Http/Middleware/HandleTenantRequests.php": {
-    "summary": "Validates platform/tenant hosts and route boundaries; restores tenant, session, auth, and locale state.",
+    "summary": "Routes and isolates tenant requests and renders a fixed response when tenant database initialization fails.",
     "namespace": "IslamDev\\Core\\Tenancy\\Http\\Middleware",
     "classes": [
       {
@@ -1466,6 +1466,24 @@
   },
   "plugins/islamdev/core/src/Tenancy/README.md": {
     "summary": "Tenancy ownership boundary."
+  },
+  "plugins/islamdev/core/src/Tenancy/Services/TenantDatabaseUnavailable.php": {
+    "summary": "Carries a caller-safe failure for connection or configuration errors during assigned tenant database initialization.",
+    "namespace": "IslamDev\\Core\\Tenancy\\Services",
+    "classes": [
+      {
+        "name": "TenantDatabaseUnavailable",
+        "kind": "class",
+        "final": true,
+        "extends": "RuntimeException",
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public"
+          }
+        ]
+      }
+    ]
   },
   "plugins/islamdev/core/src/Tenancy/Services/TenantMigrationPaths.php": {
     "summary": "Validates per-operation eligible migration directories and rejects central paths or duplicate migration names.",
@@ -2291,6 +2309,9 @@
   "plugins/islamdev/core/tests/Helpers/ArchivedQueuePayload.php": {
     "summary": "Loads archived serialized payloads for queue compatibility verification."
   },
+  "plugins/islamdev/core/tests/Helpers/core-routing-boot.php": {
+    "summary": "Runs isolated Core boot and routing checks in a separate Laravel process, including safe tenant database failures and request recovery."
+  },
   "plugins/islamdev/core/tests/Helpers/CrossServerQueueProbeJob.php": {
     "summary": "Extends the locale probe with real batch participation, tenant read and write connections, and destination writes that capture the executing database and login.",
     "namespace": "IslamDev\\Core\\Tests\\Helpers",
@@ -2441,6 +2462,141 @@
   },
   "tests/Pest.php": {
     "summary": "Binds root and Core feature directories to their test cases."
+  },
+  "tests/Support/check-tenant-server-outage.php": {
+    "summary": "Runs guarded tenant provisioning, HTTP, maintenance, and real queue outage phases and verifies database writes and recovery across the two PostgreSQL clusters.",
+    "functions": [
+      {
+        "name": "outageCreate",
+        "parameters": [
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "server",
+            "type": "string"
+          }
+        ],
+        "returns": "int"
+      },
+      {
+        "name": "outageTenant",
+        "parameters": [
+          {
+            "name": "label",
+            "type": "string"
+          }
+        ],
+        "returns": "Tenant"
+      },
+      {
+        "name": "outageConnect",
+        "parameters": [
+          {
+            "name": "tenant",
+            "type": "Tenant"
+          },
+          {
+            "name": "server",
+            "type": "string"
+          }
+        ],
+        "returns": "PDO"
+      },
+      {
+        "name": "outageRequest",
+        "parameters": [
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "tenant",
+            "type": "Tenant"
+          }
+        ],
+        "returns": "void"
+      },
+      {
+        "name": "outageDispatch",
+        "parameters": [
+          {
+            "name": "tenant",
+            "type": "Tenant"
+          },
+          {
+            "name": "queue",
+            "type": "string"
+          },
+          {
+            "name": "sequence",
+            "type": "int"
+          }
+        ],
+        "returns": "void"
+      },
+      {
+        "name": "outageAttempts",
+        "parameters": [
+          {
+            "name": "journal",
+            "type": "string"
+          }
+        ],
+        "returns": "array"
+      },
+      {
+        "name": "outageAssertWrites",
+        "parameters": [
+          {
+            "name": "connection",
+            "type": "PDO"
+          },
+          {
+            "name": "table",
+            "type": "string"
+          },
+          {
+            "name": "expected",
+            "type": "array"
+          },
+          {
+            "name": "tenant",
+            "type": "?Tenant",
+            "default": "null"
+          }
+        ],
+        "returns": "void"
+      },
+      {
+        "name": "outageMigrate",
+        "parameters": [
+          {
+            "name": "tenant",
+            "type": "Tenant"
+          }
+        ],
+        "returns": "int"
+      },
+      {
+        "name": "outageHasMigration",
+        "parameters": [
+          {
+            "name": "connection",
+            "type": "PDO"
+          },
+          {
+            "name": "identity",
+            "type": "string"
+          }
+        ],
+        "returns": "bool"
+      }
+    ]
+  },
+  "tests/Support/check-tenant-server-outage.sh": {
+    "summary": "Orchestrates secondary shutdown and recovery around one live worker and removes the disposable two-server Compose project."
   },
   "tests/Support/NginxProbe.php": {
     "summary": "Real Nginx boundary test helper."
@@ -2654,7 +2810,7 @@
     ]
   },
   "plugins/islamdev/core/src/Tenancy/Services/TenantDatabaseServerResolver.php": {
-    "summary": "Validates all configured PostgreSQL servers and resolves one explicit/default ID without fallback, connections or credential disclosure in errors.",
+    "summary": "Validates configured PostgreSQL servers and returns assigned endpoint and administrator settings with a bounded connection timeout.",
     "namespace": "IslamDev\\Core\\Tenancy\\Services",
     "classes": [
       {

@@ -3,6 +3,7 @@
 namespace IslamDev\Core\Tenancy\Services;
 
 use InvalidArgumentException;
+use PDO;
 use SensitiveParameter;
 
 final class TenantDatabaseServerResolver
@@ -25,8 +26,8 @@ final class TenantDatabaseServerResolver
      *
      * @return array{
      *     id: string,
-     *     connection: array{driver: string, url: null, host: string, port: int, charset: string, prefix: string, search_path: string, sslmode: string},
-     *     administrator: array{driver: string, url: null, host: string, port: int, charset: string, prefix: string, search_path: string, sslmode: string, database: string, username: string, password: string}
+     *     connection: array{driver: string, url: null, host: string, port: int, charset: string, prefix: string, search_path: string, sslmode: string, options: array<int, int>},
+     *     administrator: array{driver: string, url: null, host: string, port: int, charset: string, prefix: string, search_path: string, sslmode: string, options: array<int, int>, database: string, username: string, password: string}
      * }
      *
      * @throws InvalidArgumentException With caller-safe text, without configuration values.
@@ -159,6 +160,7 @@ final class TenantDatabaseServerResolver
             'search_path' => 'public',
             // Preserve the configured SSL policy after checking that it is supported.
             'sslmode' => $definition['sslmode'],
+            'options' => [PDO::ATTR_TIMEOUT => 5],
         ];
 
         // Return the stable identity and keep tenant and administrator settings in separate sections.

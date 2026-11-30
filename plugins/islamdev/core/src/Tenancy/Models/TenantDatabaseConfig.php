@@ -27,6 +27,7 @@ final class TenantDatabaseConfig extends DatabaseConfig
      *     prefix: string,
      *     search_path: string,
      *     sslmode: string,
+     *     options: array<int, int>,
      *     database: string,
      *     username: string,
      *     password: string

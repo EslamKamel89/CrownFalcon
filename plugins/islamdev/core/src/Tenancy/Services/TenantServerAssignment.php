@@ -70,7 +70,7 @@ final class TenantServerAssignment
         }
 
         foreach ($expected as $key => $value) {
-            if ($key === 'url') {
+            if (in_array($key, ['url', 'options'], true)) {
                 continue;
             }
 

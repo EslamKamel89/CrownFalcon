@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use IslamDev\Core\Tenancy\Models\Tenant;
+use IslamDev\Core\Tenancy\Services\TenantDatabaseUnavailable;
 use IslamDev\Core\Tests\Helpers\ProvisioningProbe;
 use IslamDev\Core\Tests\Helpers\RequestProbe;
 use IslamDev\Core\Tests\Helpers\TenantFixtures;
@@ -236,7 +237,6 @@ it('routes a historical primary tenant after placement backfill with a secondary
 
 it('fails a bad secondary assignment before dispatch without opening an alternate connection', function (
     string $fault,
-    string $exception,
     array $expectedConnections,
 ) {
     $tenant = step38Tenant($this->tenantFixtures, 'secondary');
@@ -269,8 +269,9 @@ it('fails a bad secondary assignment before dispatch without opening an alternat
 
     try {
         config(['tenant_servers' => $broken, 'step38.controller_entered' => false]);
-        $this->getJson($url)->assertInternalServerError();
-        Exceptions::assertReported($exception);
+        $this->getJson($url)->assertInternalServerError()
+            ->assertExactJson(['message' => 'The assigned tenant database is unavailable.']);
+        Exceptions::assertReported(TenantDatabaseUnavailable::class);
         expect(config('step38.controller_entered'))->toBeFalse();
         expect($connections)->toBe($expectedConnections);
         step38AssertCentral();
@@ -281,7 +282,7 @@ it('fails a bad secondary assignment before dispatch without opening an alternat
     $this->getJson($url)->assertOk()->assertJsonPath('before', 'recovered');
     step38AssertCentral();
 })->with([
-    'unknown server' => ['unknown', InvalidArgumentException::class, []],
-    'invalid endpoint' => ['invalid', InvalidArgumentException::class, []],
-    'unavailable endpoint' => ['unavailable', PDOException::class, [['tenant', '127.0.0.1', 1]]],
+    'unknown server' => ['unknown', []],
+    'invalid endpoint' => ['invalid', []],
+    'unavailable endpoint' => ['unavailable', [['tenant', '127.0.0.1', 1]]],
 ]);

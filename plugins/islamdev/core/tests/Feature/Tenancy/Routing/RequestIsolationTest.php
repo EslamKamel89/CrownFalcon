@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Exceptions;
+use IslamDev\Core\Tenancy\Services\TenantDatabaseUnavailable;
 use IslamDev\Core\Tests\Helpers\RequestProbe as Probe;
 
 it('isolates consecutive A B and platform requests in the same application', function () {
@@ -63,9 +64,7 @@ it('fails before the controller on broken tenant credentials and recovers for th
         config(['step9.controller_entered' => false]);
         $this->getJson(Probe::url('/__step9/context', $broken))->assertInternalServerError();
         expect(config('step9.controller_entered'))->toBeFalse();
-        Exceptions::assertReported(
-            $password === '' ? LogicException::class : PDOException::class
-        );
+        Exceptions::assertReported(TenantDatabaseUnavailable::class);
         Probe::assertCentral();
         $this->getJson(Probe::url('/__step9/context', $healthy))->assertOk()->assertJsonPath('marker', 'healthy');
         Probe::assertCentral();

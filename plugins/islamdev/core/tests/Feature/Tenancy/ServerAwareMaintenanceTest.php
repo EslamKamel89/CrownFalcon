@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use IslamDev\Core\Tenancy\Models\Tenant;
+use IslamDev\Core\Tenancy\Services\TenantDatabaseUnavailable;
 use IslamDev\Core\Tenancy\Services\TenantProvisioner;
 use IslamDev\Core\Tenancy\Services\TenantProvisioningFailed;
 use IslamDev\Core\Tests\Helpers\ProvisioningProbe;
@@ -244,9 +245,13 @@ it('refuses failed maintenance without fallback and restores the caller', functi
             }
         });
 
-        $expectedException = $fault === 'unknown' ? InvalidArgumentException::class : PDOException::class;
-        $message = $fault === 'unknown' ? 'Tenant database server is not configured.' : 'permission denied for database';
-        expect(fn () => $probe->command('tenants:migrate', $secondary))->toThrow($expectedException, $message);
+        expect(fn () => $probe->command('tenants:migrate', $secondary))
+            ->toThrow(TenantDatabaseUnavailable::class, 'The assigned tenant database is unavailable.');
+
+        if ($caller !== null) {
+            $restored = array_pop($opened);
+            expect($restored?->getConfig('database'))->toBe($caller->tenancy_db_name);
+        }
 
         expect(array_map(static fn (Connection $connection): string => $connection->getName(), $opened))
             ->toBe($fault === 'unknown' ? [] : ['tenant']);

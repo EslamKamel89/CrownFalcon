@@ -6,9 +6,9 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use IslamDev\Core\Localization\Services\LocaleContext;
+use IslamDev\Core\Tenancy\Services\TenantDatabaseUnavailable;
 use Stancl\Tenancy\Contracts\TenantCouldNotBeIdentifiedException;
 use Stancl\Tenancy\Middleware\InitializeTenancyBySubdomain;
 use Stancl\Tenancy\Resolvers\DomainTenantResolver;
@@ -55,13 +55,18 @@ class HandleTenantRequests
 
             return app(InitializeTenancyBySubdomain::class)->handle(
                 $request,
-                function (Request $request) use ($next): Response {
-                    // Open the connection now so even a page without queries fails on broken credentials.
-                    DB::connection('tenant')->getPdo();
-
-                    return $next($request);
-                },
+                $next,
             );
+        } catch (TenantDatabaseUnavailable $exception) {
+            report($exception);
+
+            if ($request->is('api/*') || $request->expectsJson()) {
+                return response()->json(['message' => $exception->getMessage()], 500);
+            }
+
+            return response($exception->getMessage(), 500, [
+                'Content-Type' => 'text/plain; charset=utf-8',
+            ]);
         } catch (TenantCouldNotBeIdentifiedException) {
             return $this->notFound();
         } finally {
