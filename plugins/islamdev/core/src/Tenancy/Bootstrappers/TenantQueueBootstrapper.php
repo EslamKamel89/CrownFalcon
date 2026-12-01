@@ -7,37 +7,38 @@ namespace IslamDev\Core\Tenancy\Bootstrappers;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Queue\Events\JobProcessing;
+use Illuminate\Support\Facades\Event;
 use LogicException;
 use Stancl\Tenancy\Bootstrappers\QueueTenancyBootstrapper;
 use Throwable;
 
-final class TenantQueueBootstrapper extends QueueTenancyBootstrapper
-{
-    public static function __constructStatic(Application $app): void
-    {
-        $app->make(Dispatcher::class)->listen(JobProcessing::class, static function (JobProcessing $event): void {
-            if (! in_array($event->connectionName, ['central', 'tenant'], true)) {
-                return;
+final class TenantQueueBootstrapper extends QueueTenancyBootstrapper {
+    public static function __constructStatic(Application $app): void {
+        Event::listen(
+            JobProcessing::class,
+            static function (JobProcessing $event): void {
+                if (! in_array($event->connectionName, ['central', 'tenant'], true)) {
+                    return;
+                }
+
+                self::resetTenantContext();
+
+                $tenantId = $event->job->payload()['tenant_id'] ?? null;
+
+                if ($event->connectionName === 'central' && $tenantId !== null) {
+                    throw new LogicException('A central queue job cannot carry a tenant identifier.');
+                }
+
+                if ($event->connectionName === 'tenant' && ! $tenantId) {
+                    throw new LogicException('A tenant queue job must have a resolvable tenant.');
+                }
             }
-
-            self::resetTenantContext();
-
-            $tenantId = $event->job->payload()['tenant_id'] ?? null;
-
-            if ($event->connectionName === 'central' && $tenantId !== null) {
-                throw new LogicException('A central queue job cannot carry a tenant identifier.');
-            }
-
-            if ($event->connectionName === 'tenant' && ! $tenantId) {
-                throw new LogicException('A tenant queue job must have a resolvable tenant.');
-            }
-        });
+        );
 
         parent::__constructStatic($app);
     }
 
-    protected static function initializeTenancyForQueue(mixed $tenantId): void
-    {
+    protected static function initializeTenancyForQueue(mixed $tenantId): void {
         try {
             parent::initializeTenancyForQueue($tenantId);
         } catch (Throwable $exception) {
@@ -47,8 +48,7 @@ final class TenantQueueBootstrapper extends QueueTenancyBootstrapper
         }
     }
 
-    public static function resetTenantContext(): void
-    {
+    public static function resetTenantContext(): void {
         $tenancy = tenancy();
 
         try {
