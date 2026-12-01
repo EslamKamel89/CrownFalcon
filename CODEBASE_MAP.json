@@ -2395,6 +2395,39 @@
   "plugins/islamdev/core/tests/Feature/Tenancy/ServerAwareMaintenanceTest.php": {
     "summary": "Verifies explicit tenant maintenance selection, assigned-server migration and health checks, eligible paths, privilege and placement failures without fallback, and caller context restoration."
   },
+  "plugins/islamdev/core/tests/Feature/Tenancy/TenantAuthenticationMigrationTest.php": {
+    "summary": "Verifies fresh and repeatable tenant authentication migrations on primary and secondary PostgreSQL, preserved historical data, and independent shared User identities and locale preferences.",
+    "functions": [
+      {
+        "name": "step48Provision",
+        "parameters": [
+          {
+            "name": "fixtures",
+            "type": "TenantFixtures"
+          },
+          {
+            "name": "server",
+            "type": "string"
+          }
+        ],
+        "returns": "Tenant"
+      },
+      {
+        "name": "step48Within",
+        "parameters": [
+          {
+            "name": "tenant",
+            "type": "Tenant"
+          },
+          {
+            "name": "callback",
+            "type": "Closure"
+          }
+        ],
+        "returns": "mixed"
+      }
+    ]
+  },
   "plugins/islamdev/core/tests/Feature/Tenancy/TenantMigrationScopeTest.php": {
     "summary": "Tests tenant migration scope."
   },
