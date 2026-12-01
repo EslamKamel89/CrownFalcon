@@ -2215,6 +2215,9 @@
   "plugins/islamdev/core/tests/Feature/PackageLoading/CoreServiceProviderTest.php": {
     "summary": "Tests core service provider."
   },
+  "plugins/islamdev/core/tests/Feature/Security/Models/UserTest.php": {
+    "summary": "Tests shared Core User authentication and factory binding, active default connection resolution, historical authorization pivots, and legacy PHP object and queue model restoration."
+  },
   "plugins/islamdev/core/tests/Feature/Tenancy/CentralMigrationCompatibilityTest.php": {
     "summary": "Tests central migration compatibility."
   },
