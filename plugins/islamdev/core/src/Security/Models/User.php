@@ -6,9 +6,12 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Validation\ValidationException;
+use IslamDev\Core\Localization\Services\LocaleResolver;
 use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable(['name', 'email', 'password'])]
@@ -25,6 +28,32 @@ class User extends Authenticatable
     public function getMorphClass(): string
     {
         return 'App\Models\User';
+    }
+
+    /**
+     * Validate explicit writes while preserving historical values on hydration.
+     *
+     * @return Attribute<string|null, mixed>
+     */
+    protected function language(): Attribute
+    {
+        return Attribute::make(
+            set: function (mixed $value): ?string {
+                if ($value === null) {
+                    return null;
+                }
+
+                $locale = app(LocaleResolver::class)->supported($value, config('app.supported_locales'));
+
+                if ($locale === null) {
+                    throw ValidationException::withMessages(['language' => [__('validation.in', [
+                        'attribute' => 'language',
+                    ])]]);
+                }
+
+                return $locale;
+            },
+        );
     }
 
     /**

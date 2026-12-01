@@ -130,9 +130,10 @@ $options = $mode === 'upgrade' ? ['--path' => [$historicalPath], '--realpath' =>
 core16Migrate($options);
 
 $placementMigration = '2026_11_22_000031_add_server_assignment_to_tenants_table';
+$languageMigration = '2026_12_01_000032_add_language_to_central_users_table';
 $expectedMigrations = $mode === 'upgrade'
     ? CentralMigrationProbe::MIGRATIONS
-    : [...CentralMigrationProbe::MIGRATIONS, $placementMigration];
+    : [...CentralMigrationProbe::MIGRATIONS, $placementMigration, $languageMigration];
 Assert::assertSame($expectedMigrations, DB::connection('central')->table('migrations')->orderBy('migration')->pluck('migration')->all());
 Assert::assertSame($expectedMigrations, array_column($started, 'name'));
 $expectedPath = realpath($mode === 'upgrade' ? $historicalPath : CoreServiceProvider::centralMigrationPath());
@@ -164,7 +165,7 @@ if ($mode === 'fresh') {
     if ($mode === 'upgrade') {
         $started = [];
         core16Migrate();
-        Assert::assertSame([$placementMigration], array_column($started, 'name'));
+        Assert::assertSame([$placementMigration, $languageMigration], array_column($started, 'name'));
         Assert::assertSame('up', $started[0]['method']);
         Assert::assertSame(realpath(CoreServiceProvider::centralMigrationPath()), dirname($started[0]['file']));
         Assert::assertSame('primary', DB::connection('central')->table('tenants')->where('id', 'pre-core-tenant')->value('server_id'));
@@ -184,7 +185,24 @@ if ($mode === 'fresh') {
         $historical['rows']['migrations'] = array_values(array_filter(
             $historical['rows']['migrations'], fn (array $row): bool => $row['migration'] !== $placementMigration,
         ));
-        Assert::assertSame($before, $historical, 'Historical schema/data changed beyond the placement addition.');
+        $languageHistory = $after['rows']['migrations'];
+        $languageHistory = array_values(array_filter(
+            $languageHistory, fn (array $row): bool => $row['migration'] === $languageMigration,
+        ));
+        Assert::assertCount(1, $languageHistory);
+        Assert::assertSame(2, (int) $languageHistory[0]['batch']);
+        $historical['rows']['migrations'] = array_values(array_filter(
+            $historical['rows']['migrations'], fn (array $row): bool => $row['migration'] !== $languageMigration,
+        ));
+        Assert::assertContains('language', $historical['columns']['users']);
+        $historical['columns']['users'] = array_values(array_diff($historical['columns']['users'], ['language']));
+        foreach ($historical['rows']['users'] as &$userRow) {
+            Assert::assertArrayHasKey('language', $userRow);
+            Assert::assertNull($userRow['language']);
+            unset($userRow['language']);
+        }
+        unset($userRow);
+        Assert::assertSame($before, $historical, 'Historical schema/data changed beyond the placement and language additions.');
         $started = [];
         core16Migrate();
         Assert::assertSame([], $started);

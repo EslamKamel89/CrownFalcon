@@ -56,6 +56,8 @@ it('executes distinguishable central and eligible tenant migrations only on thei
         expect($probe->hasTable($tenant, 'excluded'))->toBeFalse();
         expect($probe->hasTable($tenant, 'central'))->toBeFalse();
         expect(array_column($probe->history($tenant), 'migration'))->toBe([
+            '2026_12_01_000001_create_tenant_users_table',
+            '2026_12_01_000002_add_language_to_tenant_users_table',
             $probe->identity('core'), $probe->identity('extra'),
         ]);
         expect($probe->snapshotConnection($central))->toBe($centralBefore);

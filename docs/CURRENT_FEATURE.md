@@ -1,9 +1,9 @@
 # Current Feature
 
 - **Active feature:** [Core foundation and access management](features/step-2-core-foundation-and-access-management/README.md).
-- **Current step:** [Step 47 — Add tenant authentication schema](features/step-2-core-foundation-and-access-management/implementation.md#step-47--add-tenant-authentication-schema) is unstarted.
-- **Last completed:** Step 46 — Test shared User model compatibility, on 2026-12-01. The [completion record](features/step-2-core-foundation-and-access-management/implementation.md#step-46-completion-record) closes the Steps 45–46 pair.
-- **Immediate objective:** Add the tenant authentication schema and scoped central and tenant locale preference migrations. Use the eligible migration paths to upgrade existing tenants on their assigned servers.
+- **Current step:** [Step 48 — Test tenant authentication migrations](features/step-2-core-foundation-and-access-management/implementation.md#step-48--test-tenant-authentication-migrations) is unstarted.
+- **Last completed:** Step 47 — Add tenant authentication schema, on 2026-12-01. The [completion record](features/step-2-core-foundation-and-access-management/implementation.md#step-47-completion-record) records the two-server and regression checks. The Steps 47–48 pair remains open.
+- **Immediate objective:** Add permanent coverage for fresh and upgraded tenant user schemas on both assigned servers, scoped locale preferences, and shared User model and factory behavior.
 
 Read this entry point first when starting feature work. Keep detailed scope, progress, decisions, and verification in the feature folder. An explicit user request to work on another feature takes precedence.
 

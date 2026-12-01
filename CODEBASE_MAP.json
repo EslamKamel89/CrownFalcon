@@ -308,6 +308,78 @@
   "plugins/islamdev/core/routes/tenant.php": {
     "summary": "Tenant-subdomain home route using core.tenant middleware and scoped sessions."
   },
+  "plugins/islamdev/core/database/migrations/tenant/2026_12_01_000001_create_tenant_users_table.php": {
+    "summary": "Creates and rolls back the tenant users table on the active tenant migration connection.",
+    "classes": [
+      {
+        "kind": "class",
+        "anonymous": true,
+        "extends": "Migration",
+        "methods": [
+          {
+            "name": "up",
+            "visibility": "public",
+            "returns": "void"
+          },
+          {
+            "name": "down",
+            "visibility": "public",
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/database/migrations/tenant/2026_12_01_000002_add_language_to_tenant_users_table.php": {
+    "summary": "Adds and reverses the nullable language preference on tenant users.",
+    "classes": [
+      {
+        "kind": "class",
+        "anonymous": true,
+        "extends": "Migration",
+        "methods": [
+          {
+            "name": "up",
+            "visibility": "public",
+            "returns": "void"
+          },
+          {
+            "name": "down",
+            "visibility": "public",
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/database/migrations/central/2026_12_01_000032_add_language_to_central_users_table.php": {
+    "summary": "Adds and reverses the nullable language preference on central users.",
+    "classes": [
+      {
+        "kind": "class",
+        "anonymous": true,
+        "extends": "Migration",
+        "methods": [
+          {
+            "name": "up",
+            "visibility": "public",
+            "returns": "void"
+          },
+          {
+            "name": "down",
+            "visibility": "public",
+            "returns": "void"
+          }
+        ],
+        "properties": [
+          {
+            "name": "connection",
+            "visibility": "protected"
+          }
+        ]
+      }
+    ]
+  },
   "plugins/islamdev/core/src/CoreServiceProvider.php": {
     "summary": "Registers mandatory Core resources, migration boundaries, tenancy listeners, and localization.",
     "namespace": "IslamDev\\Core",
@@ -890,6 +962,12 @@
             "visibility": "public",
             "returns": "string",
             "summary": "Returns App\\Models\\User for historical authorization pivots."
+          },
+          {
+            "name": "language",
+            "visibility": "protected",
+            "returns": "Attribute",
+            "summary": "Validates explicit nullable language writes against the enabled locale registry and leaves hydration unchanged."
           },
           {
             "name": "casts",
@@ -2246,7 +2324,7 @@
     "summary": "Tests concurrent provisioning."
   },
   "plugins/islamdev/core/tests/Feature/Tenancy/Provisioning/CreateLocalTenantTest.php": {
-    "summary": "Tests create local tenant."
+    "summary": "Tests local tenant provisioning, scoped tenant users and absence of central-only tables, and restricted database access."
   },
   "plugins/islamdev/core/tests/Feature/Tenancy/Provisioning/ProvisioningFailureTest.php": {
     "summary": "Tests provisioning failure."
@@ -3102,7 +3180,7 @@
     "summary": "Owns isolated central/tenant probe databases, historical migration identities and guarded subprocesses for central migration compatibility; removes only its fixtures."
   },
   "plugins/islamdev/core/tests/Helpers/central-migration-boot.php": {
-    "summary": "Guarded subprocess checking historical versus current central migration execution, preservation except the intentional placement addition, repeat safety and central/tenant scope rejection."
+    "summary": "Guarded subprocess checking historical versus current central migration execution, preservation except the intentional placement and nullable user language additions, repeat safety and central/tenant scope rejection."
   },
   "plugins/islamdev/core/tests/Feature/Tenancy/Platform/TenantServerAssignmentTest.php": {
     "summary": "Tests restricted secondary runtime configuration, missing and removed assignments, historical primary checks, stored placement and invalid provisioning configuration."
