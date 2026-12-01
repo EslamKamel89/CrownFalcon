@@ -1,6 +1,8 @@
 <?php
 
-use App\Models\User;
+use IslamDev\Core\Security\Models\User;
+
+$userModel = env('AUTH_MODEL', User::class);
 
 return [
 
@@ -64,7 +66,7 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', User::class),
+            'model' => $userModel === 'App\Models\User' ? User::class : $userModel,
         ],
 
         // 'users' => [

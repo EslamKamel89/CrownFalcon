@@ -1,10 +1,10 @@
 <?php
 
-use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Schema;
+use IslamDev\Core\Security\Models\User;
 
 it('connects to the platform database as its restricted application role', function () {
     $identity = DB::selectOne('SELECT current_database() AS database, current_user AS username');

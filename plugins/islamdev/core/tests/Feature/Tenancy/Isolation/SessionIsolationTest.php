@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\User;
+use IslamDev\Core\Security\Models\User;
 use IslamDev\Core\Tests\Helpers\StateProbe;
 
 it('keeps identical session IDs separate and prevents cookie replay across hosts', function () {

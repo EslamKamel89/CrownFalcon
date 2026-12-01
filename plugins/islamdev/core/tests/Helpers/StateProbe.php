@@ -2,7 +2,6 @@
 
 namespace IslamDev\Core\Tests\Helpers;
 
-use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -12,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
+use IslamDev\Core\Security\Models\User;
 use IslamDev\Core\Tenancy\Models\Tenant;
 use PHPUnit\Framework\Assert;
 use Stancl\Tenancy\CacheManager;

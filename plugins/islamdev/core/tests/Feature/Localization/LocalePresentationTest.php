@@ -2,7 +2,6 @@
 
 namespace IslamDev\Core\Tests\Feature\Localization;
 
-use App\Models\User;
 use Carbon\Carbon;
 use DateTimeInterface;
 use DOMDocument;
@@ -11,6 +10,7 @@ use DOMXPath;
 use InvalidArgumentException;
 use IslamDev\Core\Localization\Services\LocaleContext;
 use IslamDev\Core\Localization\Services\LocalePresentation;
+use IslamDev\Core\Security\Models\User;
 use IslamDev\Core\Tests\Helpers\RequestProbe;
 use IslamDev\Core\Tests\Helpers\StateProbe;
 use RuntimeException;

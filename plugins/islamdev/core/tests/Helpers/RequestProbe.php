@@ -2,9 +2,9 @@
 
 namespace IslamDev\Core\Tests\Helpers;
 
-use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use IslamDev\Core\Security\Models\User;
 use IslamDev\Core\Tenancy\Models\Tenant;
 use PHPUnit\Framework\Assert;
 use Stancl\Tenancy\Database\Models\Domain;

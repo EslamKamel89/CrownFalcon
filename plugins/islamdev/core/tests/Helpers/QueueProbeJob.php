@@ -2,13 +2,13 @@
 
 namespace IslamDev\Core\Tests\Helpers;
 
-use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use IslamDev\Core\Security\Models\User;
 use RuntimeException;
 
 class QueueProbeJob implements ShouldQueue

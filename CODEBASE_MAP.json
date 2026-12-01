@@ -25,28 +25,7 @@
     ]
   },
   "app/Models/User.php": {
-    "summary": "Shared authenticatable user with roles, notifications, factory support, and hashed passwords.",
-    "namespace": "App\\Models",
-    "classes": [
-      {
-        "name": "User",
-        "kind": "class",
-        "extends": "Authenticatable",
-        "traits": [
-          "HasFactory",
-          "HasRoles",
-          "Notifiable"
-        ],
-        "methods": [
-          {
-            "name": "casts",
-            "visibility": "protected",
-            "returns": "array",
-            "summary": "Get the attributes that should be cast."
-          }
-        ]
-      }
-    ]
+    "summary": "Autoloadable alias from the historical App\\Models\\User class name to the shared Core Security model."
   },
   "app/Providers/Filament/AdminPanelProvider.php": {
     "summary": "Registers the platform-host admin panel, login, dashboard, and Core language selector.",
@@ -127,7 +106,7 @@
     "summary": "Application settings and supported-locale registry."
   },
   "config/auth.php": {
-    "summary": "Session guard, shared User provider, and password-reset configuration."
+    "summary": "Session guard and password-reset settings with the shared Core User as the default provider model and normalization of the historical built-in override."
   },
   "config/cache.php": {
     "summary": "Cache stores including tenant-aware Redis and session storage."
@@ -167,6 +146,41 @@
   },
   "config/tenancy.php": {
     "summary": "Core tenant model, placement-aware database and queue bootstrappers, Stancl isolation settings, and tenant migration parameters."
+  },
+  "database/factories/UserFactory.php": {
+    "summary": "Factory explicitly bound to the shared Core User, with verified defaults and an unverified state.",
+    "namespace": "Database\\Factories",
+    "classes": [
+      {
+        "name": "UserFactory",
+        "kind": "class",
+        "extends": "Factory",
+        "methods": [
+          {
+            "name": "definition",
+            "visibility": "public",
+            "returns": "array"
+          },
+          {
+            "name": "unverified",
+            "visibility": "public",
+            "returns": "static"
+          }
+        ],
+        "properties": [
+          {
+            "name": "model",
+            "visibility": "protected"
+          },
+          {
+            "name": "password",
+            "visibility": "protected",
+            "static": true,
+            "type": "?string"
+          }
+        ]
+      }
+    ]
   },
   "docker-compose.testing.yaml": {
     "summary": "Isolated serial test stack with two independent PostgreSQL clusters and shared application registry settings for the app, runner and both workers."
@@ -854,6 +868,36 @@
         "kind": "class",
         "extends": "BasePackageServiceProvider",
         "abstract": true
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Security/Models/User.php": {
+    "summary": "Shared authenticatable User with roles, notifications, an explicit factory binding, and active-connection semantics.",
+    "namespace": "IslamDev\\Core\\Security\\Models",
+    "classes": [
+      {
+        "name": "User",
+        "kind": "class",
+        "extends": "Authenticatable",
+        "traits": [
+          "HasFactory",
+          "HasRoles",
+          "Notifiable"
+        ],
+        "methods": [
+          {
+            "name": "getMorphClass",
+            "visibility": "public",
+            "returns": "string",
+            "summary": "Returns App\\Models\\User for historical authorization pivots."
+          },
+          {
+            "name": "casts",
+            "visibility": "protected",
+            "returns": "array",
+            "summary": "Casts verification time to datetime and hashes passwords."
+          }
+        ]
       }
     ]
   },

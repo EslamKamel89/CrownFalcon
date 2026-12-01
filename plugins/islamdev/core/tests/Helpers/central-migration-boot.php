@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Models\User;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Events\MigrationStarted;
 use Illuminate\Support\Facades\Artisan;
@@ -10,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use IslamDev\Core\CoreServiceProvider;
+use IslamDev\Core\Security\Models\User;
 use IslamDev\Core\Tenancy\Models\Tenant;
 use IslamDev\Core\Tenancy\Services\TenantMigrationPaths;
 use IslamDev\Core\Tests\Helpers\CentralMigrationProbe;

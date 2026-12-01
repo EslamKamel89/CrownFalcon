@@ -2,12 +2,12 @@
 
 namespace IslamDev\Core\Tests\Feature\Localization;
 
-use App\Models\User;
 use DOMDocument;
 use DOMXPath;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
+use IslamDev\Core\Security\Models\User;
 use IslamDev\Core\Tenancy\Models\Tenant;
 use IslamDev\Core\Tests\Helpers\RequestProbe;
 use IslamDev\Core\Tests\Helpers\StateProbe;
