@@ -94,6 +94,12 @@ The shared provider and package metadata conventions belong to Step 2; Step 3 ex
 | 4 — Automated provisioning | Authorized production callers and onboarding orchestration around the existing Core service and milestone 3 lifecycle; no duplicate provisioning or module runner |
 | 8–9 — Website and Blog | Consume the existing conventions and lifecycle, preserving Blog → Website; demonstrate real module contributions and isolation |
 
+Milestone 2 verifies that one test package can contribute a route, a panel integration, a translation, and an explicitly eligible tenant migration through Core’s conventions. Milestone 3 adds tenant-specific activation and execution checks on top of those conventions. See the [Core integration checks](features/step-2-core-foundation-and-access-management/implementation.md#step-70--test-fresh-setup-and-existing-install-upgrade).
+
+Milestone 4 reuses the Core provisioner and the [administrator setup operation](features/step-2-core-foundation-and-access-management/implementation.md#step-57--implement-core-authorization-policies-and-administrator-bootstrap). It owns owner account creation and production onboarding. Core verifies that the existing tenant can be reused when provisioning succeeded but administrator setup was interrupted.
+
+When Website, Blog, or a later module introduces its first direct business-record reference to a user, verify both actor resolution in the owning database and foreign-key enforcement against that database’s `users.id`. Include a matching-ID case across contexts. See the [database-scoped user rules](Business%20Operating%20System%20Spec.md#database-scoped-user-identities-and-references).
+
 Step 3 must plan explicit implementation/testing pairs for the following before optional modules can execute:
 
 - Apply current-tenant availability checks at routes, commands, direct panel/resource actions, and listener/observer side effects. Keep deployed registration stable and separate availability from user permissions. No provider-boot decision may freeze one tenant's activation state into cached routes or a reused worker.
