@@ -381,7 +381,7 @@
     ]
   },
   "plugins/islamdev/core/src/CoreServiceProvider.php": {
-    "summary": "Registers mandatory Core resources, migration boundaries, tenancy listeners, and localization.",
+    "summary": "Registers mandatory Core resources, tenant migration commands and boundaries, tenancy listeners, and localization.",
     "namespace": "IslamDev\\Core",
     "classes": [
       {
@@ -1013,6 +1013,20 @@
             "returns": "int",
             "summary": "Run each explicit tenant selection using its restricted connection and eligible paths, restoring caller context after each action."
           }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Tenancy/Commands/MigrateAllTenants.php": {
+    "summary": "Reads registered tenant IDs in batches and delegates migrations one tenant at a time, stopping on the first failure and reporting progress.",
+    "namespace": "IslamDev\\Core\\Tenancy\\Commands",
+    "classes": [
+      {
+        "name": "MigrateAllTenants",
+        "kind": "class",
+        "extends": "Command",
+        "methods": [
+          {"name": "handle", "visibility": "public", "returns": "int"}
         ]
       }
     ]

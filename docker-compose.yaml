@@ -109,8 +109,7 @@ services:
         environment: *app-environment
         volumes:
             - .:/var/www/html
-        command:
-            [
+        command: [
                 "php",
                 "artisan",
                 "queue:work",
@@ -120,7 +119,7 @@ services:
                 "--tries=3",
                 "--backoff=3",
                 "--timeout=60",
-                "--max-time=3600",
+                # "--max-time=3600",
                 "--no-interaction",
             ]
         depends_on:
@@ -141,8 +140,7 @@ services:
         environment: *app-environment
         volumes:
             - .:/var/www/html
-        command:
-            [
+        command: [
                 "php",
                 "artisan",
                 "queue:work",
@@ -152,7 +150,7 @@ services:
                 "--tries=3",
                 "--backoff=3",
                 "--timeout=60",
-                "--max-time=3600",
+                # "--max-time=3600",
                 "--no-interaction",
             ]
         depends_on:

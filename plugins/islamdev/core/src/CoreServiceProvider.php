@@ -12,6 +12,7 @@ use IslamDev\Core\Localization\Services\FilamentLocaleDirection;
 use IslamDev\Core\Localization\Services\LocaleConfiguration;
 use IslamDev\Core\Localization\Services\LocaleContext;
 use IslamDev\Core\Localization\Services\LocaleResolver;
+use IslamDev\Core\Tenancy\Commands\MigrateAllTenants;
 use IslamDev\Core\Tenancy\Commands\MigrateTenants;
 use IslamDev\Core\Tenancy\Commands\MigrateTenantsFresh;
 use IslamDev\Core\Tenancy\Commands\RollbackTenantMigrations;
@@ -78,7 +79,7 @@ class CoreServiceProvider extends PackageServiceProvider
             ->hasTranslations()
             ->hasViews()
             ->hasRoutes('platform', 'tenant')
-            ->hasCommands(CreateLocalTenant::class);
+            ->hasCommands(CreateLocalTenant::class, MigrateAllTenants::class);
     }
 
     /**
