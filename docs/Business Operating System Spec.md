@@ -866,6 +866,8 @@ Core Security owns one connection-neutral Eloquent `User` model. The platform da
 
 Resolve the platform or tenant context before looking up or authorizing a user. Platform authentication resolves users centrally, and tenant authentication resolves users in the active tenant database. Matching IDs or emails across databases never establish shared identity or access.
 
+Authorized administrators can suspend and restore accounts in their own scope. Suspension preserves user records and their references while revoking access in that scope. Restoration requires a fresh sign-in, and suspension must preserve at least one usable administrator. See the [Core implementation and verification plan](features/step-2-core-foundation-and-access-management/implementation.md#step-59--suspend-and-restore-local-user-access).
+
 Enforce direct business-record references to users with ordinary foreign keys within the owning database. For example, a tenant invoice's `created_by_user_id` references that tenant's `users.id`. Resolve the actor in that context before assigning the reference. The same rule applies to platform records and platform users.
 
 ## Database Scaling Requirements
