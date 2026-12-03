@@ -128,7 +128,7 @@ The application is intended to use:
 - Redis where appropriate
 - Docker for development/deployment where appropriate
 
-Use Aureus-style package organization, Composer manifest merging, a shared provider extending Spatie Laravel Package Tools, Stancl Tenancy, Laravel, and Filament. Step 2 replaces the current Nwidart module-loading approach; this is an approved implementation direction, not a completed dependency change. Confirm installed package versions before relying on APIs. The exact infrastructure choices can evolve, but the architecture must remain compatible with Laravel's conventions.
+Use Aureus-style package organization, Composer manifest merging, a shared provider extending Spatie Laravel Package Tools, Stancl Tenancy, Laravel, and Filament. The Core package-loading foundation has replaced Nwidart. Confirm installed package versions before relying on APIs. The exact infrastructure choices can evolve, but the architecture must remain compatible with Laravel's conventions.
 
 ## 3.2 Aureus ERP Reference
 
@@ -246,7 +246,7 @@ Use `islamdev` as CrownFalcon’s package vendor: Composer names such as `islamd
 
 Each package owns its Composer manifest, source, migrations, resources, routes, and tests. Website and Blog follow the same package convention as they are introduced. Modules are the product concept; packages are their code organization.
 
-The root Composer configuration merges `plugins/*/*/composer.json` using `wikimedia/composer-merge-plugin`. A shared package provider in Core extends Spatie Laravel Package Tools. Step 2 defines the provider registration convention and tests it against duplicate registration. This replaces Nwidart loading and configuration rather than adding a second loader. Compatible dependency changes and autoload/test-discovery updates are implemented and verified in that step.
+The root Composer configuration merges `plugins/*/*/composer.json` using `wikimedia/composer-merge-plugin`. A shared package provider in Core extends Spatie Laravel Package Tools. The completed Core package-loading and discovery steps established this registration convention and verified autoloading, test discovery, and duplicate registration protection.
 
 Composer manifest merging happens during dependency/autoload setup. Tenant activation uses already-deployed code and does not invoke Composer. Code/provider registration is separate from tenant-specific module availability; Step 3 adds the latter using Core’s established infrastructure.
 
@@ -859,6 +859,14 @@ The platform database contains global/platform-level information.
 Each tenant has its own tenant database containing tenant-specific application and business data.
 
 Module location does not determine database ownership. Preserve the shared User model's active-connection behavior while keeping central accounts, tenant users, and their authentication contexts separate. Restrict platform management routes to the platform domain and authorized platform administrators.
+
+## Database-scoped user identities and references
+
+Core Security owns one connection-neutral Eloquent `User` model. The platform database and each tenant database own separate `users` tables and records. Central migrations manage the platform table, and tenant migrations manage the table in each tenant database.
+
+Resolve the platform or tenant context before looking up or authorizing a user. Platform authentication resolves users centrally, and tenant authentication resolves users in the active tenant database. Matching IDs or emails across databases never establish shared identity or access.
+
+Enforce direct business-record references to users with ordinary foreign keys within the owning database. For example, a tenant invoice's `created_by_user_id` references that tenant's `users.id`. Resolve the actor in that context before assigning the reference. The same rule applies to platform records and platform users.
 
 ## Database Scaling Requirements
 
@@ -1509,9 +1517,9 @@ Avoid turning the Core module into a giant business workflow engine unless a rea
 
 # 44. Filament Integration
 
-Filament is expected to be the primary administrative UI framework. Follow Aureus’s separation between a package service provider and a Filament plugin. Register platform and tenant administration explicitly according to panel, host, authentication context, and database; Aureus’s `admin` and `customer` identities are not substitutes for these boundaries. Use the existing platform panel for tenant management, with resources and supporting application code in Core. Configure module resource discovery explicitly. UI actions should call the shared provisioning operation and display its status. Tenant-facing panels and tenant authentication are separate work; basic module registration does not require the complete activation system.
+Filament is expected to be the primary administrative UI framework. Follow Aureus’s separation between a package service provider and a Filament plugin. Register platform and tenant administration explicitly according to panel, host, authentication context, and database; Aureus’s `admin` and `customer` identities are not substitutes for these boundaries. Keep the platform admin entry point. Core first establishes scoped authentication, then connects the platform and tenant panels to it. Local permission-based admission precedes user and role administration. Register panel contributions explicitly. Automated tenant onboarding and production provisioning actions follow in roadmap milestone 4 and reuse the shared provisioning service.
 
-For interface localization, adopt Aureus ERP's structure: one `app.supported_locales` registry keyed by locale identifier with display/native names (`label`, `native`), optional `flag`, and explicit boolean `rtl`; environment-backed application default and translation fallback locales; package-owned `resources/lang/{locale}/` PHP catalogues with namespaced functional keys; and provider `->hasTranslations()` registration. Core owns the shared localization foundation, initially shipping Arabic and English while allowing more configured languages. Shared presentation derives direction from metadata. Follow Aureus's supported query `lang` → session `locale` → current-user `language` → default resolution, with registry-driven current-URL query links, ignored unsupported query values, and session-only persistence of query choices. A separate self-service profile operation saves the current user's supported preference and synchronizes the session when changed. Later scoped defaults apply after query/session/user preferences and before the application default. Preserve CrownFalcon's mandatory Core ownership, platform/tenant session boundaries, deployment-configuration validation, and request/worker locale restoration. Record content translation remains later Website/Blog scope. The [feature's pinned Aureus research and adoption record](features/step-2-core-foundation-and-access-management/implementation.md#aureus-localization-research-and-adoption) explains the upstream implementation and required adaptations; it does not claim localization is already implemented.
+For interface localization, adopt Aureus ERP's structure: one `app.supported_locales` registry keyed by locale identifier with display/native names (`label`, `native`), optional `flag`, and explicit boolean `rtl`; environment-backed application default and translation fallback locales; package-owned `resources/lang/{locale}/` PHP catalogues with namespaced functional keys; and provider `->hasTranslations()` registration. Core owns the shared localization foundation, initially shipping Arabic and English while allowing more configured languages. Shared presentation derives direction from metadata. Follow Aureus's supported query `lang` → session `locale` → current-user `language` → default resolution, with registry-driven current-URL query links, ignored unsupported query values, and session-only persistence of query choices. A separate self-service profile operation saves the current user's supported preference and synchronizes the session when changed. Later scoped defaults apply after query/session/user preferences and before the application default. Preserve CrownFalcon's mandatory Core ownership, platform/tenant session boundaries, deployment-configuration validation, and request/worker locale restoration. Record content translation remains later Website/Blog scope. The [feature’s pinned Aureus research and adoption record](features/step-2-core-foundation-and-access-management/implementation.md#aureus-localization-research-and-adoption) explains the upstream implementation and CrownFalcon adaptations. The locale foundation is complete. Authenticated preference resolution, profile editing, and persisted scope defaults follow in the remaining Core work.
 
 Modules should be able to provide:
 
