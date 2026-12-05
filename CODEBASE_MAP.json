@@ -1609,7 +1609,7 @@
     ]
   },
   "plugins/islamdev/core/src/Tenancy/Http/Middleware/HandleTenantRequests.php": {
-    "summary": "Routes platform and tenant requests, scopes their guard and URL parameters, and clears tenancy, authentication, Filament, and Livewire state.",
+    "summary": "Routes scoped panel requests, resets Livewire before dispatch, and restores URL, guard, tenancy, and Filament state on exit.",
     "namespace": "IslamDev\\Core\\Tenancy\\Http\\Middleware",
     "classes": [
       {
@@ -2769,6 +2769,215 @@
           }
         ],
         "returns": "array"
+      }
+    ]
+  },
+  "plugins/islamdev/core/tests/Feature/Security/Filament/PanelEntryBoundariesTest.php": {
+    "summary": "Verifies real Filament panel hosts, localized login, session and signed Livewire boundaries, client asset injection, preference writes and cached route registration.",
+    "classes": [
+      {
+        "name": "PanelEntryBrowser",
+        "kind": "class",
+        "final": true,
+        "properties": [
+          {
+            "name": "cookies",
+            "type": "array",
+            "visibility": "private"
+          },
+          {
+            "name": "sessionIds",
+            "type": "array",
+            "visibility": "private"
+          },
+          {
+            "name": "address",
+            "type": "string",
+            "visibility": "private",
+            "readonly": true
+          },
+          {
+            "name": "test",
+            "type": "TestCase",
+            "visibility": "private",
+            "promoted": true
+          },
+          {
+            "name": "tenant",
+            "type": "?Tenant",
+            "visibility": "private",
+            "promoted": true
+          }
+        ],
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "test",
+                "type": "TestCase"
+              },
+              {
+                "name": "tenant",
+                "type": "?Tenant",
+                "default": null
+              }
+            ]
+          },
+          {
+            "name": "path",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "suffix",
+                "type": "string",
+                "default": ""
+              }
+            ],
+            "returns": "string"
+          },
+          {
+            "name": "url",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "suffix",
+                "type": "string",
+                "default": ""
+              }
+            ],
+            "returns": "string"
+          },
+          {
+            "name": "visit",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "suffix",
+                "type": "string",
+                "default": ""
+              }
+            ],
+            "returns": "TestResponse"
+          },
+          {
+            "name": "logout",
+            "visibility": "public",
+            "returns": "TestResponse"
+          },
+          {
+            "name": "action",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "snapshot",
+                "type": "string"
+              },
+              {
+                "name": "method",
+                "type": "string"
+              },
+              {
+                "name": "updates",
+                "type": "array",
+                "default": []
+              }
+            ],
+            "returns": "TestResponse"
+          },
+          {
+            "name": "login",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "email",
+                "type": "string"
+              },
+              {
+                "name": "password",
+                "type": "string"
+              }
+            ],
+            "returns": "TestResponse"
+          },
+          {
+            "name": "snapshot",
+            "visibility": "public",
+            "static": true,
+            "parameters": [
+              {
+                "name": "page",
+                "type": "TestResponse"
+              },
+              {
+                "name": "property",
+                "type": "string"
+              }
+            ],
+            "returns": "string"
+          },
+          {
+            "name": "cleanup",
+            "visibility": "public",
+            "returns": "void"
+          },
+          {
+            "name": "send",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "method",
+                "type": "string"
+              },
+              {
+                "name": "path",
+                "type": "string"
+              },
+              {
+                "name": "payload",
+                "type": "?array",
+                "default": null
+              }
+            ],
+            "returns": "TestResponse"
+          }
+        ]
+      }
+    ],
+    "functions": [
+      {
+        "name": "provisionPanelEntryTenant",
+        "parameters": [
+          {
+            "name": "fixtures",
+            "type": "TenantFixtures"
+          },
+          {
+            "name": "server",
+            "type": "string"
+          }
+        ],
+        "returns": "Tenant"
+      },
+      {
+        "name": "createPanelEntryUser",
+        "parameters": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "password",
+            "type": "string"
+          },
+          {
+            "name": "matching",
+            "type": "?User",
+            "default": null
+          }
+        ],
+        "returns": "User"
       }
     ]
   },

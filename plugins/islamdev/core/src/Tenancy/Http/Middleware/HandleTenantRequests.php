@@ -34,6 +34,7 @@ class HandleTenantRequests
         $previousTenantParameter = URL::getDefaultParameters()['tenant'] ?? null;
 
         try {
+            Livewire::flushState();
             $this->locales->reset();
             $this->forgetRequestState();
             tenancy()->end();
@@ -120,7 +121,6 @@ class HandleTenantRequests
         app()->forgetInstance(NavigationManager::class);
         app()->forgetInstance('filament');
         Filament::clearResolvedInstance('filament');
-        Livewire::flushState();
     }
 
     private function notFound(): Response
