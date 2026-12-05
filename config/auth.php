@@ -44,6 +44,10 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+        'tenant' => [
+            'driver' => 'session',
+            'provider' => 'tenant_users',
+        ],
     ],
 
     /*
@@ -65,8 +69,14 @@ return [
 
     'providers' => [
         'users' => [
-            'driver' => 'eloquent',
+            'driver' => 'core-contextual-eloquent',
             'model' => $userModel === 'App\Models\User' ? User::class : $userModel,
+            'tenant' => false,
+        ],
+        'tenant_users' => [
+            'driver' => 'core-contextual-eloquent',
+            'model' => User::class,
+            'tenant' => true,
         ],
 
         // 'users' => [

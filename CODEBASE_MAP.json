@@ -28,7 +28,7 @@
     "summary": "Autoloadable alias from the historical App\\Models\\User class name to the shared Core Security model."
   },
   "app/Providers/Filament/AdminPanelProvider.php": {
-    "summary": "Registers the platform-host admin panel, login, dashboard, and Core language selector.",
+    "summary": "Registers the platform Filament admin panel on the platform host, using the web guard and Core localization.",
     "namespace": "App\\Providers\\Filament",
     "classes": [
       {
@@ -91,10 +91,10 @@
     ]
   },
   "bootstrap/app.php": {
-    "summary": "Configures global tenant routing, locale middleware priority, health endpoint, and testing routes."
+    "summary": "Configures tenant routing, session scoping before locale and authentication middleware, health endpoint, and testing routes."
   },
   "bootstrap/providers.php": {
-    "summary": "Explicit registration of Core, tenancy, Livewire, platform panel, and permission providers."
+    "summary": "Explicit registration of Core, security, tenancy, Livewire, platform panel, and permission providers."
   },
   "composer.json": {
     "summary": "PHP dependencies, root autoloading, Composer scripts, and package manifest merging."
@@ -106,7 +106,7 @@
     "summary": "Application settings and supported-locale registry."
   },
   "config/auth.php": {
-    "summary": "Session guard and password-reset settings with the shared Core User as the default provider model and normalization of the historical built-in override."
+    "summary": "Configures separate platform and tenant session guards and contextual Eloquent providers, preserving platform password-reset settings."
   },
   "config/cache.php": {
     "summary": "Cache stores including tenant-aware Redis and session storage."
@@ -443,7 +443,7 @@
     ]
   },
   "plugins/islamdev/core/src/Localization/Http/Middleware/SetLocale.php": {
-    "summary": "Resolves query/session locale preferences and applies a scoped request locale.",
+    "summary": "Applies a request locale from query, session, and the current user and refreshes it on authentication changes.",
     "namespace": "IslamDev\\Core\\Localization\\Http\\Middleware",
     "classes": [
       {
@@ -479,6 +479,36 @@
               }
             ],
             "returns": "Response"
+          },
+          {
+            "name": "refreshAfterAuthentication",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "request",
+                "type": "Request"
+              },
+              {
+                "name": "user",
+                "type": "?Authenticatable"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "resolve",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "request",
+                "type": "Request"
+              },
+              {
+                "name": "user",
+                "type": "?Authenticatable"
+              }
+            ],
+            "returns": "string"
           }
         ],
         "properties": [
@@ -493,6 +523,13 @@
             "visibility": "private",
             "promoted": true,
             "type": "LocaleContext"
+          }
+        ],
+        "constants": [
+          {
+            "name": "ACTIVE",
+            "visibility": "private",
+            "type": "string"
           }
         ]
       }
@@ -943,6 +980,139 @@
       }
     ]
   },
+  "plugins/islamdev/core/src/Security/Auth/ContextualUserProvider.php": {
+    "summary": "Restricts Eloquent credential, identifier, and remember-token operations to the matching database and HTTP session scope.",
+    "namespace": "IslamDev\\Core\\Security\\Auth",
+    "classes": [
+      {
+        "name": "ContextualUserProvider",
+        "kind": "class",
+        "final": true,
+        "extends": "EloquentUserProvider",
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "hasher",
+                "type": "Hasher"
+              },
+              {
+                "name": "model",
+                "type": "string"
+              },
+              {
+                "name": "tenantScope",
+                "type": "bool"
+              }
+            ]
+          },
+          {
+            "name": "retrieveById",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "identifier"
+              }
+            ],
+            "returns": "?Authenticatable"
+          },
+          {
+            "name": "retrieveByToken",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "identifier"
+              },
+              {
+                "name": "token"
+              }
+            ],
+            "returns": "?Authenticatable"
+          },
+          {
+            "name": "retrieveByCredentials",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "credentials",
+                "type": "array"
+              }
+            ],
+            "returns": "?Authenticatable"
+          },
+          {
+            "name": "validateCredentials",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "user",
+                "type": "Authenticatable"
+              },
+              {
+                "name": "credentials",
+                "type": "array"
+              }
+            ],
+            "returns": "bool"
+          },
+          {
+            "name": "updateRememberToken",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "user",
+                "type": "Authenticatable"
+              },
+              {
+                "name": "token"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "rehashPasswordIfRequired",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "user",
+                "type": "Authenticatable"
+              },
+              {
+                "name": "credentials",
+                "type": "array"
+              },
+              {
+                "name": "force",
+                "type": "bool"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "requireScope",
+            "visibility": "private",
+            "returns": "void"
+          },
+          {
+            "name": "inScope",
+            "visibility": "private",
+            "returns": "bool"
+          }
+        ],
+        "properties": [
+          {
+            "name": "tenantScope",
+            "visibility": "private",
+            "readonly": true,
+            "promoted": true,
+            "type": "bool"
+          }
+        ]
+      }
+    ]
+  },
   "plugins/islamdev/core/src/Security/Models/User.php": {
     "summary": "Shared authenticatable User with roles, notifications, an explicit factory binding, and active-connection semantics.",
     "namespace": "IslamDev\\Core\\Security\\Models",
@@ -974,6 +1144,25 @@
             "visibility": "protected",
             "returns": "array",
             "summary": "Casts verification time to datetime and hashes passwords."
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Security/Providers/SecurityServiceProvider.php": {
+    "summary": "Registers contextual Eloquent authentication and listens for tenancy transitions and request login or logout.",
+    "namespace": "IslamDev\\Core\\Security\\Providers",
+    "classes": [
+      {
+        "name": "SecurityServiceProvider",
+        "kind": "class",
+        "final": true,
+        "extends": "ServiceProvider",
+        "methods": [
+          {
+            "name": "boot",
+            "visibility": "public",
+            "returns": "void"
           }
         ]
       }
@@ -1244,7 +1433,7 @@
     ]
   },
   "plugins/islamdev/core/src/Tenancy/Http/Middleware/HandleTenantRequests.php": {
-    "summary": "Routes and isolates tenant requests and renders a fixed response when tenant database initialization fails.",
+    "summary": "Routes platform and tenant requests, selects their authentication guard, and restores request and tenancy state on exit.",
     "namespace": "IslamDev\\Core\\Tenancy\\Http\\Middleware",
     "classes": [
       {
@@ -1289,6 +1478,29 @@
             "name": "notFound",
             "visibility": "private",
             "returns": "Response"
+          },
+          {
+            "name": "dispatchInScope",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "request",
+                "type": "Request"
+              },
+              {
+                "name": "next",
+                "type": "Closure"
+              },
+              {
+                "name": "guard",
+                "type": "string"
+              },
+              {
+                "name": "tenantId",
+                "type": "string"
+              }
+            ],
+            "returns": "Response"
           }
         ],
         "properties": [
@@ -1303,6 +1515,13 @@
             "visibility": "private",
             "promoted": true,
             "type": "LocaleContext"
+          }
+        ],
+        "constants": [
+          {
+            "name": "AUTH_SCOPE",
+            "visibility": "public",
+            "type": "string"
           }
         ]
       }

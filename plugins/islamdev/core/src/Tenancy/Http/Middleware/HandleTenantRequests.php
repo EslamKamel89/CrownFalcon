@@ -16,6 +16,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 class HandleTenantRequests
 {
+    public const string AUTH_SCOPE = 'core.auth.scope';
+
     public function __construct(
         private Router $router,
         private LocaleContext $locales,
@@ -23,17 +25,19 @@ class HandleTenantRequests
 
     public function handle(Request $request, Closure $next): Response
     {
-        $this->locales->reset();
-        $this->forgetRequestState();
-        tenancy()->end();
-        DomainTenantResolver::$currentDomain = null;
+        $previousGuard = Auth::getDefaultDriver();
+        $previousResolver = Auth::userResolver();
 
         try {
+            $this->locales->reset();
+            $this->forgetRequestState();
+            tenancy()->end();
+            DomainTenantResolver::$currentDomain = null;
             $platform = config('domains.platform');
             $host = $request->getHost();
 
             if ($host === $platform) {
-                return $next($request);
+                return $this->dispatchInScope($request, $next, 'web', '');
             }
 
             $pattern = '/\A[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.'
@@ -55,7 +59,12 @@ class HandleTenantRequests
 
             return app(InitializeTenancyBySubdomain::class)->handle(
                 $request,
-                $next,
+                fn (Request $request): Response => $this->dispatchInScope(
+                    $request,
+                    $next,
+                    'tenant',
+                    (string) tenant()->getTenantKey(),
+                ),
             );
         } catch (TenantDatabaseUnavailable $exception) {
             report($exception);
@@ -77,10 +86,21 @@ class HandleTenantRequests
                     DomainTenantResolver::$currentDomain = null;
                     $this->forgetRequestState();
                 } finally {
+                    $request->attributes->remove(self::AUTH_SCOPE);
+                    Auth::setDefaultDriver($previousGuard);
+                    Auth::resolveUsersUsing($previousResolver);
                     $this->locales->reset();
                 }
             }
         }
+    }
+
+    private function dispatchInScope(Request $request, Closure $next, string $guard, string $tenantId): Response
+    {
+        $request->attributes->set(self::AUTH_SCOPE, $tenantId);
+        Auth::shouldUse($guard);
+
+        return $next($request);
     }
 
     private function forgetRequestState(): void

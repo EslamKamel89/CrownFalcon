@@ -1,10 +1,10 @@
 <?php
 
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
-use Illuminate\Routing\Middleware\SubstituteBindings;
 use IslamDev\Core\Localization\Http\Middleware\SetLocale;
 use IslamDev\Core\Tenancy\Http\Middleware\HandleTenantRequests;
 use IslamDev\Core\Tenancy\Http\Middleware\ScopeTenantLivewireSessions;
@@ -23,8 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(HandleTenantRequests::class);
         $middleware->web(append: [SetLocale::class]);
-        // order of middleware ScopeSessions::class then ScopeTenantLivewireSessions::class then SetLocale::class then SubstituteBindings::class
-        $middleware->prependToPriorityList(SubstituteBindings::class, SetLocale::class);
+        $middleware->prependToPriorityList(AuthenticatesRequests::class, SetLocale::class);
         $middleware->prependToPriorityList(SetLocale::class, ScopeSessions::class);
         $middleware->prependToPriorityList(SetLocale::class, ScopeTenantLivewireSessions::class);
     })
