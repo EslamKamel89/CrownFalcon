@@ -2526,6 +2526,76 @@
   "plugins/islamdev/core/tests/Feature/PackageLoading/CoreServiceProviderTest.php": {
     "summary": "Tests core service provider."
   },
+  "plugins/islamdev/core/tests/Feature/Security/AuthenticationBoundaryTest.php": {
+    "summary": "Exercises real platform and tenant authentication with matching user records on both PostgreSQL servers, including credential, session and remember-cookie isolation, logout, and locale precedence.",
+    "functions": [
+      {
+        "name": "registerAuthenticationBoundaryRoutes",
+        "returns": "void"
+      },
+      {
+        "name": "provisionAuthenticationBoundaryTenant",
+        "parameters": [
+          {
+            "name": "fixtures",
+            "type": "TenantFixtures"
+          },
+          {
+            "name": "server",
+            "type": "string"
+          }
+        ],
+        "returns": "Tenant"
+      },
+      {
+        "name": "authenticationBoundaryCredentials",
+        "parameters": [
+          {
+            "name": "user",
+            "type": "User"
+          },
+          {
+            "name": "scope",
+            "type": "string"
+          }
+        ],
+        "returns": "array"
+      },
+      {
+        "name": "createAuthenticationBoundaryUser",
+        "parameters": [
+          {
+            "name": "scope",
+            "type": "string"
+          },
+          {
+            "name": "language",
+            "type": "string"
+          },
+          {
+            "name": "identity",
+            "type": "?User",
+            "default": null
+          }
+        ],
+        "returns": "User"
+      },
+      {
+        "name": "authenticationBoundaryRememberCookie",
+        "parameters": [
+          {
+            "name": "response",
+            "type": "TestResponse"
+          },
+          {
+            "name": "guard",
+            "type": "string"
+          }
+        ],
+        "returns": "array"
+      }
+    ]
+  },
   "plugins/islamdev/core/tests/Feature/Security/Models/UserTest.php": {
     "summary": "Tests shared Core User authentication and factory binding, active default connection resolution, historical authorization pivots, and legacy PHP object and queue model restoration."
   },

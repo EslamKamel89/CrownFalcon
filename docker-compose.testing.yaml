@@ -136,7 +136,6 @@ services:
         "--tries=3",
         "--backoff=3",
         "--timeout=60",
-        "--max-time=3600",
         --no-interaction,
       ]
     depends_on:
@@ -164,7 +163,6 @@ services:
         "--tries=3",
         "--backoff=3",
         "--timeout=60",
-        "--max-time=3600",
         --no-interaction,
       ]
     depends_on:

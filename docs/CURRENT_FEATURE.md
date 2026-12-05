@@ -1,9 +1,9 @@
 # Current Feature
 
 - **Active feature:** [Core foundation and access management](features/step-2-core-foundation-and-access-management/README.md).
-- **Current step:** [Step 49 — Separate platform and tenant authentication contexts](features/step-2-core-foundation-and-access-management/implementation.md#step-49--separate-platform-and-tenant-authentication-contexts) is implemented and pending regression verification.
-- **Last completed:** Step 48 — Test tenant authentication migrations, on 2026-12-01. The [completion record](features/step-2-core-foundation-and-access-management/implementation.md#step-48-completion-record) closes the Steps 47–48 pair.
-- **Immediate objective:** Resolve the queue-worker Compose parity failure and rerun the full serial regression. See the [Step 49 verification record](features/step-2-core-foundation-and-access-management/implementation.md#step-49-verification-record).
+- **Current step:** [Step 51 — Establish platform and tenant panel entry points](features/step-2-core-foundation-and-access-management/implementation.md#step-51--establish-platform-and-tenant-panel-entry-points) is unstarted.
+- **Last completed:** Step 50 — Test authentication boundary isolation, on 2026-12-05. The [completion record](features/step-2-core-foundation-and-access-management/implementation.md#step-50-completion-record) closes the Steps 49–50 pair.
+- **Immediate objective:** Connect platform and tenant Filament entry points to their verified authentication contexts and provide the scoped self-service language preference.
 
 Read this entry point first when starting feature work. Keep detailed scope, progress, decisions, and verification in the feature folder. An explicit user request to work on another feature takes precedence.
 
