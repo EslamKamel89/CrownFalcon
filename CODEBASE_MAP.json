@@ -28,11 +28,35 @@
     "summary": "Autoloadable alias from the historical App\\Models\\User class name to the shared Core Security model."
   },
   "app/Providers/Filament/AdminPanelProvider.php": {
-    "summary": "Registers the platform Filament admin panel on the platform host, using the web guard and Core localization.",
+    "summary": "Registers the default admin Filament panel on the platform host with the web guard and explicit Core Security contributions.",
     "namespace": "App\\Providers\\Filament",
     "classes": [
       {
         "name": "AdminPanelProvider",
+        "kind": "class",
+        "extends": "PanelProvider",
+        "methods": [
+          {
+            "name": "panel",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "panel",
+                "type": "Panel"
+              }
+            ],
+            "returns": "Panel"
+          }
+        ]
+      }
+    ]
+  },
+  "app/Providers/Filament/TenantPanelProvider.php": {
+    "summary": "Registers the workspace Filament panel on registered tenant hosts with the tenant guard and explicit Core Security contributions.",
+    "namespace": "App\\Providers\\Filament",
+    "classes": [
+      {
+        "name": "TenantPanelProvider",
         "kind": "class",
         "extends": "PanelProvider",
         "methods": [
@@ -94,7 +118,7 @@
     "summary": "Configures tenant routing, session scoping before locale and authentication middleware, health endpoint, and testing routes."
   },
   "bootstrap/providers.php": {
-    "summary": "Explicit registration of Core, security, tenancy, Livewire, platform panel, and permission providers."
+    "summary": "Explicit registration of Core, security, tenancy, Livewire, platform and tenant panels, and permissions."
   },
   "composer.json": {
     "summary": "PHP dependencies, root autoloading, Composer scripts, and package manifest merging."
@@ -272,11 +296,17 @@
   "plugins/islamdev/core/resources/lang/ar/messages.php": {
     "summary": "Arabic Core functional translations."
   },
+  "plugins/islamdev/core/resources/lang/ar/profile.php": {
+    "summary": "Arabic labels for the Core self-service language preference."
+  },
   "plugins/islamdev/core/resources/lang/ar/validation.php": {
     "summary": "Arabic Core validation translations."
   },
   "plugins/islamdev/core/resources/lang/en/messages.php": {
     "summary": "English Core functional translations."
+  },
+  "plugins/islamdev/core/resources/lang/en/profile.php": {
+    "summary": "English labels for the Core self-service language preference."
   },
   "plugins/islamdev/core/resources/lang/en/validation.php": {
     "summary": "English Core validation translations."
@@ -298,6 +328,9 @@
   },
   "plugins/islamdev/core/resources/views/localization/platform-home.blade.php": {
     "summary": "Platform home page demonstrating locale selection and presentation."
+  },
+  "plugins/islamdev/core/resources/views/security/language-preference.blade.php": {
+    "summary": "Renders the Core Filament self-service language preference form and save button."
   },
   "plugins/islamdev/core/resources/views/tenancy/home.blade.php": {
     "summary": "Tenant home view."
@@ -1113,8 +1146,137 @@
       }
     ]
   },
+  "plugins/islamdev/core/src/Security/Filament/CoreSecurityPlugin.php": {
+    "summary": "Registers the dashboard, self-service language preference, account widget, and language selector hooks on the two Core panels.",
+    "namespace": "IslamDev\\Core\\Security\\Filament",
+    "classes": [
+      {
+        "name": "CoreSecurityPlugin",
+        "kind": "class",
+        "final": true,
+        "implements": [
+          "Plugin"
+        ],
+        "methods": [
+          {
+            "name": "getId",
+            "visibility": "public",
+            "returns": "string"
+          },
+          {
+            "name": "register",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "panel",
+                "type": "Panel"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "boot",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "panel",
+                "type": "Panel"
+              }
+            ],
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Security/Filament/Pages/LanguagePreference.php": {
+    "summary": "Authorizes and saves the signed-in user’s supported language, synchronizes the session and active locale, and redirects to the scoped profile URL.",
+    "namespace": "IslamDev\\Core\\Security\\Filament\\Pages",
+    "classes": [
+      {
+        "name": "LanguagePreference",
+        "kind": "class",
+        "final": true,
+        "extends": "Page",
+        "properties": [
+          {
+            "name": "slug",
+            "visibility": "protected",
+            "static": true,
+            "type": "?string"
+          },
+          {
+            "name": "view",
+            "visibility": "protected",
+            "type": "string"
+          },
+          {
+            "name": "data",
+            "visibility": "public",
+            "type": "array"
+          },
+          {
+            "name": "ownerId",
+            "visibility": "public",
+            "type": "string"
+          }
+        ],
+        "methods": [
+          {
+            "name": "getNavigationLabel",
+            "visibility": "public",
+            "static": true,
+            "returns": "string"
+          },
+          {
+            "name": "getTitle",
+            "visibility": "public",
+            "returns": "string|Htmlable"
+          },
+          {
+            "name": "canAccess",
+            "visibility": "public",
+            "static": true,
+            "returns": "bool"
+          },
+          {
+            "name": "mount",
+            "visibility": "public",
+            "returns": "void"
+          },
+          {
+            "name": "form",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "schema",
+                "type": "Schema"
+              }
+            ],
+            "returns": "Schema"
+          },
+          {
+            "name": "save",
+            "visibility": "public",
+            "returns": "void"
+          },
+          {
+            "name": "scopedUser",
+            "visibility": "private",
+            "static": true,
+            "returns": "?User"
+          },
+          {
+            "name": "authorizedUser",
+            "visibility": "private",
+            "returns": "User"
+          }
+        ]
+      }
+    ]
+  },
   "plugins/islamdev/core/src/Security/Models/User.php": {
-    "summary": "Shared authenticatable User with roles, notifications, an explicit factory binding, and active-connection semantics.",
+    "summary": "Shared connection-neutral user with scoped Filament admission, legacy permission compatibility, and supported language preferences.",
     "namespace": "IslamDev\\Core\\Security\\Models",
     "classes": [
       {
@@ -1127,6 +1289,17 @@
           "Notifiable"
         ],
         "methods": [
+          {
+            "name": "canAccessPanel",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "panel",
+                "type": "Panel"
+              }
+            ],
+            "returns": "bool"
+          },
           {
             "name": "getMorphClass",
             "visibility": "public",
@@ -1145,6 +1318,9 @@
             "returns": "array",
             "summary": "Casts verification time to datetime and hashes passwords."
           }
+        ],
+        "implements": [
+          "FilamentUser"
         ]
       }
     ]
@@ -1433,7 +1609,7 @@
     ]
   },
   "plugins/islamdev/core/src/Tenancy/Http/Middleware/HandleTenantRequests.php": {
-    "summary": "Routes platform and tenant requests, selects their authentication guard, and restores request and tenancy state on exit.",
+    "summary": "Routes platform and tenant requests, scopes their guard and URL parameters, and clears tenancy, authentication, Filament, and Livewire state.",
     "namespace": "IslamDev\\Core\\Tenancy\\Http\\Middleware",
     "classes": [
       {

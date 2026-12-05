@@ -1,6 +1,7 @@
 <?php
 
 use App\Providers\Filament\AdminPanelProvider;
+use App\Providers\Filament\TenantPanelProvider;
 use IslamDev\Core\CoreServiceProvider;
 use IslamDev\Core\Security\Providers\SecurityServiceProvider;
 use IslamDev\Core\Tenancy\Providers\LivewireServiceProvider;
@@ -12,6 +13,7 @@ return [
     SecurityServiceProvider::class,
     LivewireServiceProvider::class,
     AdminPanelProvider::class,
+    TenantPanelProvider::class,
     TenancyServiceProvider::class,
     PermissionServiceProvider::class,
 ];

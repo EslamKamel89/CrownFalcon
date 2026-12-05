@@ -3,12 +3,16 @@
 namespace IslamDev\Core\Tenancy\Http\Middleware;
 
 use Closure;
+use Filament\Facades\Filament;
+use Filament\Navigation\NavigationManager;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\URL;
 use IslamDev\Core\Localization\Services\LocaleContext;
 use IslamDev\Core\Tenancy\Services\TenantDatabaseUnavailable;
+use Livewire\Livewire;
 use Stancl\Tenancy\Contracts\TenantCouldNotBeIdentifiedException;
 use Stancl\Tenancy\Middleware\InitializeTenancyBySubdomain;
 use Stancl\Tenancy\Resolvers\DomainTenantResolver;
@@ -27,6 +31,7 @@ class HandleTenantRequests
     {
         $previousGuard = Auth::getDefaultDriver();
         $previousResolver = Auth::userResolver();
+        $previousTenantParameter = URL::getDefaultParameters()['tenant'] ?? null;
 
         try {
             $this->locales->reset();
@@ -40,10 +45,10 @@ class HandleTenantRequests
                 return $this->dispatchInScope($request, $next, 'web', '');
             }
 
-            $pattern = '/\A[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.'
+            $pattern = '/\A(?<subdomain>[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)\.'
                 .preg_quote($platform, '/').'\z/';
 
-            if (preg_match($pattern, $host) !== 1) {
+            if (preg_match($pattern, $host, $matches) !== 1) {
                 return $this->notFound();
             }
 
@@ -56,6 +61,8 @@ class HandleTenantRequests
             ) {
                 return $this->notFound();
             }
+
+            URL::defaults(['tenant' => $matches['subdomain']]);
 
             return app(InitializeTenancyBySubdomain::class)->handle(
                 $request,
@@ -89,6 +96,7 @@ class HandleTenantRequests
                     $request->attributes->remove(self::AUTH_SCOPE);
                     Auth::setDefaultDriver($previousGuard);
                     Auth::resolveUsersUsing($previousResolver);
+                    URL::defaults(['tenant' => $previousTenantParameter]);
                     $this->locales->reset();
                 }
             }
@@ -109,6 +117,10 @@ class HandleTenantRequests
         app()->forgetInstance('session.store');
         Session::clearResolvedInstance('session');
         Auth::forgetGuards();
+        app()->forgetInstance(NavigationManager::class);
+        app()->forgetInstance('filament');
+        Filament::clearResolvedInstance('filament');
+        Livewire::flushState();
     }
 
     private function notFound(): Response
