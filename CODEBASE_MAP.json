@@ -51,6 +51,25 @@
       }
     ]
   },
+  "app/Providers/Filament/FilamentUiServiceProvider.php": {
+    "summary": "Registers shared, overridable Filament presentation defaults for actions, tables, notifications, and rich editors.",
+    "namespace": "App\\Providers\\Filament",
+    "classes": [
+      {
+        "name": "FilamentUiServiceProvider",
+        "kind": "class",
+        "final": true,
+        "extends": "ServiceProvider",
+        "methods": [
+          {
+            "name": "boot",
+            "visibility": "public",
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
   "app/Providers/Filament/TenantPanelProvider.php": {
     "summary": "Registers the workspace Filament panel on registered tenant hosts with the tenant guard and explicit Core Security contributions.",
     "namespace": "App\\Providers\\Filament",
@@ -118,7 +137,7 @@
     "summary": "Configures tenant routing, session scoping before locale and authentication middleware, health endpoint, and testing routes."
   },
   "bootstrap/providers.php": {
-    "summary": "Explicit registration of Core, security, tenancy, Livewire, platform and tenant panels, and permissions."
+    "summary": "Explicit registration of Core, security, tenancy, Livewire, shared Filament UI defaults, both panels, and permissions."
   },
   "composer.json": {
     "summary": "PHP dependencies, root autoloading, Composer scripts, and package manifest merging."
@@ -3302,6 +3321,9 @@
   },
   "tests/Feature/ExampleTest.php": {
     "summary": "Tests example."
+  },
+  "tests/Feature/FilamentUiServiceProviderTest.php": {
+    "summary": "Verifies shared Filament UI defaults, per-component overrides, and compatibility with translated fields and computed columns."
   },
   "tests/Feature/TenantInfrastructure/Routing/NginxBoundaryTest.php": {
     "summary": "Tests nginx boundary."
