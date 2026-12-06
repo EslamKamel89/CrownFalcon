@@ -866,7 +866,7 @@ Core Security owns one connection-neutral Eloquent `User` model. The platform da
 
 Resolve the platform or tenant context before looking up or authorizing a user. Platform authentication resolves users centrally, and tenant authentication resolves users in the active tenant database. Matching IDs or emails across databases never establish shared identity or access.
 
-Authorized administrators can suspend and restore accounts in their own scope. Suspension preserves user records and their references while revoking access in that scope. Restoration requires a fresh sign-in, and suspension must preserve at least one usable administrator. See the [Core implementation and verification plan](features/step-2-core-foundation-and-access-management/implementation.md#step-59--suspend-and-restore-local-user-access).
+Authorized administrators can suspend and restore accounts in their own scope. Suspension preserves user records and their references while revoking access in that scope. Restoration requires a fresh sign-in, and suspension must preserve at least one usable administrator. Authorized operators can recover credentials for an explicitly selected account in its own scope. Recovery revokes existing sessions and remember-me credentials while preserving roles, account suspension, tenant ownership, and tenant-wide holds. See the [Core implementation and verification plan](features/step-2-core-foundation-and-access-management/implementation.md#step-65--suspend-and-restore-local-user-access).
 
 Enforce direct business-record references to users with ordinary foreign keys within the owning database. For example, a tenant invoice's `created_by_user_id` references that tenant's `users.id`. Resolve the actor in that context before assigning the reference. The same rule applies to platform records and platform users.
 
@@ -960,9 +960,11 @@ Tenant context switching must be explicit, reliable, and testable. Preserve data
 
 # 25. Tenant Provisioning
 
-The customer experience should be fully automated.
+The customer experience should be fully automated. The platform records the tenant’s owner and initiating user as explicit references to platform accounts. In self-service, the initiating user is the owner. When an operator acts on behalf of another user, retain both identities. The owner’s tenant administrator account is a separate user record in the tenant database. For a new tenant it is the first local user. Existing tenants and accounts require explicit owner assignment and adoption. An authorized operator can transfer ownership to an explicitly designated platform owner and an eligible tenant-local administrator. Preserve the original creator and audit the change. Separate tenant-local role grants continue to follow local access policy.
 
-Desired flow:
+Core foundation delivers the reusable owner setup operation and its Artisan operator entry point. The operation composes server-aware provisioning, platform ownership, tenant-local account setup, and the local administrator grant. It supports resuming partial setup without changing the owner, server assignment, or existing credentials. Newly onboarded tenants begin under an onboarding hold. The owning flow clears it when the required setup is complete. See the [Core onboarding plan](features/step-2-core-foundation-and-access-management/implementation.md#step-63--establish-tenant-ownership-and-operator-onboarding).
+
+The automated customer flow is:
 
 ```text
 User
@@ -981,22 +983,24 @@ Tenant database created
  ↓
 Core migrations executed
  ↓
+Platform owner recorded and tenant-local administrator created
+ ↓
 Required modules activated
  ↓
 Module migrations executed
  ↓
 Initial tenant data seeded
  ↓
-Tenant owner/admin created
+Owner credential setup or invitation prepared
  ↓
-Tenant marked READY
+Tenant marked READY and onboarding hold cleared
  ↓
-User redirected to tenant
+User redirected when tenant access is open
 ```
 
 No human intervention should be required for successful normal provisioning.
 
-Reuse the tested provisioning algorithm currently in `app/Console/Commands/CreateLocalTenant.php`. Its local/testing environment restriction is an entry-point constraint to review deliberately for production, not a reason to rebuild the algorithm. Extract shared logic into Core where platform UI, commands, and background jobs need the same operation; avoid duplication and retain or rename a local wrapper as appropriate.
+Reuse Core’s server-aware provisioner and owner onboarding operation from authorized production Filament actions and background jobs. Keep the local/testing command for infrastructure fixtures. Milestone 4 handles execution scheduling, credential invitations, module initialization, and production readiness.
 
 Preserve separate databases and restricted logins, pgvector, required migrations, safe repeated/concurrent attempts, and cleanup that preserves pre-existing resources. Add authorized production access, credential handling, status/failure reporting, controlled retries, initial tenant setup, and readiness checks before access. Reuse Stancl lifecycle mechanisms and jobs where they meet these requirements, and add coverage for production entry points.
 
@@ -1078,15 +1082,9 @@ Failure states should be represented explicitly:
 provisioning_failed
 ```
 
-Potentially:
+Later provisioning lifecycle extensions may include cancellation and archival. Provisioning state and tenant access are separate. A ready tenant can still be under an operator hold.
 
-```text
-suspended
-cancelled
-archived
-```
-
-later.
+Core stores onboarding and operator holds independently. An authorized operator can block or restore tenant access with a reason, and Core records the actor and change centrally. A tenant with an active hold cannot use tenant application routes, including Livewire actions from existing sessions. Platform operators retain authorized maintenance access. Each workflow clears only its own hold. Future subscription or billing policy may introduce its own hold.
 
 The system must be able to identify exactly where provisioning failed.
 
@@ -1436,7 +1434,7 @@ The system should preferably explain why an operation is rejected.
 
 # 41. Auditability
 
-Core should eventually provide audit logging.
+Milestone 2 adds scoped audit history for Core security and onboarding operations. Store platform events centrally and tenant events in the owning tenant database. Record action, actor and scope, target, timestamp, and safe change details. Correlate related events across databases and prevent duplicate success events on retry. Exclude credentials and other secrets. Later modules reuse the writer for their own events.
 
 The system should be able to answer:
 
@@ -1459,7 +1457,7 @@ Result: Success
 Timestamp: ...
 ```
 
-Business-critical state changes should eventually be auditable.
+Core audits tenant access changes and reasons, owner onboarding and transfer, account suspension and restoration, and operator credential recovery. An audit viewer and broader domain event coverage follow their owning workflows.
 
 ---
 
