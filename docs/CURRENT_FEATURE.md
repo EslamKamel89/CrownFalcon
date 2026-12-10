@@ -1,9 +1,9 @@
 # Current Feature
 
 - **Active feature:** [Core foundation and access management](features/step-2-core-foundation-and-access-management/README.md).
-- **Current step:** [Step 56 — Test permission state across context changes](features/step-2-core-foundation-and-access-management/implementation.md#step-56--test-permission-state-across-context-changes) is unstarted.
-- **Last completed:** Step 55 — Isolate permission caches and in-memory state, on 2026-12-10. See the [completion record](features/step-2-core-foundation-and-access-management/implementation.md#step-55-completion-record).
-- **Immediate objective:** Add permanent tests for warmed permission state across platform and tenant switches, including a reused worker and local grant changes.
+- **Current step:** [Step 57 — Implement Core authorization policies and administrator bootstrap](features/step-2-core-foundation-and-access-management/implementation.md#step-57--implement-core-authorization-policies-and-administrator-bootstrap) is unstarted.
+- **Last completed:** Step 56 — Test permission state across context changes, on 2026-12-10. The [completion record](features/step-2-core-foundation-and-access-management/implementation.md#step-56-completion-record) closes Steps 55–56.
+- **Immediate objective:** Enforce scoped Core authorization and add a controlled operator procedure for bootstrapping local administrators.
 
 Read this entry point first when starting feature work. Keep detailed scope, progress, decisions, and verification in the feature folder. An explicit user request to work on another feature takes precedence.
 

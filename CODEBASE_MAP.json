@@ -3540,6 +3540,26 @@
       }
     ]
   },
+  "plugins/islamdev/core/tests/Feature/Security/Permissions/ScopedPermissionStateTest.php": {
+    "summary": "Verifies warmed scope switches, local role revocation, unaffected Redis entries, and permission isolation across jobs in one reused worker.",
+    "functions": [
+      {
+        "name": "step56PermissionFixture",
+        "parameters": [
+          {
+            "name": "fixtures",
+            "type": "TenantFixtures"
+          },
+          {
+            "name": "test",
+            "type": "Closure"
+          }
+        ],
+        "returns": "void",
+        "summary": "Creates matched central and tenant fixtures with a unique Redis permission namespace and cleans up their state."
+      }
+    ]
+  },
   "plugins/islamdev/core/tests/Feature/Tenancy/CentralMigrationCompatibilityTest.php": {
     "summary": "Tests central migration compatibility."
   },
@@ -3817,6 +3837,9 @@
   "plugins/islamdev/core/tests/Helpers/locale-worker.php": {
     "summary": "Processes jobs on their named connections in one reused worker process and records job identity, locale restoration, and tenant database teardown."
   },
+  "plugins/islamdev/core/tests/Helpers/permission-worker.php": {
+    "summary": "Bootstraps a guarded test process and runs sequential central and tenant Redis queue attempts while recording restored permission scope."
+  },
   "plugins/islamdev/core/tests/Helpers/queue-worker.php": {
     "summary": "Bounded worker helper for real queue lifecycle checks."
   },
@@ -4072,6 +4095,93 @@
   },
   "plugins/islamdev/core/tests/Fixtures/Tenancy/provision-service.php": {
     "summary": "Guarded provisioning subprocess with a reserved UUID and optional server selection. Reports the result or safe failure phase, central context, and scoped connection teardown."
+  },
+  "plugins/islamdev/core/tests/Helpers/PermissionStateProbeJob.php": {
+    "summary": "Records warmed permission decisions, retained user isolation and scoped revocation from the reused test worker.",
+    "namespace": "IslamDev\\Core\\Tests\\Helpers",
+    "classes": [
+      {
+        "name": "PermissionStateProbeJob",
+        "kind": "class",
+        "final": true,
+        "implements": [
+          "ShouldQueue"
+        ],
+        "traits": [
+          "Queueable"
+        ],
+        "properties": [
+          {
+            "name": "previousUser",
+            "type": "?User",
+            "visibility": "private",
+            "static": true
+          },
+          {
+            "name": "previousPermission",
+            "type": "?string",
+            "visibility": "private",
+            "static": true
+          }
+        ],
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "run",
+                "type": "string",
+                "promoted": true,
+                "visibility": "public"
+              },
+              {
+                "name": "sequence",
+                "type": "int",
+                "promoted": true,
+                "visibility": "public"
+              },
+              {
+                "name": "userId",
+                "type": "int",
+                "promoted": true,
+                "visibility": "public"
+              },
+              {
+                "name": "roleName",
+                "type": "string",
+                "promoted": true,
+                "visibility": "public"
+              },
+              {
+                "name": "permission",
+                "type": "string",
+                "promoted": true,
+                "visibility": "public"
+              },
+              {
+                "name": "revoke",
+                "type": "bool",
+                "promoted": true,
+                "visibility": "public",
+                "default": false
+              }
+            ]
+          },
+          {
+            "name": "handle",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "registrar",
+                "type": "ScopedPermissionRegistrar"
+              }
+            ],
+            "returns": "void"
+          }
+        ]
+      }
+    ]
   },
   "plugins/islamdev/core/tests/Helpers/ProvisioningProbe.php": {
     "summary": "Provides provisioning labels, owned candidates, registry/resource snapshots, isolated connections, lock/context assertions, command attempts and temporary migration fixtures.",
