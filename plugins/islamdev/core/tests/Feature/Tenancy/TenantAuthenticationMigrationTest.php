@@ -62,10 +62,11 @@ it('provisions independent user schemas and stores matching identities with dist
             step48Within($tenant, function () use ($tenant, $name, $language, $host, $id, $email): void {
                 expect(DB::connection('tenant')->getConfig('host'))->toBe($host);
                 expect(DB::selectOne('SELECT current_database() AS name')->name)->toBe($tenant->tenancy_db_name);
-                expect(Schema::getTableListing('public', false))->toBe(['migrations', 'users']);
+                expect(Schema::getTableListing('public', false))->toBe(['migrations', 'model_has_permissions', 'model_has_roles', 'permissions', 'role_has_permissions', 'roles', 'users']);
                 expect(DB::table('migrations')->orderBy('id')->pluck('migration')->all())->toBe([
                     '2026_12_01_000001_create_tenant_users_table',
                     '2026_12_01_000002_add_language_to_tenant_users_table',
+                    '2026_12_10_000001_create_tenant_permission_tables',
                 ]);
 
                 $user = User::factory()->create(['id' => $id, 'email' => $email, 'name' => $name]);
@@ -147,7 +148,7 @@ it('upgrades an existing assigned tenant repeatedly while preserving its data an
         expect(DB::table('step48_existing_data')->value('marker'))->toBe('preserve-me');
     });
 
-    expect(Artisan::call('tenants:rollback', [...$options, '--step' => 1]))->toBe(Command::SUCCESS);
+    expect(Artisan::call('tenants:rollback', [...$options, '--step' => 2]))->toBe(Command::SUCCESS);
     $historical = step48Within($tenant, function (): array {
         expect(Schema::hasColumn('users', 'language'))->toBeFalse();
 
@@ -158,7 +159,7 @@ it('upgrades an existing assigned tenant repeatedly while preserving its data an
 
     expect(Artisan::call('tenants:migrate', $options))->toBe(Command::SUCCESS);
     $history = step48Within($tenant, function () use ($historical): array {
-        expect(Schema::getTableListing('public', false))->toBe(['migrations', 'step48_existing_data', 'users']);
+        expect(Schema::getTableListing('public', false))->toBe(['migrations', 'model_has_permissions', 'model_has_roles', 'permissions', 'role_has_permissions', 'roles', 'step48_existing_data', 'users']);
         expect(DB::table('step48_existing_data')->value('marker'))->toBe('preserve-me');
         $user = User::query()->findOrFail($historical['id']);
         expect($user->getAttributes())->toBe([...$historical, 'language' => null]);
@@ -167,6 +168,7 @@ it('upgrades an existing assigned tenant repeatedly while preserving its data an
         expect(array_column($history, 'migration'))->toBe([
             '2026_12_01_000001_create_tenant_users_table',
             '2026_12_01_000002_add_language_to_tenant_users_table',
+            '2026_12_10_000001_create_tenant_permission_tables',
         ]);
 
         return $history;

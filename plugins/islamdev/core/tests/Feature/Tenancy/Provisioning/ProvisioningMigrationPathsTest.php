@@ -60,6 +60,7 @@ it('executes the full eligible path set before registration through each entry p
         expect(array_column($probe->history($tenant), 'migration'))->toBe([
             '2026_12_01_000001_create_tenant_users_table',
             '2026_12_01_000002_add_language_to_tenant_users_table',
+            '2026_12_10_000001_create_tenant_permission_tables',
             $probe->identity('core'),
             $probe->identity('extra'),
         ]);

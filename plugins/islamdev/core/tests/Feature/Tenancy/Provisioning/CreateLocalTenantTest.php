@@ -20,12 +20,15 @@ it('creates a registered restricted tenant and applies only tenant migrations', 
         $query = $pdo->prepare('SELECT count(*) FROM migrations WHERE migration = ?');
         $query->execute([pathinfo($path, PATHINFO_FILENAME)]);
         expect((int) $query->fetchColumn())->toBe(1);
-        expect($pdo->query("SELECT to_regclass('public.users')")->fetchColumn())->toBe('users');
+        $query = $pdo->prepare('SELECT to_regclass(?)');
+        foreach (['users', 'roles', 'permissions', 'model_has_roles', 'model_has_permissions', 'role_has_permissions'] as $table) {
+            $query->execute(['public.'.$table]);
+            expect($query->fetchColumn())->toBe($table);
+        }
         foreach ([
             'password_reset_tokens', 'sessions', 'cache', 'cache_locks', 'jobs', 'failed_jobs', 'job_batches',
-            'tenants', 'domains', 'roles', 'permissions',
+            'tenants', 'domains',
         ] as $table) {
-            $query = $pdo->prepare('SELECT to_regclass(?)');
             $query->execute(['public.'.$table]);
             expect($query->fetchColumn())->toBeNull();
         }

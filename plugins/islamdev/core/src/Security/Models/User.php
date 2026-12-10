@@ -49,6 +49,11 @@ class User extends Authenticatable implements FilamentUser
         };
     }
 
+    public function guardName(): string
+    {
+        return $this->getConnection()->getName() === 'tenant' ? 'tenant' : 'web';
+    }
+
     /**
      * Preserve the discriminator used by both historical authorization pivots.
      * getMorphClass() tells Laravel what value to use in Spatie’s model_type column for user role and permission assignments.

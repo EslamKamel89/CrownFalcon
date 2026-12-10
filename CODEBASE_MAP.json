@@ -312,6 +312,28 @@
   "plugins/islamdev/core/database/migrations/central/2026_09_14_105556_add_database_credentials_to_tenants_table.php": {
     "summary": "Central schema migration: add database credentials to tenants table."
   },
+  "plugins/islamdev/core/database/migrations/tenant/2026_12_10_000001_create_tenant_permission_tables.php": {
+    "summary": "Creates and reverses tenant-local Spatie roles, permissions, and their three assignment pivots.",
+    "classes": [
+      {
+        "kind": "class",
+        "anonymous": true,
+        "extends": "Migration",
+        "methods": [
+          {
+            "name": "up",
+            "visibility": "public",
+            "returns": "void"
+          },
+          {
+            "name": "down",
+            "visibility": "public",
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
   "plugins/islamdev/core/resources/lang/ar/messages.php": {
     "summary": "Arabic Core functional translations."
   },
@@ -1295,7 +1317,7 @@
     ]
   },
   "plugins/islamdev/core/src/Security/Models/User.php": {
-    "summary": "Shared connection-neutral user with scoped Filament admission, legacy permission compatibility, and supported language preferences.",
+    "summary": "Shared connection-neutral user with scoped Filament admission, database-specific permission guards, historical assignment compatibility, and supported language preferences.",
     "namespace": "IslamDev\\Core\\Security\\Models",
     "classes": [
       {
@@ -1319,7 +1341,13 @@
             ],
             "returns": "bool"
           },
-          {
+            {
+          "name": "guardName",
+          "visibility": "public",
+          "returns": "string",
+          "summary": "Selects tenant or web for Spatie permission checks from the user model connection."
+        },
+      {
             "name": "getMorphClass",
             "visibility": "public",
             "returns": "string",
@@ -1340,6 +1368,73 @@
         ],
         "implements": [
           "FilamentUser"
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Security/Permissions/CorePermissionCatalogue.php": {
+    "summary": "Defines stable Core permission names and idempotently initializes them in an explicitly selected active scope.",
+    "namespace": "IslamDev\\Core\\Security\\Permissions",
+    "classes": [
+      {
+        "name": "CorePermissionCatalogue",
+        "kind": "class",
+        "final": true,
+        "constants": [
+          {
+            "name": "AccessPanel",
+            "visibility": "public",
+            "type": "string"
+          },
+          {
+            "name": "ViewUsers",
+            "visibility": "public",
+            "type": "string"
+          },
+          {
+            "name": "ManageUsers",
+            "visibility": "public",
+            "type": "string"
+          },
+          {
+            "name": "ViewRoles",
+            "visibility": "public",
+            "type": "string"
+          },
+          {
+            "name": "ManageRoles",
+            "visibility": "public",
+            "type": "string"
+          },
+          {
+            "name": "ViewSettings",
+            "visibility": "public",
+            "type": "string"
+          },
+          {
+            "name": "ManageSettings",
+            "visibility": "public",
+            "type": "string"
+          }
+        ],
+        "methods": [
+          {
+            "name": "names",
+            "visibility": "public",
+            "returns": "array"
+          },
+          {
+            "name": "initialize",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "tenantKey",
+                "type": "?string"
+              }
+            ],
+            "returns": "void",
+            "summary": "Checks the active database and tenant key before creating missing web or tenant permission rows."
+          }
         ]
       }
     ]
@@ -3031,7 +3126,7 @@
     "summary": "Tests concurrent provisioning."
   },
   "plugins/islamdev/core/tests/Feature/Tenancy/Provisioning/CreateLocalTenantTest.php": {
-    "summary": "Tests local tenant provisioning, scoped tenant users and absence of central-only tables, and restricted database access."
+    "summary": "Tests local tenant provisioning, tenant user and permission tables, central-only table exclusion, and restricted database access."
   },
   "plugins/islamdev/core/tests/Feature/Tenancy/Provisioning/ProvisioningFailureTest.php": {
     "summary": "Tests provisioning failure."
