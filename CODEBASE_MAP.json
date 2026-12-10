@@ -176,7 +176,7 @@
     "summary": "Mail transports and sender configuration."
   },
   "config/permission.php": {
-    "summary": "Spatie role/permission models, tables, and cache configuration."
+    "summary": "Selects Core scoped Spatie role and permission models and configures authorization tables and the base cache key."
   },
   "config/queue.php": {
     "summary": "Central and tenant Redis queue ownership, workers, and failure storage."
@@ -1316,8 +1316,106 @@
       }
     ]
   },
+  "plugins/islamdev/core/src/Security/Models/ScopedPermission.php": {
+    "summary": "Configured Spatie permission model that enforces the owning permission scope on queries and related authorization input.",
+    "namespace": "IslamDev\\Core\\Security\\Models",
+    "classes": [
+      {
+        "name": "ScopedPermission",
+        "kind": "class",
+        "final": true,
+        "extends": "Permission",
+        "traits": [
+          "TracksPermissionScope"
+        ],
+        "methods": [
+          {
+            "name": "getConnection",
+            "visibility": "public",
+            "returns": "Connection"
+          },
+          {
+            "name": "filterPermission",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "permission",
+                "type": "mixed"
+              },
+              {
+                "name": "guardName",
+                "type": "?string",
+                "default": null
+              }
+            ],
+            "returns": "PermissionContract"
+          },
+          {
+            "name": "ensureModelSharesGuard",
+            "visibility": "protected",
+            "parameters": [
+              {
+                "name": "roleOrPermission",
+                "type": "mixed"
+              }
+            ],
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Security/Models/ScopedRole.php": {
+    "summary": "Configured Spatie role model that enforces the owning permission scope on queries and related authorization input.",
+    "namespace": "IslamDev\\Core\\Security\\Models",
+    "classes": [
+      {
+        "name": "ScopedRole",
+        "kind": "class",
+        "final": true,
+        "extends": "Role",
+        "traits": [
+          "TracksPermissionScope"
+        ],
+        "methods": [
+          {
+            "name": "getConnection",
+            "visibility": "public",
+            "returns": "Connection"
+          },
+          {
+            "name": "filterPermission",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "permission",
+                "type": "mixed"
+              },
+              {
+                "name": "guardName",
+                "type": "?string",
+                "default": null
+              }
+            ],
+            "returns": "PermissionContract"
+          },
+          {
+            "name": "ensureModelSharesGuard",
+            "visibility": "protected",
+            "parameters": [
+              {
+                "name": "roleOrPermission",
+                "type": "mixed"
+              }
+            ],
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
   "plugins/islamdev/core/src/Security/Models/User.php": {
-    "summary": "Shared connection-neutral user with scoped Filament admission, database-specific permission guards, historical assignment compatibility, and supported language preferences.",
+    "summary": "Shared connection-neutral user with scoped panel admission, protected permission relationships, historical assignment compatibility, and supported language preferences.",
     "namespace": "IslamDev\\Core\\Security\\Models",
     "classes": [
       {
@@ -1327,7 +1425,8 @@
         "traits": [
           "HasFactory",
           "HasRoles",
-          "Notifiable"
+          "Notifiable",
+          "TracksPermissionScope"
         ],
         "methods": [
           {
@@ -1341,13 +1440,129 @@
             ],
             "returns": "bool"
           },
-            {
-          "name": "guardName",
-          "visibility": "public",
-          "returns": "string",
-          "summary": "Selects tenant or web for Spatie permission checks from the user model connection."
-        },
-      {
+          {
+            "name": "guardName",
+            "visibility": "public",
+            "returns": "string",
+            "summary": "Selects tenant or web for Spatie permission checks from the user model connection."
+          },
+          {
+            "name": "checkPermissionTo",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "permission",
+                "type": "mixed"
+              },
+              {
+                "name": "guardName",
+                "type": "?string",
+                "default": null
+              }
+            ],
+            "returns": "bool"
+          },
+          {
+            "name": "hasRole",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "roles",
+                "type": "mixed"
+              },
+              {
+                "name": "guard",
+                "type": "?string",
+                "default": null
+              }
+            ],
+            "returns": "bool"
+          },
+          {
+            "name": "filterPermission",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "permission",
+                "type": "mixed"
+              },
+              {
+                "name": "guardName",
+                "type": "?string",
+                "default": null
+              }
+            ],
+            "returns": "PermissionContract"
+          },
+          {
+            "name": "roles",
+            "visibility": "public",
+            "returns": "BelongsToMany"
+          },
+          {
+            "name": "permissions",
+            "visibility": "public",
+            "returns": "BelongsToMany"
+          },
+          {
+            "name": "assignRole",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "roles",
+                "type": "mixed",
+                "variadic": true
+              }
+            ],
+            "returns": "static"
+          },
+          {
+            "name": "removeRole",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "roles",
+                "type": "mixed",
+                "variadic": true
+              }
+            ],
+            "returns": "static"
+          },
+          {
+            "name": "givePermissionTo",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "permissions",
+                "type": "mixed",
+                "variadic": true
+              }
+            ],
+            "returns": "static"
+          },
+          {
+            "name": "revokePermissionTo",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "permission",
+                "type": "mixed"
+              }
+            ],
+            "returns": "static"
+          },
+          {
+            "name": "ensureModelSharesGuard",
+            "visibility": "protected",
+            "parameters": [
+              {
+                "name": "roleOrPermission",
+                "type": "mixed"
+              }
+            ],
+            "returns": "void"
+          },
+          {
             "name": "getMorphClass",
             "visibility": "public",
             "returns": "string",
@@ -1373,7 +1588,7 @@
     ]
   },
   "plugins/islamdev/core/src/Security/Permissions/CorePermissionCatalogue.php": {
-    "summary": "Defines stable Core permission names and idempotently initializes them in an explicitly selected active scope.",
+    "summary": "Defines the stable Core permission catalogue and idempotently initializes it using the scoped permission model.",
     "namespace": "IslamDev\\Core\\Security\\Permissions",
     "classes": [
       {
@@ -1439,8 +1654,190 @@
       }
     ]
   },
+  "plugins/islamdev/core/src/Security/Permissions/ScopedPermissionRegistrar.php": {
+    "summary": "Keeps Spatie cache entries separate by database scope, invalidates local snapshots and avoids sharing transactional permission reads.",
+    "namespace": "IslamDev\\Core\\Security\\Permissions",
+    "classes": [
+      {
+        "name": "ScopedPermissionRegistrar",
+        "kind": "class",
+        "final": true,
+        "extends": "PermissionRegistrar",
+        "properties": [
+          {
+            "name": "tenantKey",
+            "visibility": "private",
+            "type": "?string"
+          },
+          {
+            "name": "relationVersion",
+            "visibility": "private",
+            "type": "int"
+          }
+        ],
+        "methods": [
+          {
+            "name": "tenantKey",
+            "visibility": "public",
+            "returns": "?string"
+          },
+          {
+            "name": "relationVersion",
+            "visibility": "public",
+            "returns": "int"
+          },
+          {
+            "name": "selectScope",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "tenantKey",
+                "type": "?string"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "initializeCache",
+            "visibility": "public",
+            "returns": "void"
+          },
+          {
+            "name": "clearPermissionsCollection",
+            "visibility": "public",
+            "returns": "void"
+          },
+          {
+            "name": "invalidateAssignmentRelations",
+            "visibility": "public",
+            "returns": "void"
+          },
+          {
+            "name": "forgetCachedPermissions",
+            "visibility": "public",
+            "returns": "bool"
+          },
+          {
+            "name": "getPermissions",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "params",
+                "type": "array",
+                "default": []
+              },
+              {
+                "name": "onlyOne",
+                "type": "bool",
+                "default": false
+              }
+            ],
+            "returns": "Collection"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Security/Permissions/TracksPermissionScope.php": {
+    "summary": "Binds retained authorization models to their original database scope and reloads stale permission relationships.",
+    "namespace": "IslamDev\\Core\\Security\\Permissions",
+    "classes": [
+      {
+        "name": "TracksPermissionScope",
+        "kind": "trait",
+        "properties": [
+          {
+            "name": "permissionTenantKey",
+            "visibility": "private",
+            "type": "?string"
+          },
+          {
+            "name": "permissionRelationVersion",
+            "visibility": "private",
+            "type": "int"
+          }
+        ],
+        "methods": [
+          {
+            "name": "initializeTracksPermissionScope",
+            "visibility": "public",
+            "returns": "void"
+          },
+          {
+            "name": "isInCurrentPermissionScope",
+            "visibility": "public",
+            "returns": "bool"
+          },
+          {
+            "name": "requireCurrentPermissionScope",
+            "visibility": "protected",
+            "returns": "void"
+          },
+          {
+            "name": "permissionInputIsLocal",
+            "visibility": "protected",
+            "parameters": [
+              {
+                "name": "model",
+                "type": "mixed"
+              }
+            ],
+            "returns": "bool"
+          },
+          {
+            "name": "requireLocalPermissionInput",
+            "visibility": "protected",
+            "parameters": [
+              {
+                "name": "model",
+                "type": "mixed"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "relationLoaded",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "key",
+                "type": "mixed"
+              }
+            ],
+            "returns": "bool"
+          },
+          {
+            "name": "setRelation",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "relation",
+                "type": "mixed"
+              },
+              {
+                "name": "value",
+                "type": "mixed"
+              }
+            ],
+            "returns": "static"
+          },
+          {
+            "name": "synchronizePermissionRelations",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "relation",
+                "type": "mixed"
+              }
+            ],
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
   "plugins/islamdev/core/src/Security/Providers/SecurityServiceProvider.php": {
-    "summary": "Registers contextual Eloquent authentication and listens for tenancy transitions and request login or logout.",
+    "summary": "Registers contextual authentication and binds the scoped permission registrar, then handles tenant, migration, HTTP and queue lifecycle boundaries.",
     "namespace": "IslamDev\\Core\\Security\\Providers",
     "classes": [
       {
@@ -1450,8 +1847,18 @@
         "extends": "ServiceProvider",
         "methods": [
           {
+            "name": "register",
+            "visibility": "public",
+            "returns": "void"
+          },
+          {
             "name": "boot",
             "visibility": "public",
+            "returns": "void"
+          },
+          {
+            "name": "bootPermissionScope",
+            "visibility": "private",
             "returns": "void"
           }
         ]

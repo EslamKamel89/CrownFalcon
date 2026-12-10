@@ -3,8 +3,8 @@
 namespace IslamDev\Core\Security\Permissions;
 
 use Illuminate\Support\Facades\DB;
+use IslamDev\Core\Security\Models\ScopedPermission;
 use LogicException;
-use Spatie\Permission\Models\Permission;
 
 final class CorePermissionCatalogue
 {
@@ -48,7 +48,7 @@ final class CorePermissionCatalogue
         $guard = $tenantKey === null ? 'web' : 'tenant';
 
         foreach ($this->names() as $name) {
-            Permission::query()->firstOrCreate(['name' => $name, 'guard_name' => $guard]);
+            ScopedPermission::query()->firstOrCreate(['name' => $name, 'guard_name' => $guard]);
         }
     }
 }

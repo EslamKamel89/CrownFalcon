@@ -10,13 +10,18 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use IslamDev\Core\Localization\Services\LocaleResolver;
+use IslamDev\Core\Security\Permissions\ScopedPermissionRegistrar;
+use IslamDev\Core\Security\Permissions\TracksPermissionScope;
 use IslamDev\Core\Tenancy\Http\Middleware\HandleTenantRequests;
+use Spatie\Permission\Contracts\Permission as PermissionContract;
 use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable(['name', 'email', 'password'])]
@@ -25,7 +30,20 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasRoles, Notifiable;
+    use HasFactory, Notifiable, TracksPermissionScope;
+
+    use HasRoles {
+        assignRole as private assignPackageRole;
+        checkPermissionTo as private checkPackagePermission;
+        ensureModelSharesGuard as private ensurePackageGuard;
+        filterPermission as private filterPackagePermission;
+        givePermissionTo as private givePackagePermission;
+        hasRole as private hasPackageRole;
+        permissions as private packagePermissions;
+        removeRole as private removePackageRole;
+        revokePermissionTo as private revokePackagePermission;
+        roles as private packageRoles;
+    }
 
     public function canAccessPanel(Panel $panel): bool
     {
@@ -52,6 +70,90 @@ class User extends Authenticatable implements FilamentUser
     public function guardName(): string
     {
         return $this->getConnection()->getName() === 'tenant' ? 'tenant' : 'web';
+    }
+
+    public function checkPermissionTo(mixed $permission, ?string $guardName = null): bool
+    {
+        return $this->isInCurrentPermissionScope()
+            && $this->permissionInputIsLocal($permission)
+            && $this->checkPackagePermission($permission, $guardName);
+    }
+
+    public function hasRole(mixed $roles, ?string $guard = null): bool
+    {
+        if (! $this->isInCurrentPermissionScope() || ! $this->permissionInputIsLocal($roles)) {
+            return false;
+        }
+
+        if ($roles instanceof Collection) {
+            $roles = $roles->all();
+        }
+
+        return $this->hasPackageRole($roles, $guard);
+    }
+
+    public function filterPermission(mixed $permission, ?string $guardName = null): PermissionContract
+    {
+        $this->requireCurrentPermissionScope();
+        $this->requireLocalPermissionInput($permission);
+
+        return $this->filterPackagePermission($permission, $guardName);
+    }
+
+    public function roles(): BelongsToMany
+    {
+        $this->requireCurrentPermissionScope();
+
+        return $this->packageRoles();
+    }
+
+    public function permissions(): BelongsToMany
+    {
+        $this->requireCurrentPermissionScope();
+
+        return $this->packagePermissions();
+    }
+
+    public function assignRole(mixed ...$roles): static
+    {
+        $this->requireCurrentPermissionScope();
+        $this->assignPackageRole(...$roles);
+        app(ScopedPermissionRegistrar::class)->invalidateAssignmentRelations();
+
+        return $this;
+    }
+
+    public function removeRole(mixed ...$roles): static
+    {
+        $this->requireCurrentPermissionScope();
+        $this->removePackageRole(...$roles);
+        app(ScopedPermissionRegistrar::class)->invalidateAssignmentRelations();
+
+        return $this;
+    }
+
+    public function givePermissionTo(mixed ...$permissions): static
+    {
+        $this->requireCurrentPermissionScope();
+        $this->givePackagePermission(...$permissions);
+        app(ScopedPermissionRegistrar::class)->invalidateAssignmentRelations();
+
+        return $this;
+    }
+
+    public function revokePermissionTo(mixed $permission): static
+    {
+        $this->requireCurrentPermissionScope();
+        $this->revokePackagePermission($permission);
+        app(ScopedPermissionRegistrar::class)->invalidateAssignmentRelations();
+
+        return $this;
+    }
+
+    protected function ensureModelSharesGuard(mixed $roleOrPermission): void
+    {
+        $this->ensurePackageGuard($roleOrPermission);
+        $this->requireLocalPermissionInput($roleOrPermission);
     }
 
     /**
