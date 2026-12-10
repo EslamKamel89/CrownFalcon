@@ -3098,6 +3098,41 @@
   "plugins/islamdev/core/tests/Feature/Security/Models/UserTest.php": {
     "summary": "Tests shared Core User authentication and factory binding, active default connection resolution, historical authorization pivots, and legacy PHP object and queue model restoration."
   },
+  "plugins/islamdev/core/tests/Feature/Security/Permissions/CorePermissionCatalogueTest.php": {
+    "summary": "Verifies scoped permission catalogue setup, local grants and guard rejection, historical central pivots, upgrades on both database servers, and tenant pivot cascades.",
+    "functions": [
+      {
+        "name": "step54ProvisionTenant",
+        "parameters": [
+          {
+            "name": "fixtures",
+            "type": "TenantFixtures"
+          },
+          {
+            "name": "server",
+            "type": "string"
+          }
+        ],
+        "returns": "Tenant",
+        "summary": "Provisions a tenant on the requested test server and tracks it for guarded cleanup."
+      },
+      {
+        "name": "step54InTenant",
+        "parameters": [
+          {
+            "name": "tenant",
+            "type": "Tenant"
+          },
+          {
+            "name": "callback",
+            "type": "Closure"
+          }
+        ],
+        "returns": "mixed",
+        "summary": "Runs a check in the fixture tenant and clears test permission state at the context boundaries."
+      }
+    ]
+  },
   "plugins/islamdev/core/tests/Feature/Tenancy/CentralMigrationCompatibilityTest.php": {
     "summary": "Tests central migration compatibility."
   },
