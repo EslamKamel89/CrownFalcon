@@ -1,24 +1,81 @@
 # CrownFalcon Development Roadmap
 
-This roadmap defines the order of major development tasks. Each feature is planned and implemented separately; its feature documentation records actual progress.
+CrownFalcon builds a Business Operating System (BOS). A mandatory Core provides the platform for tenant-specific modules. Website and Blog validate the first dependency chain. Broader business domains follow BOS validation.
 
-Start with [Current feature](CURRENT_FEATURE.md) for the active priority and step. Feature documents remain under `docs/features/` throughout planning, implementation, and completion.
+Read [Current feature](CURRENT_FEATURE.md) first. **Phase** and **roadmap step** refer to the same milestone. Numbered implementation and testing steps belong to a single feature folder. For example, Phase 2 Step 59 describes the old audit proposal. Phase 3 Step 59 reviews reconstruction. Audit work in Phase 3 begins at Step 61.
 
-1. **[Tenant infrastructure](features/tenant-infrastructure/README.md)** — Platform and tenant databases, tenant identification, routing, and isolation.
-2. **Core module and access management** — Platform accounts, tenant users, authentication, roles, permissions, and basic settings.
-3. **Module management** — Discovery, dependencies, tenant-specific activation, deactivation, migrations, and access enforcement.
-4. **Automated tenant provisioning** — Background tenant setup, Core initialization, module activation, owner creation, and recovery from failures.
-5. **Plans and subscriptions** — Plans, module entitlements, limits, and subscription lifecycle.
-6. **Payments and billing** — Payment integration, billing events, and subscription updates.
-7. **Customer onboarding** — Registration through payment, automatic provisioning, and access to a ready tenant.
-8. **Business foundation modules** — Products, Customers, Suppliers, and supporting catalog features.
-9. **Inventory management** — Warehouses, stock movements, adjustments, and stock history.
-10. **Purchasing and receiving** — Purchase orders and receiving goods into inventory.
-11. **Sales and stock deduction** — Sales transactions connected to inventory.
-12. **MVP validation and release preparation** — Complete customer journey, business workflow, security, recovery, and operational readiness.
+## Approved sequence
 
-**Planning decisions:** Establish tenancy before module management; complete SaaS onboarding before the business workflow; validate each feature within its own task.
+| Phase | Outcome | Status |
+| --- | --- | --- |
+| 1 | [Tenant infrastructure](features/step-1-tenant-infrastructure/README.md) | Completed, historical |
+| 2 | [Core foundation and access management](features/step-2-core-foundation-and-access-management/README.md) | Archived after Step 58, partial |
+| 3 | [Simplified architecture and Core reconstruction](features/step-3-simplified-architecture-and-core-reconstruction/README.md) | Approved, awaiting manual handoff |
+| 4 | Tenant module management | Planned |
+| 5 | Automated tenant provisioning | Planned |
+| 6 | Plans and subscriptions | Planned |
+| 7 | Payments and billing | Planned |
+| 8 | Customer onboarding | Planned |
+| 9 | Website module | Planned |
+| 10 | Blog module | Planned |
+| 11 | BOS MVP validation and release preparation | Planned |
 
-**After tenant infrastructure:** Complete the [dedicated automated testing environment](features/tenant-infrastructure/implementation.md#deferred--automated-testing-environment) as a separate follow-up task. It has been removed from the tenant infrastructure milestones; immediate verification remains part of each infrastructure step.
+## Step 1 — Tenant Infrastructure
 
-This sequence is the proposed replacement for the SSOT’s existing milestone order. The specification remains unchanged until a separate documentation update.
+All twelve original steps closed on 2026-10-05. See the [completion record](features/step-1-tenant-infrastructure/implementation.md#step-12-completion-record) for the original setup, isolation and regression evidence. That record applies to the historical implementation. The Phase 3 starting commit predates most of this work.
+
+## Step 2 — Core Foundation and Access Management
+
+The original architecture reached [Step 58](features/step-2-core-foundation-and-access-management/implementation.md#step-58-completion-record) on 2026-12-14. It demonstrated mandatory package loading, localization, migration boundaries, provisioning, placement on two servers, scoped authentication, panel admission, permissions and administrator bootstrap. Preserve its implementation and testing records. Stop the original sequence here. Steps 59–84 describe outstanding requirements, with no completion claim.
+
+References inside archived materials use the old numbering. Old milestones 3–10 correspond to current phases 4–11. Historical references to the old loader, global database switching, permission package or cache are implementation history. Use the current [business specification](Business%20Operating%20System%20Spec.md) and Phase 3 design for new work.
+
+## Step 3 — Simplified Architecture and Core Reconstruction
+
+Rebuild the foundation from `7be1278` in a separate checkout. The developer manually copies both complete reference trees, including the new plan, as described in the [handoff checklist](features/step-3-simplified-architecture-and-core-reconstruction/README.md#before-step-01). The original branch remains the reference through Phase 2 Step 58. No runtime switch between two Core packages is required.
+
+Keep Laravel, Filament, Livewire, Tailwind, PostgreSQL, Pest and Boost. Retain Redis for justified uses. Remove Stancl Tenancy, Spatie Laravel Permission and Nwidart. Prefer straightforward PHP operations, direct authorization, explicit database and transaction ownership, visible side effects and minimal mutable global state. The default connection stays central. The developer must be able to trace, diagnose and change critical operations independently.
+
+The [detailed plan](features/step-3-simplified-architecture-and-core-reconstruction/implementation.md) contains 48 consecutive implementation/testing pairs. Follow the [workflow](my%20ai%20assisted%20workflow.md) one requested output at a time. The [section index](features/step-3-simplified-architecture-and-core-reconstruction/README.md#plan) maps the approved 21 sections to local steps.
+
+| Sections | Local steps | Required outcome |
+| --- | --- | --- |
+| 3.1–3.3 | 01–12 | Verify the baseline, remove unwanted integrations, restore disposable two-server testing and register mandatory Core explicitly. |
+| 3.4–3.6 | 13–24 | Own central placement, restricted database connections, safe concurrent provisioning, retries, cleanup and maintenance. |
+| 3.7–3.9 | 25–38 | Resolve verified hosts and isolate HTTP requests, sessions, cache, locks, private files, jobs, reused workers and scheduled invocations. |
+| 3.10–3.13 | 39–58 | Rebuild scoped accounts, panels, Livewire, direct role and permission decisions, administrator bootstrap and localization. |
+| 3.14 | 59–60 | **Reconstruction checkpoint.** Demonstrate historical behavior, compare performance and complete a developer-led debugging review before introducing new capabilities. |
+| 3.15–3.18 | 61–80 | Implement the outstanding audit, tenant holds, owner onboarding, suspension, credential recovery and ownership transfer requirements. |
+| 3.19–3.20 | 81–90 | Deliver authorized platform and tenant administration, role management and the three scoped settings. |
+| 3.21 | 91–96 | Verify fresh setup, legacy upgrades, complete journeys, recovery and independent maintainability. |
+
+### Required High-Value Integration Checks
+
+Follow the [coverage matrix](features/step-3-simplified-architecture-and-core-reconstruction/implementation.md#historical-coverage-and-evidence). Require real isolated PostgreSQL instances with independent storage, Redis, Nginx, workers and clean teardown. Retain evidence for repeated and concurrent provisioning, interrupted setup, legacy migration identities, central and tenant command targeting, restricted credentials, queued work, session and Livewire replay, matching IDs, administrator safety, audit reconciliation, independent holds and operator recovery. An unavailable server must fail without fallback. The next healthy request or job must remain usable.
+
+Use explicit placement. Automatic capacity balancing, relocation, failover, central replicas and production deployment readiness require separate work. The operator path in Phase 3 can finish Core setup, including explicitly authorized legacy adoption. The automated flow in Phase 5 controls its own release of the onboarding hold after readiness checks.
+
+### Resource Registration and Lifecycle Ownership
+
+| Phase | Responsibility |
+| --- | --- |
+| 3 — Core | Explicit autoload and provider registration, separate panel contributions, stable cached routes, Core-only migration eligibility, explicit command, job and scheduled execution boundaries. Verify composition using a test-only contribution. |
+| 4 — Tenant modules | Deployed optional package metadata, dependency resolution, activation and deactivation, setup, scoped state, permission contributions and enforcement at execution time. |
+| 5 — Automated provisioning | Authorized production Filament actions and workers reuse Core owner setup and Phase 4 module initialization. Add status, retries, credential setup or invitations and readiness. Preserve independent operator holds. |
+| 6–8 — Commercial lifecycle | Plans define entitlements, limits and subscriptions. Payments update billing state. Customer onboarding joins registration, payment, provisioning and ready access. Keep billing and subscription holds independent. |
+| 9–10 — Website and Blog | Adapt a small scope from Aureus’s `website` and `blogs` plugins under `plugins/islamdev/`. Verify Website independently, then Blog → Website, including blocked prerequisite removal and isolated data. |
+| 11 — BOS validation | Demonstrate the full customer journey, migrations, module activation and deactivation, access, failure recovery and operational readiness. Select later domains separately after validation. |
+
+When Website, Blog, or a later module introduces its first direct business-record reference to a user, verify both actor resolution in the owning database and foreign-key enforcement against that database’s `users.id`. Include a matching-ID case across contexts. See the [database-scoped user rules](Business%20Operating%20System%20Spec.md#database-scoped-user-identities-and-references).
+
+Phase 4 must plan explicit implementation/testing pairs for the following before optional modules can execute:
+
+- Apply current-tenant availability checks at routes, commands, direct panel/resource actions, and listener/observer side effects. Keep deployed registration stable and separate availability from user permissions. No provider-boot decision may freeze one tenant's activation state into cached routes or a reused worker.
+- Extend the shared migration resolver with active plugins and dependency ordering. Activation uses an explicit setup scope for the new plugin and dependencies; seeders and setup hooks run deliberately on the intended database/server, never automatically during provider boot. Central migrations remain deployment-scoped.
+- Define queued and in-flight job behavior when a module is deactivated, including execution-time checks, retry/cancellation policy, tenant identity, and context restoration. Specify what happens to work already running; do not assume a dispatch-time check is sufficient.
+- Define scheduled work as explicitly central or tenant-scoped. Select eligible tenants, recheck availability at execution, define overlap and retry behavior, and restore context after each success/failure. No unified tenant-aware scheduling mechanism is assumed from the Aureus loader.
+- Scope state caches to tenants and invalidate them after lifecycle changes. Verify tenant A enabled / tenant B disabled with cached routes and reused workers, including direct actions, queued work, scheduled execution, migrations, and failure recovery.
+
+Do not build a universal resource scanner. Views, translations, components, assets, bindings, listeners, and observers use standard provider/package hooks; specialized contribution registries require a concrete consumer. Module settings and permission catalogues remain package-owned, with runtime availability and authorization applied to their consumers.
+
+Phase 4 extends the single eligibility policy used by setup, normal execution and pending checks. Phase 5 must reuse the tested provisioning operation. Neither phase introduces an alternative Core, loader or migration runner.
