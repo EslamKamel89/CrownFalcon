@@ -7,7 +7,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Testing\TestResponse;
 use IslamDev\Core\Security\Filament\Pages\LanguagePreference;
+use IslamDev\Core\Security\Models\ScopedPermission;
 use IslamDev\Core\Security\Models\User;
+use IslamDev\Core\Security\Permissions\CorePermissionCatalogue;
 use IslamDev\Core\Tenancy\Models\Tenant;
 use IslamDev\Core\Tenancy\Services\TenantProvisioner;
 use IslamDev\Core\Tests\Helpers\ProvisioningProbe;
@@ -178,7 +180,13 @@ function createPanelEntryUser(string $name, string $password, ?User $matching = 
         $attributes += ['id' => $matching->id, 'email' => $matching->email];
     }
 
-    return User::factory()->create($attributes);
+    $user = User::factory()->create($attributes);
+    $user->givePermissionTo(ScopedPermission::query()->firstOrCreate([
+        'guard_name' => $user->guardName(),
+        'name' => CorePermissionCatalogue::AccessPanel,
+    ]));
+
+    return $user;
 }
 
 beforeEach(function (): void {

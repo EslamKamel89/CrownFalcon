@@ -1,6 +1,8 @@
 <?php
 
+use IslamDev\Core\Security\Models\ScopedPermission;
 use IslamDev\Core\Security\Models\User;
+use IslamDev\Core\Security\Permissions\CorePermissionCatalogue;
 use IslamDev\Core\Tests\Helpers\StateProbe;
 
 it('keeps identical session IDs separate and prevents cookie replay across hosts', function () {
@@ -52,8 +54,12 @@ it('persists platform login without leaking authentication and invalidates it on
     $a = $this->tenantFixtures->create();
     $probe = new StateProbe([$a]);
     $user = User::factory()->create(['password' => 'step10-password']);
-    $originalEnvironment = config('app.env');
     try {
+        $user->givePermissionTo(ScopedPermission::query()->firstOrCreate([
+            'guard_name' => 'web',
+            'name' => CorePermissionCatalogue::AccessPanel,
+        ]));
+
         $guest = $probe->visit($this);
         $guest->assertOk()->assertJsonPath('user', null);
         $guestCookies = $probe->cookies($guest);
@@ -75,18 +81,13 @@ it('persists platform login without leaking authentication and invalidates it on
         $probe->visit($this)->assertOk()->assertJsonPath('user', null);
         $probe->visit($this, cookies: $guestCookies)->assertOk()->assertJsonPath('user', null);
 
-        // The current User has no FilamentUser contract; the panel permits it only in local mode.
-        config(['app.env' => 'local']);
-        $this->actingAs($user);
         $probe->visit($this, path: '/admin', cookies: $cookies)->assertOk();
         $logout = $probe->visit($this, path: '/admin/logout', cookies: $cookies, method: 'POST');
         $logout->assertRedirect();
-        config(['app.env' => $originalEnvironment]);
 
         $probe->visit($this, cookies: $cookies)->assertOk()->assertJsonPath('user', null);
         $probe->visit($this, cookies: $probe->cookies($logout))->assertOk()->assertJsonPath('user', null);
     } finally {
-        config(['app.env' => $originalEnvironment]);
         $probe->cleanup();
         $user->delete();
     }

@@ -1187,6 +1187,382 @@
       }
     ]
   },
+  "plugins/islamdev/core/src/Security/Authorization/AccessTransaction.php": {
+    "summary": "Serializes local access writes with a PostgreSQL transaction lock, verifies a usable administrator remains and invalidates scoped permissions.",
+    "namespace": "IslamDev\\Core\\Security\\Authorization",
+    "classes": [
+      {
+        "name": "AccessTransaction",
+        "kind": "class",
+        "final": true,
+        "properties": [
+          {
+            "name": "access",
+            "type": "CoreAccess",
+            "visibility": "private",
+            "promoted": true
+          }
+        ],
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "access",
+                "type": "CoreAccess"
+              }
+            ]
+          },
+          {
+            "name": "run",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "write",
+                "type": "Closure"
+              }
+            ],
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Security/Authorization/BootstrapAdministrator.php": {
+    "summary": "Resolves an explicit scope and existing user, initializes the catalogue and repairs or grants local administrator access while restoring the caller context.",
+    "namespace": "IslamDev\\Core\\Security\\Authorization",
+    "classes": [
+      {
+        "name": "BootstrapAdministrator",
+        "kind": "class",
+        "final": true,
+        "properties": [
+          {
+            "name": "catalogue",
+            "type": "CorePermissionCatalogue",
+            "visibility": "private",
+            "promoted": true
+          },
+          {
+            "name": "access",
+            "type": "CoreAccess",
+            "visibility": "private",
+            "promoted": true
+          },
+          {
+            "name": "transaction",
+            "type": "AccessTransaction",
+            "visibility": "private",
+            "promoted": true
+          }
+        ],
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "catalogue",
+                "type": "CorePermissionCatalogue"
+              },
+              {
+                "name": "access",
+                "type": "CoreAccess"
+              },
+              {
+                "name": "transaction",
+                "type": "AccessTransaction"
+              }
+            ]
+          },
+          {
+            "name": "run",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "target",
+                "type": "string"
+              },
+              {
+                "name": "userId",
+                "type": "string"
+              }
+            ],
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Security/Authorization/ChangeAccess.php": {
+    "summary": "Authorizes scoped role assignment, removal, permission revocation and deletion inside serialized transactions.",
+    "namespace": "IslamDev\\Core\\Security\\Authorization",
+    "classes": [
+      {
+        "name": "ChangeAccess",
+        "kind": "class",
+        "final": true,
+        "properties": [
+          {
+            "name": "access",
+            "type": "CoreAccess",
+            "visibility": "private",
+            "promoted": true
+          },
+          {
+            "name": "transaction",
+            "type": "AccessTransaction",
+            "visibility": "private",
+            "promoted": true
+          },
+          {
+            "name": "catalogue",
+            "type": "CorePermissionCatalogue",
+            "visibility": "private",
+            "promoted": true
+          }
+        ],
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "access",
+                "type": "CoreAccess"
+              },
+              {
+                "name": "transaction",
+                "type": "AccessTransaction"
+              },
+              {
+                "name": "catalogue",
+                "type": "CorePermissionCatalogue"
+              }
+            ]
+          },
+          {
+            "name": "removeRole",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "target",
+                "type": "User"
+              },
+              {
+                "name": "role",
+                "type": "ScopedRole"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "assignRole",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "target",
+                "type": "User"
+              },
+              {
+                "name": "role",
+                "type": "ScopedRole"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "revoke",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "target",
+                "type": "User|ScopedRole"
+              },
+              {
+                "name": "name",
+                "type": "string"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "delete",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "target",
+                "type": "User|ScopedRole"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "role",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "role",
+                "type": "ScopedRole"
+              }
+            ],
+            "returns": "ScopedRole"
+          },
+          {
+            "name": "change",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "ability",
+                "type": "string"
+              },
+              {
+                "name": "target",
+                "type": "User|ScopedRole"
+              },
+              {
+                "name": "write",
+                "type": "Closure"
+              }
+            ],
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Security/Authorization/CoreAccess.php": {
+    "summary": "Checks model locality, fresh effective grants and usable administrators with the complete reserved role.",
+    "namespace": "IslamDev\\Core\\Security\\Authorization",
+    "classes": [
+      {
+        "name": "CoreAccess",
+        "kind": "class",
+        "final": true,
+        "constants": [
+          {
+            "name": "Administrator",
+            "visibility": "public",
+            "type": "string"
+          }
+        ],
+        "properties": [
+          {
+            "name": "catalogue",
+            "type": "Catalogue",
+            "visibility": "private",
+            "promoted": true
+          }
+        ],
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "catalogue",
+                "type": "Catalogue"
+              }
+            ]
+          },
+          {
+            "name": "guard",
+            "visibility": "public",
+            "returns": "string"
+          },
+          {
+            "name": "local",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "model",
+                "type": "User|ScopedRole"
+              }
+            ],
+            "returns": "bool"
+          },
+          {
+            "name": "allows",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "actor",
+                "type": "User"
+              },
+              {
+                "name": "ability",
+                "type": "string"
+              }
+            ],
+            "returns": "bool"
+          },
+          {
+            "name": "administrator",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "user",
+                "type": "User"
+              }
+            ],
+            "returns": "bool"
+          },
+          {
+            "name": "complete",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "role",
+                "type": "ScopedRole"
+              }
+            ],
+            "returns": "bool"
+          },
+          {
+            "name": "anotherAdministrator",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "target",
+                "type": "User"
+              }
+            ],
+            "returns": "bool"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Security/Console/Commands/BootstrapAdministratorCommand.php": {
+    "summary": "Requires an explicit operator confirmation, target and local user ID for core:bootstrap-administrator.",
+    "namespace": "IslamDev\\Core\\Security\\Console\\Commands",
+    "classes": [
+      {
+        "name": "BootstrapAdministratorCommand",
+        "kind": "class",
+        "final": true,
+        "extends": "Command",
+        "attributes": [
+          "Signature",
+          "Description"
+        ],
+        "methods": [
+          {
+            "name": "handle",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "bootstrap",
+                "type": "BootstrapAdministrator"
+              }
+            ],
+            "returns": "int"
+          }
+        ]
+      }
+    ]
+  },
   "plugins/islamdev/core/src/Security/Filament/CoreSecurityPlugin.php": {
     "summary": "Registers the dashboard, self-service language preference, account widget, and language selector hooks on the two Core panels.",
     "namespace": "IslamDev\\Core\\Security\\Filament",
@@ -1415,7 +1791,7 @@
     ]
   },
   "plugins/islamdev/core/src/Security/Models/User.php": {
-    "summary": "Shared connection-neutral user with scoped panel admission, protected permission relationships, historical assignment compatibility, and supported language preferences.",
+    "summary": "Shared connection-neutral user with permission-backed panel admission, reserved policy abilities, protected permission relationships, historical assignment compatibility, and supported language preferences.",
     "namespace": "IslamDev\\Core\\Security\\Models",
     "classes": [
       {
@@ -1836,8 +2212,272 @@
       }
     ]
   },
+  "plugins/islamdev/core/src/Security/Policies/RolePolicy.php": {
+    "summary": "Checks local role visibility and management, protecting reserved and actor-held roles.",
+    "namespace": "IslamDev\\Core\\Security\\Policies",
+    "classes": [
+      {
+        "name": "RolePolicy",
+        "kind": "class",
+        "final": true,
+        "properties": [
+          {
+            "name": "access",
+            "type": "CoreAccess",
+            "visibility": "private",
+            "promoted": true
+          }
+        ],
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "access",
+                "type": "CoreAccess"
+              }
+            ]
+          },
+          {
+            "name": "viewAny",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "actor",
+                "type": "User"
+              }
+            ],
+            "returns": "bool"
+          },
+          {
+            "name": "view",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "actor",
+                "type": "User"
+              },
+              {
+                "name": "target",
+                "type": "ScopedRole"
+              }
+            ],
+            "returns": "bool"
+          },
+          {
+            "name": "create",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "actor",
+                "type": "User"
+              }
+            ],
+            "returns": "bool"
+          },
+          {
+            "name": "update",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "actor",
+                "type": "User"
+              },
+              {
+                "name": "target",
+                "type": "ScopedRole"
+              }
+            ],
+            "returns": "bool"
+          },
+          {
+            "name": "delete",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "actor",
+                "type": "User"
+              },
+              {
+                "name": "target",
+                "type": "ScopedRole"
+              }
+            ],
+            "returns": "bool"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Security/Policies/SettingsPolicy.php": {
+    "summary": "Requires local panel access and the matching settings view or manage permission.",
+    "namespace": "IslamDev\\Core\\Security\\Policies",
+    "classes": [
+      {
+        "name": "SettingsPolicy",
+        "kind": "class",
+        "final": true,
+        "properties": [
+          {
+            "name": "access",
+            "type": "CoreAccess",
+            "visibility": "private",
+            "promoted": true
+          }
+        ],
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "access",
+                "type": "CoreAccess"
+              }
+            ]
+          },
+          {
+            "name": "view",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "actor",
+                "type": "User"
+              }
+            ],
+            "returns": "bool"
+          },
+          {
+            "name": "update",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "actor",
+                "type": "User"
+              }
+            ],
+            "returns": "bool"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Security/Policies/UserPolicy.php": {
+    "summary": "Checks local user visibility, creation, modification and access changes, protecting self and administrator access.",
+    "namespace": "IslamDev\\Core\\Security\\Policies",
+    "classes": [
+      {
+        "name": "UserPolicy",
+        "kind": "class",
+        "final": true,
+        "properties": [
+          {
+            "name": "access",
+            "type": "CoreAccess",
+            "visibility": "private",
+            "promoted": true
+          }
+        ],
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "access",
+                "type": "CoreAccess"
+              }
+            ]
+          },
+          {
+            "name": "viewAny",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "actor",
+                "type": "User"
+              }
+            ],
+            "returns": "bool"
+          },
+          {
+            "name": "view",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "actor",
+                "type": "User"
+              },
+              {
+                "name": "target",
+                "type": "User"
+              }
+            ],
+            "returns": "bool"
+          },
+          {
+            "name": "create",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "actor",
+                "type": "User"
+              }
+            ],
+            "returns": "bool"
+          },
+          {
+            "name": "update",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "actor",
+                "type": "User"
+              },
+              {
+                "name": "target",
+                "type": "User"
+              }
+            ],
+            "returns": "bool"
+          },
+          {
+            "name": "delete",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "actor",
+                "type": "User"
+              },
+              {
+                "name": "target",
+                "type": "User"
+              }
+            ],
+            "returns": "bool"
+          },
+          {
+            "name": "changeAccess",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "actor",
+                "type": "User"
+              },
+              {
+                "name": "target",
+                "type": "User"
+              }
+            ],
+            "returns": "bool"
+          }
+        ]
+      }
+    ]
+  },
   "plugins/islamdev/core/src/Security/Providers/SecurityServiceProvider.php": {
-    "summary": "Registers contextual authentication and binds the scoped permission registrar, then handles tenant, migration, HTTP and queue lifecycle boundaries.",
+    "summary": "Registers Core policies, settings gates, administrator command, contextual authentication and the scoped permission registrar, then handles tenant, migration, HTTP and queue lifecycle boundaries.",
     "namespace": "IslamDev\\Core\\Security\\Providers",
     "classes": [
       {
@@ -3294,7 +3934,7 @@
     ]
   },
   "plugins/islamdev/core/tests/Feature/Security/Filament/PanelEntryBoundariesTest.php": {
-    "summary": "Verifies real Filament panel hosts, localized login, session and signed Livewire boundaries, client asset injection, preference writes and cached route registration.",
+    "summary": "Uses explicit local panel grants to verify real Filament panel hosts, localized login, session and signed Livewire boundaries, client asset injection, preference writes and cached route registration.",
     "classes": [
       {
         "name": "PanelEntryBrowser",
@@ -3573,7 +4213,7 @@
     "summary": "Tests livewire state isolation."
   },
   "plugins/islamdev/core/tests/Feature/Tenancy/Isolation/SessionIsolationTest.php": {
-    "summary": "Tests session isolation."
+    "summary": "Tests host session isolation, cookie replay rejection and platform logout with an explicitly granted panel session."
   },
   "plugins/islamdev/core/tests/Feature/Tenancy/Isolation/StateRecoveryTest.php": {
     "summary": "Tests state recovery."

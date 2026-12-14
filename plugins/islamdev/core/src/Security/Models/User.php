@@ -18,6 +18,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use IslamDev\Core\Localization\Services\LocaleResolver;
+use IslamDev\Core\Security\Authorization\CoreAccess;
+use IslamDev\Core\Security\Permissions\CorePermissionCatalogue;
 use IslamDev\Core\Security\Permissions\ScopedPermissionRegistrar;
 use IslamDev\Core\Security\Permissions\TracksPermissionScope;
 use IslamDev\Core\Tenancy\Http\Middleware\HandleTenantRequests;
@@ -50,11 +52,11 @@ class User extends Authenticatable implements FilamentUser
         $scope = request()->attributes->get(HandleTenantRequests::AUTH_SCOPE);
         $connection = DB::getDefaultConnection();
 
-        if (Auth::getDefaultDriver() !== $panel->getAuthGuard() || $this->getConnection()->getName() !== $connection) {
+        if (! $this->isInCurrentPermissionScope() || Auth::getDefaultDriver() !== $panel->getAuthGuard() || $this->getConnection()->getName() !== $connection) {
             return false;
         }
 
-        return match ($panel->getId()) {
+        $matchesPanel = match ($panel->getId()) {
             'admin' => $panel->getAuthGuard() === 'web'
                 && $scope === ''
                 && ! tenancy()->initialized
@@ -65,6 +67,8 @@ class User extends Authenticatable implements FilamentUser
                 && $connection === 'tenant',
             default => false,
         };
+
+        return $matchesPanel && app(CoreAccess::class)->allows($this, CorePermissionCatalogue::AccessPanel);
     }
 
     public function guardName(): string
@@ -74,6 +78,12 @@ class User extends Authenticatable implements FilamentUser
 
     public function checkPermissionTo(mixed $permission, ?string $guardName = null): bool
     {
+        if (is_string($permission) && in_array(strtolower(str_replace('-', '', $permission)), [
+            'viewany', 'view', 'create', 'update', 'delete', 'changeaccess', 'coresettingsview', 'coresettingsupdate',
+        ], true)) {
+            return false;
+        }
+
         return $this->isInCurrentPermissionScope()
             && $this->permissionInputIsLocal($permission)
             && $this->checkPackagePermission($permission, $guardName);

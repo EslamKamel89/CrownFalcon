@@ -1,9 +1,9 @@
 # Current Feature
 
 - **Active feature:** [Core foundation and access management](features/step-2-core-foundation-and-access-management/README.md).
-- **Current step:** [Step 57 — Implement Core authorization policies and administrator bootstrap](features/step-2-core-foundation-and-access-management/implementation.md#step-57--implement-core-authorization-policies-and-administrator-bootstrap) is unstarted.
-- **Last completed:** Step 56 — Test permission state across context changes, on 2026-12-10. The [completion record](features/step-2-core-foundation-and-access-management/implementation.md#step-56-completion-record) closes Steps 55–56.
-- **Immediate objective:** Enforce scoped Core authorization and add a controlled operator procedure for bootstrapping local administrators.
+- **Current step:** [Step 58 — Test policies and bootstrap safety](features/step-2-core-foundation-and-access-management/implementation.md#step-58--test-policies-and-bootstrap-safety) is unstarted.
+- **Last completed:** Step 57 — Implement Core authorization policies and administrator bootstrap, on 2026-12-14. See the [completion record](features/step-2-core-foundation-and-access-management/implementation.md#step-57-completion-record).
+- **Immediate objective:** Add permanent coverage for scoped policies, panel admission and direct actions, bootstrap retries, context restoration and last-administrator protection.
 
 Read this entry point first when starting feature work. Keep detailed scope, progress, decisions, and verification in the feature folder. An explicit user request to work on another feature takes precedence.
 

@@ -12,10 +12,17 @@ use Illuminate\Queue\Events\JobAttempted;
 use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use IslamDev\Core\Localization\Http\Middleware\SetLocale;
 use IslamDev\Core\Security\Auth\ContextualUserProvider;
+use IslamDev\Core\Security\Console\Commands\BootstrapAdministratorCommand;
+use IslamDev\Core\Security\Models\ScopedRole;
+use IslamDev\Core\Security\Models\User;
 use IslamDev\Core\Security\Permissions\ScopedPermissionRegistrar;
+use IslamDev\Core\Security\Policies\RolePolicy;
+use IslamDev\Core\Security\Policies\SettingsPolicy;
+use IslamDev\Core\Security\Policies\UserPolicy;
 use Spatie\Permission\PermissionRegistrar;
 use Stancl\Tenancy\Events\DatabaseMigrated;
 use Stancl\Tenancy\Events\DatabaseRolledBack;
@@ -40,6 +47,15 @@ final class SecurityServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->bootPermissionScope();
+
+        Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(ScopedRole::class, RolePolicy::class);
+        Gate::define('core-settings-view', [SettingsPolicy::class, 'view']);
+        Gate::define('core-settings-update', [SettingsPolicy::class, 'update']);
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([BootstrapAdministratorCommand::class]);
+        }
 
         Auth::provider('core-contextual-eloquent', static function (Application $app, array $config): ContextualUserProvider {
             return new ContextualUserProvider($app->make('hash'), $config['model'], $config['tenant']);
