@@ -3933,8 +3933,50 @@
       }
     ]
   },
+  "plugins/islamdev/core/tests/Feature/Security/Authorization/BootstrapAdministratorTest.php": {
+    "summary": "Verifies explicit administrator targets, operator confirmation, partial grant recovery, caller restoration and cross-tenant write isolation.",
+    "functions": [
+      {
+        "name": "step58Provision",
+        "parameters": [
+          {
+            "name": "fixtures",
+            "type": "TenantFixtures"
+          },
+          {
+            "name": "server",
+            "type": "string"
+          }
+        ],
+        "returns": "Tenant"
+      },
+      {
+        "name": "step58AssertGrant",
+        "parameters": [
+          {
+            "name": "user",
+            "type": "User"
+          },
+          {
+            "name": "guard",
+            "type": "string"
+          }
+        ],
+        "returns": "void"
+      }
+    ]
+  },
+  "plugins/islamdev/core/tests/Feature/Security/Authorization/ChangeAccessTest.php": {
+    "summary": "Exercises Core policies, legacy permission collisions, protected access changes, succession and rollback of destructive administrator mutations.",
+    "functions": [
+      {
+        "name": "step58Administrator",
+        "returns": "User"
+      }
+    ]
+  },
   "plugins/islamdev/core/tests/Feature/Security/Filament/PanelEntryBoundariesTest.php": {
-    "summary": "Uses explicit local panel grants to verify real Filament panel hosts, localized login, session and signed Livewire boundaries, client asset injection, preference writes and cached route registration.",
+    "summary": "Tests panel admission, revocation on signed Livewire updates and saves, host and session isolation, localized login, client assets and cached routes.",
     "classes": [
       {
         "name": "PanelEntryBrowser",
@@ -4037,7 +4079,7 @@
               },
               {
                 "name": "method",
-                "type": "string"
+                "type": "?string"
               },
               {
                 "name": "updates",

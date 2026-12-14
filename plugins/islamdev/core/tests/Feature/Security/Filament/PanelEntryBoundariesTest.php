@@ -56,12 +56,12 @@ final class PanelEntryBrowser
     }
 
     /** @param array<string, mixed> $updates */
-    public function action(string $snapshot, string $method, array $updates = []): TestResponse
+    public function action(string $snapshot, ?string $method, array $updates = []): TestResponse
     {
         return $this->send('POST', Livewire::getUpdateUri(), ['components' => [[
             'snapshot' => $snapshot,
             'updates' => $updates,
-            'calls' => [['path' => '', 'method' => $method, 'params' => []]],
+            'calls' => $method === null ? [] : [['path' => '', 'method' => $method, 'params' => []]],
         ]]]);
     }
 
@@ -381,3 +381,71 @@ it('registers the Core panel contributions once and retains distinct routes afte
         rmdir($directory);
     }
 });
+
+it('rejects an ungranted login and forbids signed updates and saves after revocation', function (string $panel): void {
+    $tenant = $panel === 'tenant' ? provisionPanelEntryTenant($this->tenantFixtures, 'secondary') : null;
+    $browser = new PanelEntryBrowser($this, $tenant);
+    $local = static function (Closure $operation) use ($tenant): mixed {
+        if ($tenant === null) {
+            return $operation();
+        }
+
+        tenancy()->initialize($tenant);
+        try {
+            return $operation();
+        } finally {
+            tenancy()->end();
+        }
+    };
+    $password = 'step58-panel-password';
+    $user = $local(static fn (): User => User::factory()->create(['password' => $password]));
+    $id = $user->getKey();
+
+    try {
+        $login = PanelEntryBrowser::snapshot($browser->visit('/login?lang=en'), 'data');
+        $failure = $browser->action($login, 'authenticate', [
+            'data.email' => $user->email,
+            'data.password' => $password,
+        ])->assertOk();
+        $state = json_decode($failure->json('components.0.snapshot'), true, flags: JSON_THROW_ON_ERROR);
+        expect($state['memo']['errors']['data.email'])
+            ->toContain(trans('filament-panels::auth/pages/login.messages.failed', [], 'en'));
+        $browser->visit()->assertRedirect($browser->url('/login'));
+
+        $local(static function () use ($id): void {
+            $account = User::query()->findOrFail($id);
+            $account->givePermissionTo(ScopedPermission::query()->firstOrCreate([
+                'guard_name' => $account->guardName(),
+                'name' => CorePermissionCatalogue::AccessPanel,
+            ]));
+        });
+        $browser->login($user->email, $password)->assertOk();
+        $browser->visit()->assertOk();
+        $page = $browser->visit('/language-preference');
+        $snapshot = PanelEntryBrowser::snapshot($page, 'ownerId');
+        $updated = $browser->action($snapshot, null, ['data.language' => 'ar'])->assertOk();
+        $signed = $updated->json('components.0.snapshot');
+        $state = json_decode($signed, true, flags: JSON_THROW_ON_ERROR);
+        expect($state['data']['ownerId'])->toBe((string) $id);
+
+        $local(static function () use ($id): void {
+            $account = User::query()->findOrFail($id);
+            $account->revokePermissionTo($account->permissions()->sole());
+            expect($account->permissions()->exists())->toBeFalse();
+        });
+
+        $browser->action($signed, null, ['data.language' => 'en'])->assertForbidden();
+        $browser->action($signed, 'save', ['data.language' => 'ar'])->assertForbidden();
+        $browser->visit('/language-preference')->assertForbidden();
+        $browser->visit()->assertForbidden();
+        expect($local(static fn (): ?string => User::query()->findOrFail($id)->language))->toBeNull();
+    } finally {
+        try {
+            $browser->cleanup();
+        } finally {
+            if ($tenant === null) {
+                $user->delete();
+            }
+        }
+    }
+})->with(['admin', 'tenant']);

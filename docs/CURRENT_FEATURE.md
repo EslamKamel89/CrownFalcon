@@ -1,9 +1,9 @@
 # Current Feature
 
 - **Active feature:** [Core foundation and access management](features/step-2-core-foundation-and-access-management/README.md).
-- **Current step:** [Step 58 — Test policies and bootstrap safety](features/step-2-core-foundation-and-access-management/implementation.md#step-58--test-policies-and-bootstrap-safety) is unstarted.
-- **Last completed:** Step 57 — Implement Core authorization policies and administrator bootstrap, on 2026-12-14. See the [completion record](features/step-2-core-foundation-and-access-management/implementation.md#step-57-completion-record).
-- **Immediate objective:** Add permanent coverage for scoped policies, panel admission and direct actions, bootstrap retries, context restoration and last-administrator protection.
+- **Current step:** [Step 59 — Record scoped Core audit history](features/step-2-core-foundation-and-access-management/implementation.md#step-59--record-scoped-core-audit-history) is unstarted.
+- **Last completed:** Step 58 — Test policies and bootstrap safety, on 2026-12-14. The [completion record](features/step-2-core-foundation-and-access-management/implementation.md#step-58-completion-record) closes Steps 57–58.
+- **Immediate objective:** Add an append-only Core audit writer that records changes in the owning database, preserves actor provenance and prevents duplicate records on retry.
 
 Read this entry point first when starting feature work. Keep detailed scope, progress, decisions, and verification in the feature folder. An explicit user request to work on another feature takes precedence.
 
