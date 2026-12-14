@@ -29,8 +29,7 @@ use Spatie\Permission\Traits\HasRoles;
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 #[UseFactory(UserFactory::class)]
-class User extends Authenticatable implements FilamentUser
-{
+class User extends Authenticatable implements FilamentUser {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, TracksPermissionScope;
 
@@ -47,12 +46,15 @@ class User extends Authenticatable implements FilamentUser
         roles as private packageRoles;
     }
 
-    public function canAccessPanel(Panel $panel): bool
-    {
+    public function canAccessPanel(Panel $panel): bool {
         $scope = request()->attributes->get(HandleTenantRequests::AUTH_SCOPE);
         $connection = DB::getDefaultConnection();
 
-        if (! $this->isInCurrentPermissionScope() || Auth::getDefaultDriver() !== $panel->getAuthGuard() || $this->getConnection()->getName() !== $connection) {
+        if (
+            ! $this->isInCurrentPermissionScope() ||
+            Auth::getDefaultDriver() !== $panel->getAuthGuard() ||
+            $this->getConnection()->getName() !== $connection
+        ) {
             return false;
         }
 
@@ -71,15 +73,20 @@ class User extends Authenticatable implements FilamentUser
         return $matchesPanel && app(CoreAccess::class)->allows($this, CorePermissionCatalogue::AccessPanel);
     }
 
-    public function guardName(): string
-    {
+    public function guardName(): string {
         return $this->getConnection()->getName() === 'tenant' ? 'tenant' : 'web';
     }
 
-    public function checkPermissionTo(mixed $permission, ?string $guardName = null): bool
-    {
+    public function checkPermissionTo(mixed $permission, ?string $guardName = null): bool {
         if (is_string($permission) && in_array(strtolower(str_replace('-', '', $permission)), [
-            'viewany', 'view', 'create', 'update', 'delete', 'changeaccess', 'coresettingsview', 'coresettingsupdate',
+            'viewany',
+            'view',
+            'create',
+            'update',
+            'delete',
+            'changeaccess',
+            'coresettingsview',
+            'coresettingsupdate',
         ], true)) {
             return false;
         }
@@ -89,8 +96,7 @@ class User extends Authenticatable implements FilamentUser
             && $this->checkPackagePermission($permission, $guardName);
     }
 
-    public function hasRole(mixed $roles, ?string $guard = null): bool
-    {
+    public function hasRole(mixed $roles, ?string $guard = null): bool {
         if (! $this->isInCurrentPermissionScope() || ! $this->permissionInputIsLocal($roles)) {
             return false;
         }
@@ -102,30 +108,26 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasPackageRole($roles, $guard);
     }
 
-    public function filterPermission(mixed $permission, ?string $guardName = null): PermissionContract
-    {
+    public function filterPermission(mixed $permission, ?string $guardName = null): PermissionContract {
         $this->requireCurrentPermissionScope();
         $this->requireLocalPermissionInput($permission);
 
         return $this->filterPackagePermission($permission, $guardName);
     }
 
-    public function roles(): BelongsToMany
-    {
+    public function roles(): BelongsToMany {
         $this->requireCurrentPermissionScope();
 
         return $this->packageRoles();
     }
 
-    public function permissions(): BelongsToMany
-    {
+    public function permissions(): BelongsToMany {
         $this->requireCurrentPermissionScope();
 
         return $this->packagePermissions();
     }
 
-    public function assignRole(mixed ...$roles): static
-    {
+    public function assignRole(mixed ...$roles): static {
         $this->requireCurrentPermissionScope();
         $this->assignPackageRole(...$roles);
         app(ScopedPermissionRegistrar::class)->invalidateAssignmentRelations();
@@ -133,8 +135,7 @@ class User extends Authenticatable implements FilamentUser
         return $this;
     }
 
-    public function removeRole(mixed ...$roles): static
-    {
+    public function removeRole(mixed ...$roles): static {
         $this->requireCurrentPermissionScope();
         $this->removePackageRole(...$roles);
         app(ScopedPermissionRegistrar::class)->invalidateAssignmentRelations();
@@ -142,8 +143,7 @@ class User extends Authenticatable implements FilamentUser
         return $this;
     }
 
-    public function givePermissionTo(mixed ...$permissions): static
-    {
+    public function givePermissionTo(mixed ...$permissions): static {
         $this->requireCurrentPermissionScope();
         $this->givePackagePermission(...$permissions);
         app(ScopedPermissionRegistrar::class)->invalidateAssignmentRelations();
@@ -151,8 +151,7 @@ class User extends Authenticatable implements FilamentUser
         return $this;
     }
 
-    public function revokePermissionTo(mixed $permission): static
-    {
+    public function revokePermissionTo(mixed $permission): static {
         $this->requireCurrentPermissionScope();
         $this->revokePackagePermission($permission);
         app(ScopedPermissionRegistrar::class)->invalidateAssignmentRelations();
@@ -160,8 +159,7 @@ class User extends Authenticatable implements FilamentUser
         return $this;
     }
 
-    protected function ensureModelSharesGuard(mixed $roleOrPermission): void
-    {
+    protected function ensureModelSharesGuard(mixed $roleOrPermission): void {
         $this->ensurePackageGuard($roleOrPermission);
         $this->requireLocalPermissionInput($roleOrPermission);
     }
@@ -170,8 +168,7 @@ class User extends Authenticatable implements FilamentUser
      * Preserve the discriminator used by both historical authorization pivots.
      * getMorphClass() tells Laravel what value to use in Spatie’s model_type column for user role and permission assignments.
      */
-    public function getMorphClass(): string
-    {
+    public function getMorphClass(): string {
         return 'App\Models\User';
     }
 
@@ -180,8 +177,7 @@ class User extends Authenticatable implements FilamentUser
      *
      * @return Attribute<string|null, mixed>
      */
-    protected function language(): Attribute
-    {
+    protected function language(): Attribute {
         return Attribute::make(
             set: function (mixed $value): ?string {
                 if ($value === null) {
@@ -206,8 +202,7 @@ class User extends Authenticatable implements FilamentUser
      *
      * @return array<string, string>
      */
-    protected function casts(): array
-    {
+    protected function casts(): array {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',

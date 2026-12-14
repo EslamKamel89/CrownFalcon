@@ -4,10 +4,64 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
-    public function up(): void
-    {
+return new class extends Migration {
+    /*
+    Table permissions {
+        id bigint [pk, increment, not null]
+        name varchar(255) [not null]
+        guard_name varchar(255) [not null]
+        created_at timestamp
+        updated_at timestamp
+
+        indexes {
+            (name, guard_name) [unique]
+        }
+    }
+
+    Table roles {
+        id bigint [pk, increment, not null]
+        name varchar(255) [not null]
+        guard_name varchar(255) [not null]
+        created_at timestamp
+        updated_at timestamp
+
+        indexes {
+            (name, guard_name) [unique]
+        }
+    }
+
+    Table model_has_permissions {
+        permission_id bigint [not null, ref: > permissions.id]
+        model_type varchar(255) [not null]
+        model_id bigint [not null]
+
+        indexes {
+            (permission_id, model_id, model_type) [pk]
+            (model_id, model_type)
+        }
+    }
+
+    Table model_has_roles {
+        role_id bigint [not null, ref: > roles.id]
+        model_type varchar(255) [not null]
+        model_id bigint [not null]
+
+        indexes {
+            (role_id, model_id, model_type) [pk]
+            (model_id, model_type)
+        }
+    }
+
+    Table role_has_permissions {
+        permission_id bigint [not null, ref: > permissions.id]
+        role_id bigint [not null, ref: > roles.id]
+
+        indexes {
+            (permission_id, role_id) [pk]
+        }
+    }
+    */
+    public function up(): void {
         $tables = config('permission.table_names');
         $columns = config('permission.column_names');
         $roleKey = $columns['role_pivot_key'] ?? 'role_id';
@@ -47,8 +101,7 @@ return new class extends Migration
         });
     }
 
-    public function down(): void
-    {
+    public function down(): void {
         $tables = config('permission.table_names');
 
         foreach (['role_has_permissions', 'model_has_roles', 'model_has_permissions', 'roles', 'permissions'] as $key) {
