@@ -10,7 +10,7 @@ Read [Current feature](CURRENT_FEATURE.md) first. **Phase** and **roadmap step**
 | --- | --- | --- |
 | 1 | [Tenant infrastructure](features/step-1-tenant-infrastructure/README.md) | Completed, historical |
 | 2 | [Core foundation and access management](features/step-2-core-foundation-and-access-management/README.md) | Archived after Step 58, partial |
-| 3 | [Simplified architecture and Core reconstruction](features/step-3-simplified-architecture-and-core-reconstruction/README.md) | Approved, awaiting manual handoff |
+| 3 | [Simplified architecture and Core reconstruction](features/step-3-simplified-architecture-and-core-reconstruction/README.md) | Approved, implementation pending |
 | 4 | Tenant module management | Planned |
 | 5 | Automated tenant provisioning | Planned |
 | 6 | Plans and subscriptions | Planned |
@@ -32,7 +32,9 @@ References inside archived materials use the old numbering. Old milestones 3–1
 
 ## Step 3 — Simplified Architecture and Core Reconstruction
 
-Rebuild the foundation from `7be1278` in a separate checkout. The developer manually copies both complete reference trees, including the new plan, as described in the [handoff checklist](features/step-3-simplified-architecture-and-core-reconstruction/README.md#before-step-01). The original branch remains the reference through Phase 2 Step 58. No runtime switch between two Core packages is required.
+The rewrite checkout descends from `7be1278`. Preserve the [handoff references](features/step-3-simplified-architecture-and-core-reconstruction/README.md#before-step-01). The original branch remains the reference through Phase 2 Step 58.
+
+The [Simplified Architecture Rules](Simplified%20Architecture%20Rules.md) govern Phase 3 and every later phase. Reject unnecessary complexity even when all checks pass. Require explicit data flow, accurate PHPDoc and independent developer walkthroughs before closing each pair.
 
 Keep Laravel, Filament, Livewire, Tailwind, PostgreSQL, Pest and Boost. Retain Redis for justified uses. Remove Stancl Tenancy, Spatie Laravel Permission and Nwidart. Prefer straightforward PHP operations, direct authorization, explicit database and transaction ownership, visible side effects and minimal mutable global state. The default connection stays central. The developer must be able to trace, diagnose and change critical operations independently.
 
@@ -70,12 +72,12 @@ When Website, Blog, or a later module introduces its first direct business-recor
 
 Phase 4 must plan explicit implementation/testing pairs for the following before optional modules can execute:
 
-- Apply current-tenant availability checks at routes, commands, direct panel/resource actions, and listener/observer side effects. Keep deployed registration stable and separate availability from user permissions. No provider-boot decision may freeze one tenant's activation state into cached routes or a reused worker.
+- Apply current-tenant availability checks at routes, commands, direct panel/resource actions, and explicitly invoked operations. Keep deployed registration stable and separate availability from user permissions. No provider-boot decision may freeze one tenant's activation state into cached routes or a reused worker.
 - Extend the shared migration resolver with active plugins and dependency ordering. Activation uses an explicit setup scope for the new plugin and dependencies; seeders and setup hooks run deliberately on the intended database/server, never automatically during provider boot. Central migrations remain deployment-scoped.
 - Define queued and in-flight job behavior when a module is deactivated, including execution-time checks, retry/cancellation policy, tenant identity, and context restoration. Specify what happens to work already running; do not assume a dispatch-time check is sufficient.
 - Define scheduled work as explicitly central or tenant-scoped. Select eligible tenants, recheck availability at execution, define overlap and retry behavior, and restore context after each success/failure. No unified tenant-aware scheduling mechanism is assumed from the Aureus loader.
 - Scope state caches to tenants and invalidate them after lifecycle changes. Verify tenant A enabled / tenant B disabled with cached routes and reused workers, including direct actions, queued work, scheduled execution, migrations, and failure recovery.
 
-Do not build a universal resource scanner. Views, translations, components, assets, bindings, listeners, and observers use standard provider/package hooks; specialized contribution registries require a concrete consumer. Module settings and permission catalogues remain package-owned, with runtime availability and authorization applied to their consumers.
+Do not build a universal resource scanner. Register views, translations, components, assets and bindings through documented provider APIs. Keep business effects in direct calls. Specialized contribution registries require a concrete consumer. Module settings and permission catalogues remain package-owned, with runtime availability and authorization applied to their consumers.
 
 Phase 4 extends the single eligibility policy used by setup, normal execution and pending checks. Phase 5 must reuse the tested provisioning operation. Neither phase introduces an alternative Core, loader or migration runner.

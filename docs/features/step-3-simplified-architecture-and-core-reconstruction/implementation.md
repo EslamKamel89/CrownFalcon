@@ -2,7 +2,7 @@
 
 ## Status and purpose
 
-**Phase 3 · Approved roadmap · No implementation started.** The first pending output is [Step 01](#step-01--establish-the-rewrite-baseline). Prepare the [rewrite checkout and manual reference copy](README.md#before-step-01) first. This plan is authored on the original branch. It does not constitute a branch transfer, a clean installation or a passing check.
+**Phase 3 · Approved roadmap · No implementation started.** The first pending output is [Step 01](#step-01--establish-the-rewrite-baseline). Use the [rewrite checkout](README.md#before-step-01). Transferred documents provide no evidence of implementation or passing checks.
 
 [Phase index and design rules](README.md) · [Roadmap](../../CrownFalcon%20Development%20Roadmap.md) · [Business requirements](../../Business%20Operating%20System%20Spec.md) · [Workflow](../../my%20ai%20assisted%20workflow.md)
 
@@ -13,14 +13,14 @@ Sections 3.1–3.21 implement the approved roadmap in order. The **96 step numbe
 - **Odd step.** Start after the preceding pair closes, except for Step 01. Deliver the bounded change, run existing relevant regressions and demonstrate the immediate checks listed below. Keep new permanent tests for the following step. Preserve existing tests and only adapt wiring or prerequisites needed to keep them executable.
 - **Even step.** Start only after reviewing the preceding implementation diff and accepting its checks. Deliver permanent, focused coverage for the stated outcomes, including denial and cleanup. Verify the observable result in the owning scope and the unchanged state in other scopes. Resolve any implementation defects and rerun affected checks before closing the pair.
 - **Every pair.** Follow the [verification rules](../../my%20ai%20assisted%20workflow.md#7-verification-and-completion). Run the narrow suite, then the full applicable serial suite with zero skipped required cases. Include PHP lint and Pint for PHP changes, asset builds for UI work, whitespace and map validation. Report commands, outcomes, test and assertion counts, skipped checks, observed versus reported evidence and cleanup. Database, queue, storage and tenant checks require a uniquely named guarded disposable project. Before that exists, use database-free checks only.
-- **Review.** Have the developer trace one concrete input through callers, decisions, queries, writes, rollback and cleanup. Record where a failure would be diagnosed and a change made. If this cannot be explained, simplify before proceeding. No fixed file count. New scope requires an approved pair before it starts.
+- **Review.** Apply the [Simplified Architecture Rules](../../Simplified%20Architecture%20Rules.md) to every guide and diff. Check PHPDoc, explicit dependencies, complexity limits and prior approvals. Reject unnecessary complexity even when all tests pass. Have the developer trace a realistic success and failure through callers, decisions, queries, writes, rollback and cleanup. Record where a failure would be diagnosed and a change made. Require the developer to confirm they can diagnose and modify the operation independently before closing the pair. No fixed file count. New scope requires an approved pair before it starts.
 - **Tracking.** When authorized, update the numbered row and link its dated completion record in this file. Keep the README and current pointer aligned. A generated guide or a historical test report closes no step. Never infer that work from a later commit exists in the rewrite.
 
 ## Progress tracker
 
 | Step | Output | Type | Status | Evidence |
 | --- | --- | --- | --- | --- |
-| 01 | [Establish the rewrite baseline](#step-01--establish-the-rewrite-baseline) | Implementation | Current, awaiting checkout | Pending |
+| 01 | [Establish the rewrite baseline](#step-01--establish-the-rewrite-baseline) | Implementation | Current, not started | Pending |
 | 02 | [Test baseline integrity](#step-02--test-baseline-integrity) | Tests for Step 01 | Not started | Pending |
 | 03 | [Remove obsolete package integrations](#step-03--remove-obsolete-package-integrations) | Implementation | Not started | Pending |
 | 04 | [Test the reduced application](#step-04--test-the-reduced-application) | Tests for Step 03 | Not started | Pending |
@@ -119,13 +119,13 @@ Sections 3.1–3.21 implement the approved roadmap in order. The **96 step numbe
 
 ## 3.1 — Simplified foundation
 
-The developer prepares the checkout and manually copies both reference trees before Step 01. Until 3.2, use static, dependency, boot and database-free checks. No provisioning, migration or live data probes. Confirm the dependency-change scope before Step 03. Do not run install hooks that touch databases during baseline checks.
+Preserve both reference trees in the existing rewrite checkout. Until 3.2, use static, dependency, boot and database-free checks. No provisioning, migration or live data probes. Confirm the dependency-change scope before Step 03. Do not run install hooks that touch databases during baseline checks.
 
 ### Step 01 — Establish the rewrite baseline
 
-**Work.** Confirm the checkout descends from `7be1278`. Verify the developer’s manual copy of `docs/` and `implementations/` against the supplied source revision or original checkout, including nested paths. Report missing, conflicting and base-only files without overwriting anything. Reconcile the target’s project instructions with the explicit design and build its navigation map from the actual tree. Record old migration identities, historical formats and behaviors to retain.
+**Work.** Confirm the checkout descends from `7be1278`. Verify the transferred snapshot at `6d57aaa` of `docs/` and `implementations/` against the supplied source revision or original checkout, including nested paths. Report missing, conflicting and base-only files without overwriting anything. Reconcile the target’s project instructions with the explicit design and build its navigation map from the actual tree. Record old migration identities, historical formats and behaviors to retain.
 
-**Immediate verification.** Compare both inventories and their content before editing active records. Verify the base application, approved Phase 3 plan, historical guides, current pointer and unique map paths. Confirm no application code was imported with the documents.
+**Immediate verification.** Compare both inventories at handoff and distinguish later documentation edits from transfer discrepancies. Verify the base application, approved Phase 3 plan, historical guides, current pointer and unique map paths. Confirm no application code was imported with the documents.
 
 ### Step 02 — Test baseline integrity
 

@@ -1,0 +1,587 @@
+{
+  ".ai/guidelines/project-documentation.md": {
+    "summary": "Laravel Boost project documentation guidelines."
+  },
+  ".env.example": {
+    "summary": "Example environment variable names and development defaults."
+  },
+  "AGENTS.md": {
+    "summary": "Project instructions, development workflow and code conventions."
+  },
+  "README.md": {
+    "summary": "Laravel starter project overview."
+  },
+  "app/Http/Controllers/Controller.php": {
+    "summary": "Base HTTP controller.",
+    "namespace": "App\\Http\\Controllers",
+    "classes": [
+      {
+        "name": "Controller",
+        "kind": "class",
+        "abstract": true
+      }
+    ]
+  },
+  "app/Http/Middleware/EnsurePlatformHost.php": {
+    "summary": "Rejects requests outside the configured platform host with a plain 404.",
+    "namespace": "App\\Http\\Middleware",
+    "classes": [
+      {
+        "name": "EnsurePlatformHost",
+        "kind": "class",
+        "methods": [
+          {
+            "name": "handle",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "request",
+                "type": "Request"
+              },
+              {
+                "name": "next",
+                "type": "Closure"
+              }
+            ],
+            "returns": "Response"
+          }
+        ]
+      }
+    ]
+  },
+  "app/Models/User.php": {
+    "summary": "Authenticatable application user with hashed passwords, notifications and Spatie roles.",
+    "namespace": "App\\Models",
+    "classes": [
+      {
+        "name": "User",
+        "kind": "class",
+        "extends": "Authenticatable",
+        "traits": [
+          "HasFactory",
+          "Notifiable",
+          "HasRoles"
+        ],
+        "methods": [
+          {
+            "name": "casts",
+            "visibility": "protected",
+            "returns": "array"
+          }
+        ]
+      }
+    ]
+  },
+  "app/Providers/AppServiceProvider.php": {
+    "summary": "Default Laravel service provider with empty registration and boot hooks.",
+    "namespace": "App\\Providers",
+    "classes": [
+      {
+        "name": "AppServiceProvider",
+        "kind": "class",
+        "extends": "ServiceProvider",
+        "methods": [
+          {
+            "name": "register",
+            "visibility": "public",
+            "returns": "void"
+          },
+          {
+            "name": "boot",
+            "visibility": "public",
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "app/Providers/Filament/AdminPanelProvider.php": {
+    "summary": "Configures the platform admin panel, login, discovery and middleware at /admin.",
+    "namespace": "App\\Providers\\Filament",
+    "classes": [
+      {
+        "name": "AdminPanelProvider",
+        "kind": "class",
+        "extends": "PanelProvider",
+        "methods": [
+          {
+            "name": "panel",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "panel",
+                "type": "Panel"
+              }
+            ],
+            "returns": "Panel"
+          }
+        ]
+      }
+    ]
+  },
+  "app/Providers/TenancyServiceProvider.php": {
+    "summary": "Wires Stancl tenancy events, database lifecycle jobs, tenant routes and middleware ordering.",
+    "namespace": "App\\Providers",
+    "classes": [
+      {
+        "name": "TenancyServiceProvider",
+        "kind": "class",
+        "extends": "ServiceProvider",
+        "properties": [
+          {
+            "name": "controllerNamespace",
+            "visibility": "public",
+            "static": true,
+            "type": "string"
+          }
+        ],
+        "methods": [
+          {
+            "name": "events",
+            "visibility": "public"
+          },
+          {
+            "name": "register",
+            "visibility": "public"
+          },
+          {
+            "name": "boot",
+            "visibility": "public"
+          },
+          {
+            "name": "bootEvents",
+            "visibility": "protected"
+          },
+          {
+            "name": "mapRoutes",
+            "visibility": "protected"
+          },
+          {
+            "name": "makeTenancyMiddlewareHighestPriority",
+            "visibility": "protected"
+          }
+        ]
+      }
+    ]
+  },
+  "artisan": {
+    "summary": "Laravel command-line entry point."
+  },
+  "boost.json": {
+    "summary": "Laravel Boost tooling configuration."
+  },
+  "bootstrap/app.php": {
+    "summary": "Bootstraps web and console routes, health checks, platform host validation and JSON exception rendering."
+  },
+  "bootstrap/providers.php": {
+    "summary": "Registers application, Filament, tenancy and permission providers."
+  },
+  "composer.json": {
+    "summary": "PHP requirements, Composer autoload mappings and lifecycle scripts."
+  },
+  "composer.lock": {
+    "summary": "Locked PHP package versions."
+  },
+  "config/app.php": {
+    "summary": "Application identity, locale, environment and encryption settings."
+  },
+  "config/auth.php": {
+    "summary": "Authentication guards, user providers and password reset configuration."
+  },
+  "config/cache.php": {
+    "summary": "Cache stores and key prefixes."
+  },
+  "config/database.php": {
+    "summary": "Connection definitions including central PostgreSQL, SQLite and Redis."
+  },
+  "config/domains.php": {
+    "summary": "Platform hostname used for routing and request validation."
+  },
+  "config/filament.php": {
+    "summary": "Filament framework settings."
+  },
+  "config/filesystems.php": {
+    "summary": "Storage disk and symbolic link definitions."
+  },
+  "config/livewire.php": {
+    "summary": "Livewire component and frontend behavior."
+  },
+  "config/logging.php": {
+    "summary": "Logging channels and destinations."
+  },
+  "config/mail.php": {
+    "summary": "Mail transports and sender defaults."
+  },
+  "config/modules.php": {
+    "summary": "Nwidart module paths, generator settings and scaffolding."
+  },
+  "config/permission.php": {
+    "summary": "Spatie authorization models, tables and cache configuration."
+  },
+  "config/queue.php": {
+    "summary": "Queue transports, batching and failed job storage."
+  },
+  "config/services.php": {
+    "summary": "External service integration settings."
+  },
+  "config/session.php": {
+    "summary": "Session storage and cookie policy."
+  },
+  "config/tenancy.php": {
+    "summary": "Stancl tenant models, central domains, bootstrappers and database management settings."
+  },
+  "database/factories/UserFactory.php": {
+    "summary": "Generates application users and unverified factory states.",
+    "namespace": "Database\\Factories",
+    "classes": [
+      {
+        "name": "UserFactory",
+        "kind": "class",
+        "extends": "Factory",
+        "properties": [
+          {
+            "name": "password",
+            "visibility": "protected",
+            "static": true,
+            "type": "?string"
+          }
+        ],
+        "methods": [
+          {
+            "name": "definition",
+            "visibility": "public",
+            "returns": "array"
+          },
+          {
+            "name": "unverified",
+            "visibility": "public",
+            "returns": "static"
+          }
+        ]
+      }
+    ]
+  },
+  "database/migrations/0001_01_01_000000_create_users_table.php": {
+    "summary": "Creates users, password reset tokens and sessions.",
+    "classes": [
+      {
+        "name": "anonymous",
+        "kind": "class",
+        "extends": "Migration",
+        "methods": [
+          {
+            "name": "up",
+            "visibility": "public",
+            "returns": "void"
+          },
+          {
+            "name": "down",
+            "visibility": "public",
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "database/migrations/0001_01_01_000001_create_cache_table.php": {
+    "summary": "Creates database cache and lock tables.",
+    "classes": [
+      {
+        "name": "anonymous",
+        "kind": "class",
+        "extends": "Migration",
+        "methods": [
+          {
+            "name": "up",
+            "visibility": "public",
+            "returns": "void"
+          },
+          {
+            "name": "down",
+            "visibility": "public",
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "database/migrations/0001_01_01_000002_create_jobs_table.php": {
+    "summary": "Creates jobs, job batches and failed jobs tables.",
+    "classes": [
+      {
+        "name": "anonymous",
+        "kind": "class",
+        "extends": "Migration",
+        "methods": [
+          {
+            "name": "up",
+            "visibility": "public",
+            "returns": "void"
+          },
+          {
+            "name": "down",
+            "visibility": "public",
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "database/migrations/2019_09_15_000010_create_tenants_table.php": {
+    "summary": "Creates the Stancl tenant registry.",
+    "classes": [
+      {
+        "name": "CreateTenantsTable",
+        "kind": "class",
+        "extends": "Migration",
+        "methods": [
+          {
+            "name": "up",
+            "visibility": "public",
+            "returns": "void"
+          },
+          {
+            "name": "down",
+            "visibility": "public",
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "database/migrations/2019_09_15_000020_create_domains_table.php": {
+    "summary": "Creates the tenant domain mapping table.",
+    "classes": [
+      {
+        "name": "CreateDomainsTable",
+        "kind": "class",
+        "extends": "Migration",
+        "methods": [
+          {
+            "name": "up",
+            "visibility": "public",
+            "returns": "void"
+          },
+          {
+            "name": "down",
+            "visibility": "public",
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "database/migrations/2026_09_07_090946_create_permission_tables.php": {
+    "summary": "Creates Spatie roles, permissions and assignment pivot tables.",
+    "classes": [
+      {
+        "name": "anonymous",
+        "kind": "class",
+        "extends": "Migration",
+        "methods": [
+          {
+            "name": "up",
+            "visibility": "public",
+            "returns": "void"
+          },
+          {
+            "name": "down",
+            "visibility": "public",
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "database/seeders/DatabaseSeeder.php": {
+    "summary": "Seeds the example administrator account through the user factory.",
+    "namespace": "Database\\Seeders",
+    "classes": [
+      {
+        "name": "DatabaseSeeder",
+        "kind": "class",
+        "extends": "Seeder",
+        "traits": [
+          "WithoutModelEvents"
+        ],
+        "methods": [
+          {
+            "name": "run",
+            "visibility": "public",
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "docker-compose.yaml": {
+    "summary": "Development PHP, PostgreSQL with pgvector and Nginx services."
+  },
+  "docker/nginx/default.conf": {
+    "summary": "HTTP virtual hosts, static files and PHP request forwarding."
+  },
+  "docker/php/Dockerfile": {
+    "summary": "Builds the PHP FPM image with Composer and required extensions."
+  },
+  "docker/php/entrypoint.sh": {
+    "summary": "Initializes PHP dependencies and runs central migrations on FPM startup."
+  },
+  "docker/postgres/10-create-platform.sh": {
+    "summary": "Initializes platform PostgreSQL role and database."
+  },
+  "docker/postgres/README.md": {
+    "summary": "PostgreSQL initialization guidance."
+  },
+  "docs/Agent Code Review Framework (ACRF).md": {
+    "summary": "Review process and execution tracing."
+  },
+  "docs/Business Operating System Spec.md": {
+    "summary": "Product requirements and architecture."
+  },
+  "docs/CURRENT_FEATURE.md": {
+    "summary": "Selected phase, prerequisites and next planned work."
+  },
+  "docs/Contract-Based Method Documentation.md": {
+    "summary": "Guidance for documenting method contracts."
+  },
+  "docs/CrownFalcon Development Roadmap.md": {
+    "summary": "Phase ordering and delivery boundaries."
+  },
+  "docs/features/step-1-tenant-infrastructure/README.md": {
+    "summary": "Historical tenant infrastructure overview."
+  },
+  "docs/features/step-1-tenant-infrastructure/implementation.md": {
+    "summary": "Historical tenant infrastructure implementation and verification plan."
+  },
+  "docs/features/step-1-tenant-infrastructure/my-thoughts.md": {
+    "summary": "Historical tenant infrastructure design notes."
+  },
+  "docs/features/step-2-core-foundation-and-access-management/README.md": {
+    "summary": "Archived Core foundation and access management overview."
+  },
+  "docs/features/step-2-core-foundation-and-access-management/implementation.md": {
+    "summary": "Archived Core foundation and access management implementation and verification plan."
+  },
+  "docs/features/step-3-simplified-architecture-and-core-reconstruction/README.md": {
+    "summary": "Phase 3 simplified architecture and Core reconstruction overview."
+  },
+  "docs/features/step-3-simplified-architecture-and-core-reconstruction/implementation.md": {
+    "summary": "Phase 3 simplified architecture and Core reconstruction implementation and verification plan."
+  },
+  "docs/features/tenant-infrastructure/README.md": {
+    "summary": "Legacy tenant infrastructure overview."
+  },
+  "docs/features/tenant-infrastructure/implementation.md": {
+    "summary": "Legacy tenant infrastructure implementation and verification plan."
+  },
+  "docs/my ai assisted workflow.md": {
+    "summary": "Guide generation, implementation review and verification rules."
+  },
+  "package-lock.json": {
+    "summary": "Locked frontend package versions."
+  },
+  "package.json": {
+    "summary": "Frontend dependencies and Vite scripts."
+  },
+  "phpunit.xml": {
+    "summary": "Unit and Feature suite discovery and isolated test defaults."
+  },
+  "public/.htaccess": {
+    "summary": "Apache rewrite and request forwarding rules."
+  },
+  "public/index.php": {
+    "summary": "Laravel HTTP entry point."
+  },
+  "resources/css/app.css": {
+    "summary": "Tailwind application stylesheet."
+  },
+  "resources/js/app.js": {
+    "summary": "Application JavaScript entry point."
+  },
+  "resources/views/layouts/app.blade.php": {
+    "summary": "Shared application layout with Vite and Livewire assets."
+  },
+  "resources/views/welcome.blade.php": {
+    "summary": "Platform welcome page with fallback styles."
+  },
+  "routes/console.php": {
+    "summary": "Registers the inspire Artisan command."
+  },
+  "routes/tenant.php": {
+    "summary": "Commented tenant route example with no active tenant endpoints."
+  },
+  "routes/web.php": {
+    "summary": "Serves the platform welcome page on the configured domain."
+  },
+  "tests/Feature/ExampleTest.php": {
+    "summary": "Checks that GET / returns HTTP 200.",
+    "namespace": "Tests\\Feature",
+    "classes": [
+      {
+        "name": "ExampleTest",
+        "kind": "class",
+        "extends": "TestCase",
+        "methods": [
+          {
+            "name": "test_the_application_returns_a_successful_response",
+            "visibility": "public",
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "tests/TestCase.php": {
+    "summary": "Laravel base class for application tests.",
+    "namespace": "Tests",
+    "classes": [
+      {
+        "name": "TestCase",
+        "kind": "class",
+        "abstract": true,
+        "extends": "BaseTestCase"
+      }
+    ]
+  },
+  "tests/Unit/ExampleTest.php": {
+    "summary": "Example unit assertion independent of the application.",
+    "namespace": "Tests\\Unit",
+    "classes": [
+      {
+        "name": "ExampleTest",
+        "kind": "class",
+        "extends": "TestCase",
+        "methods": [
+          {
+            "name": "test_that_true_is_true",
+            "visibility": "public",
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "tests/commands.md": {
+    "summary": "Database-free baseline test setup and Pest commands."
+  },
+  "vite-module-loader.js": {
+    "summary": "Nwidart helper collecting enabled module asset paths.",
+    "functions": [
+      {
+        "name": "collectModuleAssetsPaths",
+        "async": true,
+        "parameters": [
+          {
+            "name": "paths"
+          },
+          {
+            "name": "modulesPath"
+          }
+        ]
+      }
+    ]
+  },
+  "vite.config.js": {
+    "summary": "Vite build inputs, Laravel integration, fonts and Tailwind."
+  }
+}

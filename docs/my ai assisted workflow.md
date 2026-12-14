@@ -26,7 +26,7 @@ Use the business specification for requirements and architectural intent, and th
 
 Feature documentation stores the approved plan, scope, decisions, progress, and verification evidence. It is not proof that planned behavior is implemented.
 
-**Phase 3 handoff.** Follow the [approved plan](features/step-3-simplified-architecture-and-core-reconstruction/README.md#before-step-01). The developer prepares a separate checkout from `7be1278` and manually copies the entire `docs/` and `implementations/` trees from the original checkout. Preserve both historical feature folders and earlier guides. Verify the copies against the original at handoff. Only the developer performs the copy. No guide should automate the transfer, recreate a branch or assume later source, tests or tools are present. Do not build Phase 3 in the historical checkout.
+**Phase 3 handoff.** Use the [rewrite checkout](features/step-3-simplified-architecture-and-core-reconstruction/README.md#before-step-01) based on `7be1278`. Preserve the transferred references. Do not repeat the transfer, recreate the branch or assume later application files are present.
 
 Phase 1 is completed history. Phase 2 is archived through Step 58. Earlier instructions, diagrams, package choices and phase numbers are historical. Use the current shared documents and Phase 3 plan for new work. Start from the [coverage mapping](features/step-3-simplified-architecture-and-core-reconstruction/implementation.md#historical-coverage-and-evidence), then inspect only the relevant historical material and actual target files. Carry forward business requirements, failure cases and security boundaries. Reuse suitable behavioral tests and replace obsolete package-specific expectations. Never transfer pass counts or mark a reconstruction step complete from an earlier result.
 
@@ -36,11 +36,13 @@ Aureus ERP is the primary architectural reference. Before designing a feature, i
 
 ### Phase 3 architecture and review
 
+Read the [Simplified Architecture Rules](Simplified%20Architecture%20Rules.md) before planning or generating any Phase 3 or later step. Apply the complexity questions and limits to the proposed solution. Simplify it or resolve exceptions before implementation. Examples from Aureus and earlier phases cannot override these rules.
+
 Use the [Phase 3 design rules](features/step-3-simplified-architecture-and-core-reconstruction/README.md#design-rules). Keep one mandatory Core under `plugins/islamdev/core/` with explicit Composer autoloading, Laravel registration and separate panel contributions. Keep the central default stable. Pass verified scope and connection explicitly, check local authorization through ordinary methods, and expose queries, transactions and cleanup. Do not reintroduce Stancl Tenancy, Spatie Laravel Permission, Nwidart or historical provider inheritance and manifest merging as prerequisites. Confirm the target’s installed versions before relying on APIs.
 
 Follow the [resource ownership contract](CrownFalcon%20Development%20Roadmap.md#resource-registration-and-lifecycle-ownership). Phase 3 reconstructs and completes Core. Phase 4 adds optional tenant activation and execution checks. Phase 5 adds automated production provisioning. Historical phases retain their own original numbering within their records.
 
-Review each pair with a concrete input. Trace the caller, verified actor, selected database, authorization, executed queries, state changes and failure cleanup. The developer must be able to explain where to debug and modify the operation independently. An unnecessary layer, hidden side effect or unexplained global dependency is a maintainability finding. Reuse verified source references where adequate. Add substantial new scope only in a separately approved pair.
+Review each pair with a concrete input. Trace the caller, verified actor, selected database, authorization, executed queries, state changes and failure cleanup. The developer must be able to explain where to debug and modify the operation independently. Reject unnecessary complexity, hidden side effects and unexplained global dependencies even when all tests pass. Require independent developer confirmation before closing the pair. Reuse verified source references where adequate. Add substantial new scope only in a separately approved pair.
 
 ### Implementation Files — Instructions for One Step
 
@@ -106,6 +108,8 @@ The developer then pastes the code diff into the ChatGPT Work discussion togethe
 
 ### D. ChatGPT Work Reviews the Diff
 
+Apply the [review framework](Agent%20Code%20Review%20Framework%20%28ACRF%29.md) in the discussion. Check every changed method contract and relevant variable annotation. Report blockers with the rule, location, impact, simpler option and tradeoffs.
+
 Review the pasted diff against the step's objective and acceptance criteria. Inspect relevant current files for surrounding context when available.
 
 Check correctness, missing work, regressions, relevant isolation or security boundaries, and whether the verification evidence proves the expected behavior. If the pasted diff differs from the checkout, clarify which version is under review before drawing conclusions or preparing the next step.
@@ -134,6 +138,7 @@ Each file must stand alone and contain:
 6. **Immediate verification:** existing focused regression tests and manual checks for implementation steps; new or updated focused tests, execution commands, and expected results for testing steps.
 7. **Failure handling:** relevant pitfalls, cleanup, and any destructive commands clearly identified.
 8. **Completion criteria and review handoff:** what diff and verification evidence the developer should provide before advancing.
+9. **Maintainability evidence.** Include accurate PHPDoc in the supplied code, a concise success and failure trace, where to debug or change the behavior, and any approved exceptions. For test steps identify the assertions that prove each outcome.
 
 ### Natural Implementation Order
 

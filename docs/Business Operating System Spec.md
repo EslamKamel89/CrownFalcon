@@ -130,7 +130,7 @@ The application is intended to use:
 
 Phase 3 retains PHP, Laravel, Filament, Livewire, Tailwind CSS, PostgreSQL, Pest and Boost. Use Redis for concrete isolation and queue needs. Remove Stancl Tenancy, Spatie Laravel Permission and Nwidart Laravel Modules. Prefer Laravel Query Builder for visible data access and use Eloquent selectively. Keep Laravel’s authentication, validation, hashing and encryption facilities. Check the installed versions on the actual checkout.
 
-Follow the [explicit design rules](features/step-3-simplified-architecture-and-core-reconstruction/README.md#design-rules). Write ordinary PHP methods with visible dependencies and side effects. Resolve a trusted scope before selecting storage, pass the connection and identity explicitly, and check authorization before mutation. Keep transaction boundaries and cleanup visible. Avoid implicit tenant switching, package method overrides for business logic, hidden listeners and unnecessary abstractions. New dependencies require an explicit justification and approval. A solo developer must be able to trace and debug each critical operation independently.
+Apply the mandatory [Simplified Architecture Rules](Simplified%20Architecture%20Rules.md) from Phase 3 onward. Follow the [explicit design rules](features/step-3-simplified-architecture-and-core-reconstruction/README.md#design-rules). Write ordinary PHP methods with visible dependencies and side effects. Resolve a trusted scope before selecting storage, pass the connection and identity explicitly, and check authorization before mutation. Keep transaction boundaries and cleanup visible. Prohibit implicit tenant switching, package method overrides for business logic, hidden listeners and unnecessary abstractions. New dependencies require an explicit justification and approval. A solo developer must be able to trace and debug each critical operation independently.
 
 ## 3.2 Aureus ERP Reference
 
@@ -691,7 +691,7 @@ Module
 ├── Permissions
 ├── Settings
 ├── Navigation
-├── Events
+├── Explicit operations
 ├── Services
 ├── Filament integration
 └── Extension points
@@ -752,16 +752,7 @@ if (Accounting::active()) { ... }
 
 because this creates tight coupling.
 
-Instead, the architecture should provide extension mechanisms such as:
-
-- registries
-- contracts
-- events
-- hooks
-- service providers
-- dynamic relationships
-- schema extension mechanisms
-- Filament extension mechanisms
+Use explicit registration and ordinary calls to named operations. Introduce a contract or registry only for a demonstrated integration. Keep documented Filament callbacks limited to UI integration.
 
 The exact mechanism should be chosen based on the concrete use case.
 
@@ -1467,31 +1458,9 @@ Core audits tenant access changes and reasons, owner onboarding and transfer, ac
 
 # 42. Events and Asynchronous Processing
 
-Prefer ordinary calls for required operations, especially authorization, placement and audit writes. Consider events only for genuinely independent downstream effects. The following examples apply to later modules.
+Coordinate business steps with ordinary calls. For example, when confirming an order requires reserving stock, the order operation calls the inventory operation explicitly and handles refusal before reporting success. Never hide stock changes behind an event or observer.
 
-Example:
-
-```text
-Sales Order Confirmed
-        ↓
-Event
-        ↓
-Inventory listener
-        ↓
-Reserve/deduct stock
-```
-
-Another example:
-
-```text
-Payment Successful
-        ↓
-TenantProvisioningRequested
-        ↓
-Provisioning worker
-```
-
-Events should be used where they genuinely reduce coupling, not merely because event-driven architecture is fashionable.
+For deferred provisioning, explicitly schedule a named job when the payment is durable. Show how a failed dispatch is recovered. Verify the target and payment again at execution, handle duplicate delivery safely and record the outcome. Audit events are stored facts and must never trigger implicit business actions.
 
 ---
 
@@ -1772,7 +1741,7 @@ The entire architecture can be understood as four runtime layers. These describe
 ┌──────────────────────▼──────────────────────┐
 │                 Core Module                 │
 │                                             │
-│ Users / Permissions / Settings / Events     │
+│ Users / Permissions / Settings / Audit      │
 └──────────────────────┬──────────────────────┘
                        │
 ┌──────────────────────▼──────────────────────┐

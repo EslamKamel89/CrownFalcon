@@ -2,15 +2,15 @@
 
 **Phase 3** is the approved successor to [Phase 1](../step-1-tenant-infrastructure/README.md) and [Phase 2](../step-2-core-foundation-and-access-management/README.md). The original implementation stops at [Phase 2 Step 58](../step-2-core-foundation-and-access-management/implementation.md#step-58-completion-record). Phase 3 rebuilds that behavior, then implements the remaining Core requirements once.
 
-**Status as of 2026-12-14.** Planning only. No rewrite checkout, reference transfer, implementation or tests are recorded as complete. First pending work is [Step 01 — Establish the rewrite baseline](implementation.md#step-01--establish-the-rewrite-baseline). Follow the [progress tracker](implementation.md#progress-tracker) and [shared workflow](../../my%20ai%20assisted%20workflow.md).
+**Status as of 2026-12-14.** Planning only. The rewrite checkout contains the transferred references. Implementation and testing remain pending. First pending work is [Step 01 — Establish the rewrite baseline](implementation.md#step-01--establish-the-rewrite-baseline). Follow the [progress tracker](implementation.md#progress-tracker) and [shared workflow](../../my%20ai%20assisted%20workflow.md).
 
 ## Before Step 01
 
-1. **Developer prepares a separate checkout** based on `7be1278484eabb1b7fd2b6d27d07f2feb1df0a8a` (`7be1278`). Preserve the original branch as a runnable reference. The inspected application snapshot is `1fb83d8`. The Phase 3 planning files were written later and must be included in the transfer.
-2. **Developer manually copies both complete directories** from the original checkout, `docs/` and `implementations/`, to the same paths in the new checkout, including nested files. Preserve the updated shared docs, both historical feature folders, all prior guides and this Phase 3 folder. Keep the source copies. Compare with the base’s older `tenant-infrastructure/` paths and resolve collisions deliberately. Use the copied numbered feature folders as the reference. Do not run the historical guides as setup scripts.
-3. **Verify the handoff before implementation.** Record the actual documentation revision or a source inventory if uncommitted, compare relative paths and file contents, and confirm the new checkout has the intended base. Keep the original application, its credentials, generated files, databases and volumes separate. Read the target’s own rules. The old root map describes another tree and must not be used as the new index.
+Use `codex/simplified-architecture`, based on `7be1278484eabb1b7fd2b6d27d07f2feb1df0a8a` (`7be1278`). The original branch remains a runnable reference. The inspected application snapshot was `1fb83d8`. The later transfer at `6d57aaa` includes the Phase 3 plan and historical material in `docs/` and `implementations/`. Preserve both trees and the older base-only paths. Do not repeat the transfer or run old guides.
 
-This transfer is manual. Generating a guide never creates a branch, copies these trees or runs a Git operation. On the rewrite checkout, shared documents and Phase 3 are active guidance. Phases 1 and 2 and their guides are evidence and examples. Their old numbering, runtime hooks, next steps and commands do not govern Phase 3.
+When Step 01 is requested, verify the transfer revision against the original inventory separately from subsequent active documentation changes. Keep credentials, generated files, databases and volumes separate. Use the target checkout’s own rules and index.
+
+On the rewrite checkout, shared documents and Phase 3 are active guidance. Phases 1 and 2 and their guides are evidence and examples. Their old numbering, runtime hooks, next steps and commands do not govern Phase 3.
 
 ## What the base provides
 
@@ -18,12 +18,14 @@ At `7be1278`, Laravel, PHP 8.4 Docker, PostgreSQL 18 with pgvector, Nginx, platf
 
 ## Design rules
 
+The [Simplified Architecture Rules](../../Simplified%20Architecture%20Rules.md) are mandatory for every step. Apply their PHPDoc requirements, complexity limits and review criteria to proposed and applied changes.
+
 - **One readable operation.** Use a plain PHP method with explicit inputs and constructor dependencies. Keep validation, actor resolution, authorization, query execution, transaction boundaries, audit, failure handling and cleanup visible in execution order. Prefer composition. Add a layer only for a concrete need. Avoid generic repositories, container lookups in business logic, hidden queries and package overrides.
 - **Explicit database ownership.** Keep the default central. Resolve the platform or tenant from a validated host, trusted command target or job identity. Resolve placement centrally. Pass the verified identity and restricted connection to every tenant operation. Recheck actor scope before using its local ID. Release every owned resource on success or failure. Never use a fallback server, global tenant switch or mutable tenant singleton.
 - **Direct authorization.** Resolve local users, roles and grants by explicit queries. Use ordinary methods. Guard every effect, including direct Livewire calls. Require `core.panel.access` plus the requested capability from `core.users.view`, `core.users.manage`, `core.roles.view`, `core.roles.manage`, `core.settings.view` and `core.settings.manage`. The reserved `core-administrator` role requires all seven grants. Count a local, eligible account with usable credentials and that complete role. Recheck after serialized changes. Avoid permission caching unless measured need and a separate decision justify it.
 - **Small framework boundary.** Keep Laravel, Filament, Livewire, Tailwind, PostgreSQL, Pest and Boost. Prefer Laravel Query Builder for visible reads and writes. Use Eloquent selectively, with explicit database ownership. Keep framework authentication, validation, encryption and hashing. Use Redis where justified. UI adapters call the same operations as authorized non-UI entry points. Limit framework callbacks, events and magic methods to integrations that require them.
 - **One mandatory Core.** Keep explicit autoloading and provider registration independent of tenant state. Place Security, Tenancy, Localization and Settings inside Core. Reserve module coordination for Phase 4. No parallel Core, package replacement engine or automatic runtime discovery. Justify new dependencies and obtain approval before changing them.
-- **Maintainability.** Review a real operation with realistic inputs. The developer should be able to predict the storage, decision, writes, side effects and failure path, then find where to debug or change it without AI. A passing test suite alone is insufficient.
+- **Maintainability.** Review a real operation with realistic inputs. The developer must be able to predict the storage, decision, writes, side effects and failure path, then find where to debug or change it without AI. Reject unnecessary complexity even when all tests pass.
 
 ## Plan
 

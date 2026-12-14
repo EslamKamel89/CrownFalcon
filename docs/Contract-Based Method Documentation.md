@@ -72,11 +72,23 @@ Add or update documentation directly above or inside methods using the language'
 - JavaScript/TypeScript: JSDoc.
 - Other languages: Their standard documentation conventions.
 
-Document all meaningful methods within the requested scope.
+For PHP, follow the [Simplified Architecture Rules](Simplified%20Architecture%20Rules.md). Document significant classes and every application method, including private helpers. Supply accurate typed `@param`, `@return` and `@throws` tags as applicable. Use `@var` for properties and non-obvious locals. Specify array shapes, optional fields, nullability, collection classes, keys and values. Verify types against actual queries and conversions. Missing or stale contracts block acceptance.
 
-Include private methods when their behavior is important.
+For example, a method reading a local role might have this contract.
 
-For trivial methods, use a short description rather than the full template.
+```php
+/**
+ * The role editor uses the verified tenant connection to load one role.
+ * Reads only. A missing role returns null.
+ *
+ * @param Connection $connection Connection owned by the caller.
+ * @param int $roleId Positive ID in that tenant.
+ * @return array{id: int, name: string}|null Validated role fields.
+ * @throws QueryException If the database read fails.
+ */
+```
+
+Use the detailed sections below for requested walkthroughs. Keep source PHPDoc proportional to the operation. A brief description still requires the applicable type tags.
 
 Do not modify executable code, method signatures, types, or behavior.
 
@@ -212,7 +224,7 @@ If there are no side effects, omit this section.
 
 ### F. Simplified Pseudocode — How Does It Work?
 
-At the end of each method's documentation, include simplified pseudocode that explains the method's execution step by step.
+For requested walkthroughs, finish each method explanation with simplified pseudocode. Keep pseudocode outside production PHPDoc and copy-ready implementation code.
 
 **Objective:** Help the reader visualize what happens inside the method without needing to understand programming syntax.
 
@@ -387,7 +399,7 @@ If a sentence adds little value, remove it.
 
 ## Final Deliverable
 
-Update the documentation directly in the source files.
+Edit source PHPDoc only when source edits are authorized. During reviews report gaps in the discussion. During guide generation include the contracts in the proposed code only.
 
 Do not modify executable behavior.
 

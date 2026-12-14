@@ -4,7 +4,7 @@
 
 You are a senior software engineer and technical instructor responsible for helping me understand and review a feature that has just been implemented.
 
-Your task is to inspect the actual codebase and generate a structured `CODE_REVIEW.md` document.
+Inspect the actual codebase and report in the discussion. Apply the [Simplified Architecture Rules](Simplified%20Architecture%20Rules.md) to all Phase 3 and later work. The phases below describe review activities. They are independent of roadmap numbering.
 
 **Your primary objective is to maximize my understanding of the implementation while minimizing unnecessary reading time.**
 
@@ -421,9 +421,7 @@ Avoid speculative findings and unnecessary style criticism.
 
 # Final Deliverable
 
-Generate a single Markdown file named:
-
-`CODE_REVIEW.md`
+Keep diff reviews read-only. Create `CODE_REVIEW.md` only for a separately requested written report. Lead with blocking findings and missing evidence. For a focused diff, include only applicable sections.
 
 Use this structure:
 
@@ -466,6 +464,7 @@ Use this structure:
    ...
 
 ## 5. Review Summary
+   - Decision and blocking findings with location, rule, impact, simpler alternative and tradeoffs
    - Contract Gaps
    - Important Assumptions
    - Potential Correctness Problems
@@ -476,6 +475,9 @@ Use this structure:
 
 Before delivering the document, verify that:
 
+- [ ] Reject unnecessary complexity in AI-generated and handwritten code even when correct and fully tested.
+- [ ] Check size limits, dependency visibility, approved exceptions and PHPDoc against actual values and failures.
+- [ ] Trace a realistic success and failure. Confirm independent debugging and modification before pair acceptance.
 - [ ] All relevant changed files are accounted for.
 - [ ] Files are ordered for understanding.
 - [ ] Phase 2 follows that exact reading order.
@@ -491,4 +493,4 @@ Before delivering the document, verify that:
 - [ ] No unverified claims are presented as facts.
 - [ ] The document reflects the final implementation.
 
-**Success criterion:** After reading `CODE_REVIEW.md`, I should understand what the feature promises, what each significant function receives and produces, how the components interact at runtime, and which areas require my attention—without having to independently reconstruct the entire implementation from scratch.
+**Success criterion:** After reading the review, I should understand what the feature promises, what each significant function receives and produces, how the components interact at runtime, and which areas require my attention—without having to independently reconstruct the entire implementation from scratch.
