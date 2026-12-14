@@ -14,7 +14,7 @@ The developer remains the final decision-maker and owner of all source-code chan
 
 ### Repository — What Is Implemented
 
-The current repository is authoritative for source code, tests, configuration, dependencies, and runtime structure. Inspect the relevant files before generating or reviewing a step. Do not assume that previously generated instructions were applied exactly as written.
+The selected implementation checkout is authoritative for source code, tests, configuration, dependencies, and runtime structure. Inspect the relevant files before generating or reviewing a step. Do not assume that previously generated instructions were applied exactly as written.
 
 If the current repository is unavailable in ChatGPT Work, ask for the relevant current files and diff. State any review limits; never claim to have inspected inaccessible files or run checks that were not run.
 
@@ -26,19 +26,21 @@ Use the business specification for requirements and architectural intent, and th
 
 Feature documentation stores the approved plan, scope, decisions, progress, and verification evidence. It is not proof that planned behavior is implemented.
 
-The shared documents incorporate the subsequent decisions from tenant infrastructure's thoughts document. Preserve `docs/features/step-1-tenant-infrastructure/` as completed history; its earlier workflow and statements that shared-document updates are pending do not govern new feature plans.
+**Phase 3 handoff.** Follow the [approved plan](features/step-3-simplified-architecture-and-core-reconstruction/README.md#before-step-01). The developer prepares a separate checkout from `7be1278` and manually copies the entire `docs/` and `implementations/` trees from the original checkout. Preserve both historical feature folders and earlier guides. Verify the copies against the original at handoff. Only the developer performs the copy. No guide should automate the transfer, recreate a branch or assume later source, tests or tools are present. Do not build Phase 3 in the historical checkout.
+
+Phase 1 is completed history. Phase 2 is archived through Step 58. Earlier instructions, diagrams, package choices and phase numbers are historical. Use the current shared documents and Phase 3 plan for new work. Start from the [coverage mapping](features/step-3-simplified-architecture-and-core-reconstruction/implementation.md#historical-coverage-and-evidence), then inspect only the relevant historical material and actual target files. Carry forward business requirements, failure cases and security boundaries. Reuse suitable behavioral tests and replace obsolete package-specific expectations. Never transfer pass counts or mark a reconstruction step complete from an earlier result.
+
+The base predates `CODEBASE_MAP.json`. At initial handoff, verify the Git tree and targeted paths directly if no valid index exists. Establish the map from that checkout in Step 01. Do not copy a later checkout’s index or use it as proof of target declarations. Thereafter consult it before source exploration, assess it after each applied change and maintain it with the affected implementation or testing diff.
 
 Aureus ERP is the primary architectural reference. Before designing a feature, inspect relevant implementations in its [source repository](https://github.com/aureuserp/aureuserp) and [documentation repository](https://github.com/aureuserp/dev-docs). Record useful sources and explain adaptations for CrownFalcon's mandatory Core and tenant isolation. The product focus is the BOS. Website and Blog are the selected small domain modules used to validate it after the platform foundation, preserving `Blog → Website`. Broader domain products are later work and must not become prerequisites for BOS MVP completion.
 
-### Agreed Package Architecture
+### Phase 3 architecture and review
 
-Future plans use the `islamdev` Composer vendor and `IslamDev` PHP namespace root, with Aureus-style packages under `plugins/islamdev/<plugin>/`, with package Composer manifests merged by the root Composer configuration and a shared provider extending Spatie Laravel Package Tools. Core’s Composer-based package loader has replaced Nwidart. Inspect the repository to confirm the current provider and discovery conventions before extending them. Specify compatible dependency changes, provider registration, autoloading, migration paths, and test discovery as explicit implementation work, followed by verification.
+Use the [Phase 3 design rules](features/step-3-simplified-architecture-and-core-reconstruction/README.md#design-rules). Keep one mandatory Core under `plugins/islamdev/core/` with explicit Composer autoloading, Laravel registration and separate panel contributions. Keep the central default stable. Pass verified scope and connection explicitly, check local authorization through ordinary methods, and expose queries, transactions and cleanup. Do not reintroduce Stancl Tenancy, Spatie Laravel Permission, Nwidart or historical provider inheritance and manifest merging as prerequisites. Confirm the target’s installed versions before relying on APIs.
 
-Keep one mandatory Core with internal Security, Tenancy, Module Management, and Settings responsibilities. Preserve the shared User model and follow the [database-scoped user identity and reference rules](Business%20Operating%20System%20Spec.md#database-scoped-user-identities-and-references) when implementing authentication, relationships, and migrations. Separate central/tenant migrations and platform/tenant panel registration. Tenant-specific optional activation and state belong to Step 3, independent of package loading. These approved decisions supersede the historical thoughts document’s preference for the installed module package.
+Follow the [resource ownership contract](CrownFalcon%20Development%20Roadmap.md#resource-registration-and-lifecycle-ownership). Phase 3 reconstructs and completes Core. Phase 4 adds optional tenant activation and execution checks. Phase 5 adds automated production provisioning. Historical phases retain their own original numbering within their records.
 
-For resource loading, follow the [approved milestone boundaries](CrownFalcon%20Development%20Roadmap.md#resource-registration-and-lifecycle-ownership): shared provider/package declarations and a separate Filament plugin, ordinary Laravel hooks for other resources, stable registration independent of tenant activation, and tenant-aware execution checks in milestone 3. Keep the tenant migration-path resolver specific to database operations. Define job and scheduled-task semantics explicitly; do not assume provider discovery supplies them. Each future pair states its Core behavior, contribution convention, tenant boundary, exclusions, and verification. Preserve completed steps; substantial new behavior requires an explicit pair in the unstarted plan rather than being hidden in a move or final integration step.
-
-Feature directory prefixes identify roadmap milestones: `docs/features/step-1-tenant-infrastructure/` and `docs/features/step-2-core-foundation-and-access-management/`. They are separate from the small implementation/test step numbers inside each feature. This documentation-directory naming does not rename the existing `implementations/{feature-name}/` output directories.
+Review each pair with a concrete input. Trace the caller, verified actor, selected database, authorization, executed queries, state changes and failure cleanup. The developer must be able to explain where to debug and modify the operation independently. An unnecessary layer, hidden side effect or unexplained global dependency is a maintainability finding. Reuse verified source references where adequate. Add substantial new scope only in a separately approved pair.
 
 ### Implementation Files — Instructions for One Step
 
@@ -48,13 +50,7 @@ Generated implementation Markdown belongs in:
 implementations/{feature-name}/step-NN-short-description.md
 ```
 
-Use a zero-padded step number and a descriptive lowercase filename. For tenant infrastructure, use:
-
-```text
-implementations/tenant-infrastructure/step-01-run-laravel-with-postgresql-in-docker.md
-```
-
-This is a naming example, not a claim that the file already exists.
+Use the feature directory name including its roadmap prefix. Phase 3 starts a new sequence under `implementations/step-3-simplified-architecture-and-core-reconstruction/`. For example, the first requested guide would be `step-01-establish-the-rewrite-baseline.md`. Keep the existing historical directories intact. The phase number, section number and local step number are distinct.
 
 Keep the overall feature plan in `docs/features/step-{roadmap-number}-{feature-name}/implementation.md`. Put the detailed code and manual instructions for each individual step in `implementations/{feature-name}/`. Do not duplicate the full feature plan into every step file.
 
@@ -86,7 +82,7 @@ Implementation outputs contain working application changes and commands for exis
 
 Keep tests focused on a single behavior. Use Pest browser testing when browser interaction is the behavior under test and the project supports it. An implementation/testing pair must pass review and required checks before another implementation begins. This sequence applies to future work and does not rewrite completed infrastructure steps.
 
-Once the plan is approved, prepare only its first step. Subsequent steps depend on review and verification of the developer's actual implementation.
+Once the plan is approved and the prerequisites are met, prepare only the explicitly requested current step. Subsequent steps depend on review and verification of the developer's actual implementation.
 
 ## 5. Generate, Implement, Review, and Advance
 
@@ -171,11 +167,11 @@ The developer runs the applicable tests, formatting, build, and manual checks. F
 
 Do not supply temporary PHP through shell heredocs, `php -r`, Tinker snippets, or separate throwaway script files. Run the saved file directly with `php playground.php`, using explicit arguments when several temporary check modes are needed. Ordinary Artisan, test-runner, formatting, build, and infrastructure commands remain appropriate; this decision governs temporary PHP check code, not every verification command. Existing permanent test helpers and subprocess fixtures remain part of their test suites.
 
-Before proposing changes, read the current playground. Every implementation guide that needs a temporary check must provide its complete temporary `playground.php` contents, the exact execution command and container/project, expected output and exit status, and cleanup instructions. Do not add a playground check when existing tests already prove the behavior.
+Before proposing a temporary check, inspect the current playground if present. If the base has no playground, record that fact and remove only the temporary file created for the check on success or failure. Every implementation guide that needs a temporary check must provide its complete temporary `playground.php` contents, the exact execution command and container/project, expected output and exit status, and cleanup instructions. Do not add a playground check when existing tests already prove the behavior.
 
 Preserve the developer's existing playground contents and uncommitted edits with a backup before replacement. Include restoration on both success and failure; restore the exact backup rather than resetting the file to Git. Temporary probes and generated resources must also be cleaned up. Playground changes are diagnostic work, not feature completion evidence by themselves, and must not become part of the production implementation.
 
-Run checks that touch database, queue, cache, filesystem isolation, or tenant state only in the project's isolated testing environment, using its existing safety bootstrap. State the testing project explicitly and guard against an unset project variable. When containers use copied source, refresh that copy after saving the playground and after restoring it. Do not weaken environment guards or run these checks against development data. A successful playground check does not replace the dedicated testing step or required regression suite.
+Until the guarded test environment is available in Phase 3, use only database-free baseline checks. Run checks that touch database, queue, cache, filesystem isolation, or tenant state only in the project's isolated testing environment, using its existing safety bootstrap. State the testing project explicitly and guard against an unset project variable. When containers use copied source, refresh that copy after saving the playground and after restoring it. Do not weaken environment guards or run these checks against development data. A successful playground check does not replace the dedicated testing step or required regression suite.
 
 This decision applies to future guides and revisions of the current guide. Keep completed feature records and historical implementation instructions as history; do not rewrite unrelated steps.
 

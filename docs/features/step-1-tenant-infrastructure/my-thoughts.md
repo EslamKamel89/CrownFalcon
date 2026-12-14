@@ -1,5 +1,7 @@
 # Future Direction: Core, Tenant Management, and Modules
 
+> **Historical Phase 1 notes.** These preferences predate the [approved Phase 3 architecture](../step-3-simplified-architecture-and-core-reconstruction/README.md#design-rules). The package choices and proposed sequence below are preserved for context only.
+
 ## Status and Scope
 
 - This document records agreed future preferences and architectural intent, not completed implementation.

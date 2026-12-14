@@ -1,8 +1,10 @@
 # Core Foundation and Access Management
 
+> **Historical Phase 2 · Archived after Step 58.** Steps 01–58 were completed on the original architecture. Steps 59–84 remain unimplemented here. The old roadmap numbers 3–10 refer to today’s phases 4–11. Use [Phase 3](../step-3-simplified-architecture-and-core-reconstruction/README.md) for the reconstruction and outstanding work. Earlier workflow, package choices and sequencing below are retained for reference.
+
 Roadmap milestone 2 establishes mandatory Core package loading, moves the existing foundation incrementally, and adds localization, multi-server tenancy, and platform/tenant access management.
 
-- **Status:** In progress.
+- **Status:** Archived after Step 58.
 - **Completed:** Step 01 — Establish the package loader, on 2026-10-09. The implementation diff was reviewed; the developer confirmed all Step 01 tests passed.
 - **Completed:** Step 02 — Test package loading, on 2026-10-13. The diff was reviewed and the developer confirmed all tests passed; Steps 01–02 are complete.
 - **Completed:** Step 03 — Establish mandatory Core responsibilities, on 2026-10-13. The diff was reviewed and the developer confirmed all tests passed.
@@ -62,7 +64,7 @@ Roadmap milestone 2 establishes mandatory Core package loading, moves the existi
 - **Completed:** Step 56 — Test permission state across context changes, on 2026-12-10. The reused-worker check and all suites passed. The [completion record](implementation.md#step-56-completion-record) closes Steps 55–56.
 - **Completed:** Step 57 — Implement Core authorization policies and administrator bootstrap, on 2026-12-14. The [completion record](implementation.md#step-57-completion-record) covers the acceptance probes and passing regression suites.
 - **Completed:** Step 58 — Test policies and bootstrap safety, on 2026-12-14. The [completion record](implementation.md#step-58-completion-record) closes Steps 57–58.
-- **Next step:** [Step 59 — Record scoped Core audit history](implementation.md#step-59--record-scoped-core-audit-history) is unstarted.
+- **Continuation:** [Phase 3 coverage and evidence](../step-3-simplified-architecture-and-core-reconstruction/implementation.md#historical-coverage-and-evidence) maps the remaining requirements to the new sequence.
 - **Plan and progress:** [Detailed implementation plan](implementation.md), [remaining work in dependency order](implementation.md#order-of-remaining-work), and [database-scoped user identities and references](../../Business%20Operating%20System%20Spec.md#database-scoped-user-identities-and-references).
 - **Step 17 path-set decision (2026-11-01; foundation implemented):** Use one shared set of eligible tenant migration directories for provisioning, maintenance, and pending checks, initially containing Core only. Later roadmap Step 3 extends it with tenant-specific active plugins and explicit dependency-aware activation setup; discovering deployed plugins alone does not make their migrations eligible. See the [Step 17 contract](implementation.md#step-17--establish-the-tenant-migration-path).
 - **Resource registration decision (2026-11-01):** Apply shared provider/package declarations, ordinary Laravel hooks, and separate Filament plugin contributions in their owning future pairs. Keep registration and cached routes stable; roadmap milestone 3 owns tenant-specific optional availability and explicit job/scheduler lifecycle behavior. See the [resource contract and step allocation](implementation.md#resource-registration-and-availability-contract). The decision preserved completed Steps 01–16; Steps 17–18 implementation and testing are now recorded separately, while optional lifecycle work remains planned.
@@ -138,4 +140,4 @@ Roadmap milestone 2 establishes mandatory Core package loading, moves the existi
 - **Testing study lesson:** [Step 02](../../../implementations/step-2-core-foundation-and-access-management/step-02-test-package-loading.md).
 - **Implementation walkthrough:** [Step 01](../../../implementations/step-2-core-foundation-and-access-management/step-01-establish-the-package-loader.md).
 
-Use the completion record to distinguish implemented package loading and organizational scaffolds from later planned Core capabilities. Follow the [development workflow](../../my%20ai%20assisted%20workflow.md) and generate one requested implementation or testing guide at a time.
+Use the completion record to distinguish implemented package loading and organizational scaffolds from later planned Core capabilities. Follow the [development workflow](../../my%20ai%20assisted%20workflow.md) for active work in Phase 3.

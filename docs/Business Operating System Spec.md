@@ -19,7 +19,7 @@ The system is intended to evolve into a reusable, modular, multi-tenant SaaS pla
 
 The product being built is the **Business Operating System**. After its platform foundation, use small **Website and Blog** modules adapted from Aureus ERP's `website` and `blogs` plugins to validate it, preserving **Blog → Website**. Broader domain modules are later work, outside the BOS MVP. The BOS remains business-domain-agnostic.
 
-This specification describes intended architecture, not implementation status. Tenant infrastructure is complete; use [CURRENT_FEATURE.md](CURRENT_FEATURE.md) and feature verification records for actual progress. The [development roadmap](CrownFalcon%20Development%20Roadmap.md) defines the feature order, and the [development workflow](my%20ai%20assisted%20workflow.md) defines separate implementation/testing outputs. These shared documents incorporate the subsequent decisions from the completed tenant-infrastructure thoughts document; that historical folder remains unchanged.
+This specification describes intended behavior and architecture. [Phase 1](features/step-1-tenant-infrastructure/README.md) is complete on the historical implementation. [Phase 2](features/step-2-core-foundation-and-access-management/README.md) stopped after Step 58. [Phase 3](features/step-3-simplified-architecture-and-core-reconstruction/README.md) reconstructs those behaviors from `7be1278` and completes the outstanding Core requirements. See [Current feature](CURRENT_FEATURE.md) for status, the [roadmap](CrownFalcon%20Development%20Roadmap.md) for order and the [workflow](my%20ai%20assisted%20workflow.md) for separate implementation and testing outputs.
 
 ---
 
@@ -128,7 +128,9 @@ The application is intended to use:
 - Redis where appropriate
 - Docker for development/deployment where appropriate
 
-Use Aureus-style package organization, Composer manifest merging, a shared provider extending Spatie Laravel Package Tools, Stancl Tenancy, Laravel, and Filament. The Core package-loading foundation has replaced Nwidart. Confirm installed package versions before relying on APIs. The exact infrastructure choices can evolve, but the architecture must remain compatible with Laravel's conventions.
+Phase 3 retains PHP, Laravel, Filament, Livewire, Tailwind CSS, PostgreSQL, Pest and Boost. Use Redis for concrete isolation and queue needs. Remove Stancl Tenancy, Spatie Laravel Permission and Nwidart Laravel Modules. Prefer Laravel Query Builder for visible data access and use Eloquent selectively. Keep Laravel’s authentication, validation, hashing and encryption facilities. Check the installed versions on the actual checkout.
+
+Follow the [explicit design rules](features/step-3-simplified-architecture-and-core-reconstruction/README.md#design-rules). Write ordinary PHP methods with visible dependencies and side effects. Resolve a trusted scope before selecting storage, pass the connection and identity explicitly, and check authorization before mutation. Keep transaction boundaries and cleanup visible. Avoid implicit tenant switching, package method overrides for business logic, hidden listeners and unnecessary abstractions. New dependencies require an explicit justification and approval. A solo developer must be able to trace and debug each critical operation independently.
 
 ## 3.2 Aureus ERP Reference
 
@@ -214,7 +216,7 @@ for activating a module.
 
 There is intentionally NO requirement for Composer to fetch module source code from a package repository during tenant activation.
 
-The first implementation should therefore focus on **activation**, not package distribution.
+Phase 4 focuses on tenant activation of deployed code.
 
 ---
 
@@ -246,11 +248,11 @@ Use `islamdev` as CrownFalcon’s package vendor: Composer names such as `islamd
 
 Each package owns its Composer manifest, source, migrations, resources, routes, and tests. Website and Blog follow the same package convention as they are introduced. Modules are the product concept; packages are their code organization.
 
-The root Composer configuration merges `plugins/*/*/composer.json` using `wikimedia/composer-merge-plugin`. A shared package provider in Core extends Spatie Laravel Package Tools. The completed Core package-loading and discovery steps established this registration convention and verified autoloading, test discovery, and duplicate registration protection.
+Phase 3 uses explicit Composer autoload mappings and one deliberate registration path per package. Verify clean installs, test discovery, route caching and duplicate registration protection. Manifest merging and inheritance from a package-tools provider were choices of the historical implementation and are not required.
 
-Composer manifest merging happens during dependency/autoload setup. Tenant activation uses already-deployed code and does not invoke Composer. Code/provider registration is separate from tenant-specific module availability; Step 3 adds the latter using Core’s established infrastructure.
+Deployment makes code available. Activation never invokes Composer. Phase 4 owns tenant-specific module availability independent of provider registration.
 
-**Resource registration decision (2026-11-01):** Use shared provider/package declarations and a separate Filament plugin, with ordinary Laravel hooks for bindings, listeners, observers, components, and assets. Registration describes deployed capabilities and remains stable across tenants and cached routes. Optional-module availability is checked at execution boundaries independently of user permissions; hiding navigation is insufficient. Database operations share an eligible tenant migration-path resolver rather than executing every discovered directory. Jobs and scheduled tasks require explicit central/tenant targeting, availability, retry/deactivation, and context-restoration semantics. See the [roadmap ownership contract](CrownFalcon%20Development%20Roadmap.md#resource-registration-and-lifecycle-ownership) for the milestone 2 foundation, milestone 3 lifecycle, and milestone 4 orchestration boundaries. These are approved requirements, not claims of completed implementation.
+**Resource registration.** Keep provider declarations separate from Filament contributions. Register routes, views, assets, commands and translations consistently across tenants. Check optional availability at execution independently of permissions. Select eligible tenant migration paths explicitly for every run. Jobs and scheduled operations carry explicit scopes, release their resources and define retry behavior. See the [ownership contract](CrownFalcon%20Development%20Roadmap.md#resource-registration-and-lifecycle-ownership) for Phase 3 Core, Phase 4 optional lifecycle and Phase 5 production automation.
 
 The important invariant is:
 
@@ -286,7 +288,7 @@ There should not initially be a runtime marketplace/package downloader.
 
 There should not initially be a custom package repository.
 
-Do not build a runtime package-management system for tenant activation. Build-time Composer manifest merging is part of the agreed package setup.
+Keep Composer and autoload setup at build time. Never download or install packages during tenant activation.
 
 The application is deployed with its supported modules already present.
 
@@ -559,7 +561,7 @@ The first implementation may use a simplified version system if necessary, but t
 
 The foundation is **one mandatory Core package** at `plugins/islamdev/core/`. Security, Tenancy, Module Management, and Settings are separate internal responsibilities, not independently installed or activated foundation modules.
 
-Core adapts Aureus’s mandatory-foundation pattern while consolidating its relevant responsibilities into one package. The shared package provider lives in Core; a separate mandatory Security or Plugin Manager package is not part of this decision.
+Core adapts Aureus’s mandatory foundation. Register Core explicitly through Laravel. Security and module coordination remain internal responsibilities.
 
 Core is the root dependency of the system.
 
@@ -605,9 +607,9 @@ Core MUST NOT become a dumping ground for business functionality.
 
 All application functionality belongs to an owning module. Docker/Nginx, shared application configuration, minimal module bootstrap code, and environment-level verification tooling may remain outside modules. Keep application tests with their owning modules and shared application test support in Core.
 
-Follow Aureus’s organization of models, policies, resources, and settings. Preserve the shared User model and separate central/tenant records; do not copy business-domain relationships such as partners, employees, and companies into Core merely because Aureus’s User model contains them.
+Use Aureus as a reference for organization. Keep separate central and tenant records. Do not import unrelated company, employee or partner relationships.
 
-Move existing foundation code into Core incrementally, preserving behavior. Update namespaces, registration, discovery, migration paths, and test discovery together, and run relevant regression tests after each move. Establish authentication in its final module location before optional module activation work.
+Reconstruct Core in small, verified pairs on the new foundation. Preserve observable behavior and existing data through supported upgrades. Keep the original implementation available separately as a reference. Complete authentication and access management before optional module activation.
 
 ---
 
@@ -795,6 +797,8 @@ Modules should expose stable APIs/services when another module needs their funct
 
 # 20. Permissions
 
+Phase 3 uses application-owned roles and permissions in each owning database. Explicit checks require local panel access and the requested capability, including direct actions. Keep grants uncached unless measured need justifies a separate design. Preserve historic assignments, prevent self-escalation and serialize changes so that a usable administrator remains. Module availability is an additional requirement in Phase 4.
+
 Core owns the authorization infrastructure. Module availability and user permission are separate checks: activation never grants every tenant user access.
 
 Business modules register their own permissions.
@@ -858,27 +862,27 @@ The platform database contains global/platform-level information.
 
 Each tenant has its own tenant database containing tenant-specific application and business data.
 
-Module location does not determine database ownership. Preserve the shared User model's active-connection behavior while keeping central accounts, tenant users, and their authentication contexts separate. Restrict platform management routes to the platform domain and authorized platform administrators.
+Module location does not determine database ownership. Keep the default connection central. Pass the verified scope and its connection into business operations, including user queries. Restrict platform management routes to the platform domain and authorized platform administrators.
 
 ## Database-scoped user identities and references
 
-Core Security owns one connection-neutral Eloquent `User` model. The platform database and each tenant database own separate `users` tables and records. Central migrations manage the platform table, and tenant migrations manage the table in each tenant database.
+Core Security owns a shared user representation. Bind any Eloquent user lookup or write explicitly to its owning database. The platform database and each tenant database own separate `users` tables and records managed by their respective migration paths.
 
 Resolve the platform or tenant context before looking up or authorizing a user. Platform authentication resolves users centrally, and tenant authentication resolves users in the active tenant database. Matching IDs or emails across databases never establish shared identity or access.
 
-Authorized administrators can suspend and restore accounts in their own scope. Suspension preserves user records and their references while revoking access in that scope. Restoration requires a fresh sign-in, and suspension must preserve at least one usable administrator. Authorized operators can recover credentials for an explicitly selected account in its own scope. Recovery revokes existing sessions and remember-me credentials while preserving roles, account suspension, tenant ownership, and tenant-wide holds. See the [Core implementation and verification plan](features/step-2-core-foundation-and-access-management/implementation.md#step-65--suspend-and-restore-local-user-access).
+Authorized administrators can suspend and restore accounts in their own scope. Suspension preserves user records and their references while revoking access in that scope. Restoration requires a fresh sign-in, and suspension must preserve at least one usable administrator. Authorized operators can recover credentials for an explicitly selected account in its own scope. Recovery revokes existing sessions and remember-me credentials while preserving roles, account suspension, tenant ownership, and tenant-wide holds. See the [Core implementation and verification plan](features/step-3-simplified-architecture-and-core-reconstruction/implementation.md#318--account-lifecycle).
 
 Enforce direct business-record references to users with ordinary foreign keys within the owning database. For example, a tenant invoice's `created_by_user_id` references that tenant's `users.id`. Resolve the actor in that context before assigning the reference. The same rule applies to platform records and platform users.
 
 ## Database Scaling Requirements
 
-Step 2 implements explicit placement of tenant databases across a configured set of PostgreSQL servers with stable identifiers. Persist the tenant’s assignment centrally and use it for provisioning, migrations, requests, commands, health checks, and queued jobs. Assign existing tenants to the current default server without moving their databases. Keep restricted tenant credentials separate from server administration credentials. Verify routing, isolation, retries, cleanup, failure handling without fallback, and worker context switching using two independent PostgreSQL instances with separate storage.
+Phase 3 reconstructs explicit placement of tenant databases across a configured set of PostgreSQL servers with stable identifiers. Persist the tenant’s assignment centrally and use it for provisioning, migrations, requests, commands, health checks, and queued jobs. Preserve recorded assignments. Backfill missing legacy placement only from a verified historical primary without moving databases. Reject ambiguous placement. Keep restricted tenant credentials separate from server administration credentials. Verify routing, isolation, retries, cleanup, failure handling without fallback, and worker context switching using two independent PostgreSQL instances with separate storage.
 
-Automatic balancing, failover, and relocation of existing tenants remain later work. Relocation requires its own design for data transfer, metadata, queued work, recovery, and isolation. Production provisioning must reuse Step 2’s server selection rather than introduce another routing mechanism.
+Automatic balancing, failover, and relocation of existing tenants remain later work. Relocation requires its own design for data transfer, metadata, queued work, recovery, and isolation. Production provisioning must reuse Phase 3’s server selection rather than introduce another routing mechanism.
 
-The completed local setup uses one PostgreSQL service. Separate databases provide isolation but do not demonstrate multi-server placement or relocation. Scaling one tenant's own database across servers is a separate design if needed.
+The rewrite starting commit uses one PostgreSQL service. Separate databases provide isolation but do not demonstrate multi-server placement or relocation. Scaling one tenant's own database across servers is a separate design if needed.
 
-Plan central database write-primary and read-only replica connections later, with deliberate routing, replication-lag handling, and reads that must immediately observe writes. Read replicas do not distribute writes. Central replicas and production operational readiness remain later work. Explicit multi-server placement is planned in Step 2; none of these capabilities is claimed as completed or imposed retroactively on tenant infrastructure.
+Plan central database write-primary and read-only replica connections later, with deliberate routing, replication-lag handling, and reads that must immediately observe writes. Read replicas do not distribute writes. Central replicas and production operational readiness remain later work. Explicit multi-server placement must be demonstrated again in Phase 3; none of these capabilities is claimed as completed or imposed retroactively on tenant infrastructure.
 
 ---
 
@@ -934,7 +938,7 @@ The exact division between platform-level and tenant-level module state must be 
 
 Add tables only when their features require them. During Core access management, create dedicated tenant authentication migrations for `users` and, if database-backed password reset is enabled, `password_reset_tokens`. Add roles, permissions, relationships, and settings with their features. Apply new migrations to both existing and new tenants; verify authentication and password-reset isolation when introduced.
 
-Do not copy central migrations wholesale. The default users migration also creates `sessions`; Redis sessions do not need that tenant table. Redis cache/locks and queue transport do not require tenant `cache`, `cache_locks`, or `jobs` tables. Under the current configuration, `failed_jobs` and `job_batches` remain central. Preserve existing platform migrations and their identities during later modularization.
+Do not copy central migrations wholesale. The default users migration also creates `sessions`; Redis sessions do not need that tenant table. Redis cache/locks and queue transport do not require tenant `cache`, `cache_locks`, or `jobs` tables. In the Phase 3 design, `failed_jobs` and `job_batches` remain central. Preserve existing platform migrations and their identities during supported upgrades.
 
 Revise tests that assert tenant users or permissions are absent when those features arrive, preserving the guarantee that only intended tenant migrations run.
 
@@ -954,7 +958,7 @@ tenant database connection
 tenant application data
 ```
 
-Tenant context switching must be explicit, reliable, and testable. Preserve database, session, cache, filesystem, and queue isolation throughout modularization.
+Derive context from verified inputs at the boundary. Resolve central placement for each tenant operation, explicitly pass restricted storage access and release resources on success and failure. Never switch the application-wide default. Preserve session, cache, filesystem and queue isolation even when reusing a process.
 
 ---
 
@@ -962,9 +966,9 @@ Tenant context switching must be explicit, reliable, and testable. Preserve data
 
 The customer experience should be fully automated. The platform records the tenant’s owner and initiating user as explicit references to platform accounts. In self-service, the initiating user is the owner. When an operator acts on behalf of another user, retain both identities. The owner’s tenant administrator account is a separate user record in the tenant database. For a new tenant it is the first local user. Existing tenants and accounts require explicit owner assignment and adoption. An authorized operator can transfer ownership to an explicitly designated platform owner and an eligible tenant-local administrator. Preserve the original creator and audit the change. Separate tenant-local role grants continue to follow local access policy.
 
-Core foundation delivers the reusable owner setup operation and its Artisan operator entry point. The operation composes server-aware provisioning, platform ownership, tenant-local account setup, and the local administrator grant. It supports resuming partial setup without changing the owner, server assignment, or existing credentials. Newly onboarded tenants begin under an onboarding hold. The owning flow clears it when the required setup is complete. See the [Core onboarding plan](features/step-2-core-foundation-and-access-management/implementation.md#step-63--establish-tenant-ownership-and-operator-onboarding).
+Core foundation delivers the reusable owner setup operation and its Artisan operator entry point. The operation composes server-aware provisioning, platform ownership, tenant-local account setup, and the local administrator grant. It supports resuming partial setup without changing the owner, server assignment, or existing credentials. Newly onboarded tenants begin under an onboarding hold. The owning flow clears it when the required setup is complete. See the [Core onboarding plan](features/step-3-simplified-architecture-and-core-reconstruction/implementation.md#317--tenant-ownership-and-onboarding).
 
-The automated customer flow is:
+The eventual customer flow combines Phases 5–8. Phase 3 supplies the operator workflow and reusable Core operations.
 
 ```text
 User
@@ -1000,9 +1004,9 @@ User redirected when tenant access is open
 
 No human intervention should be required for successful normal provisioning.
 
-Reuse Core’s server-aware provisioner and owner onboarding operation from authorized production Filament actions and background jobs. Keep the local/testing command for infrastructure fixtures. Milestone 4 handles execution scheduling, credential invitations, module initialization, and production readiness.
+Reuse Core’s server-aware provisioner and owner onboarding operation from authorized production Filament actions and background jobs. Keep the local/testing command for infrastructure fixtures. Phase 5 handles execution scheduling, credential invitations, module initialization, and production readiness.
 
-Preserve separate databases and restricted logins, pgvector, required migrations, safe repeated/concurrent attempts, and cleanup that preserves pre-existing resources. Add authorized production access, credential handling, status/failure reporting, controlled retries, initial tenant setup, and readiness checks before access. Reuse Stancl lifecycle mechanisms and jobs where they meet these requirements, and add coverage for production entry points.
+Preserve separate databases and restricted logins, pgvector, required migrations, safe repeated/concurrent attempts, and cleanup that preserves pre-existing resources. Add authorized production access, credential handling, status/failure reporting, controlled retries, initial tenant setup, and readiness checks before access. Reuse the explicit Core operations and test every production entry point.
 
 ---
 
@@ -1032,7 +1036,7 @@ The system must ensure:
 
 # 27. Provisioning Must Be Asynchronous
 
-Tenant provisioning should NOT be implemented as one huge synchronous HTTP request.
+In Phase 5, run automated provisioning outside the customer HTTP request. Phase 3 provides explicitly invoked operator commands and reusable operations.
 
 Preferred:
 
@@ -1047,15 +1051,15 @@ Create database
     ↓
 Run migrations
     ↓
-Initialize Core
+Initialize Core under the onboarding hold
     ↓
-Activate modules
+Verify platform ownership and first local administrator
     ↓
-Seed data
+Activate modules and seed required data
     ↓
-Create owner
+Prepare secure credential delivery and verify readiness
     ↓
-Mark READY
+Mark READY and clear only the onboarding hold
 ```
 
 Long-running work should use queues/background jobs.
@@ -1251,7 +1255,7 @@ This is NOT required to be fully implemented in the first milestone, but the ini
 
 # 35. Module Migrations
 
-Each package owns its database schema. Use separate `database/migrations/central/` and `database/migrations/tenant/` locations inside packages as needed. Establish and test this separation during Core foundation. Core status or a global installed flag alone must never cause both migration scopes to run on the same connection. When moving existing tenant migrations into Core, preserve migration identities and update Stancl paths, provisioning, migration commands, health checks, and tests together. The current local provisioning command explicitly uses `database/migrations/tenant`; changing Stancl configuration alone is insufficient. Apply new migrations to existing and newly provisioned tenants.
+Each package owns its database schema. Keep separate `database/migrations/central/` and `database/migrations/tenant/` directories. Phase 3 establishes one explicit eligibility decision for provisioning, maintenance, pending checks and recovery. Central setup must never discover tenant paths. In Phase 3 only Core tenant migrations are eligible in production. Phase 4 adds eligible optional paths and controlled activation setup. Cover both new tenants and supported legacy upgrades.
 
 Run central migrations only on the central connection. Run tenant migrations explicitly for the intended tenant on its assigned database server. Preserve migration filenames/identities when moving existing migrations so they are not executed again. Optional package migrations must obey tenant activation state, not Aureus’s application-wide installation state.
 
@@ -1434,7 +1438,7 @@ The system should preferably explain why an operation is rejected.
 
 # 41. Auditability
 
-Milestone 2 adds scoped audit history for Core security and onboarding operations. Store platform events centrally and tenant events in the owning tenant database. Record action, actor and scope, target, timestamp, and safe change details. Correlate related events across databases and prevent duplicate success events on retry. Exclude credentials and other secrets. Later modules reuse the writer for their own events.
+Phase 3 adds scoped audit history for Core security and onboarding operations. Store platform events centrally and tenant events in the owning tenant database. Record action, actor and scope, target, timestamp, and safe change details. Correlate related events across databases and prevent duplicate success events on retry. Exclude credentials and other secrets. Later modules reuse the writer for their own events.
 
 The system should be able to answer:
 
@@ -1463,7 +1467,7 @@ Core audits tenant access changes and reasons, owner onboarding and transfer, ac
 
 # 42. Events and Asynchronous Processing
 
-The architecture should use events where modules need loose coupling.
+Prefer ordinary calls for required operations, especially authorization, placement and audit writes. Consider events only for genuinely independent downstream effects. The following examples apply to later modules.
 
 Example:
 
@@ -1517,9 +1521,9 @@ Avoid turning the Core module into a giant business workflow engine unless a rea
 
 # 44. Filament Integration
 
-Filament is expected to be the primary administrative UI framework. Follow Aureus’s separation between a package service provider and a Filament plugin. Register platform and tenant administration explicitly according to panel, host, authentication context, and database; Aureus’s `admin` and `customer` identities are not substitutes for these boundaries. Keep the platform admin entry point. Core first establishes scoped authentication, then connects the platform and tenant panels to it. Local permission-based admission precedes user and role administration. Register panel contributions explicitly. Automated tenant onboarding and production provisioning actions follow in roadmap milestone 4 and reuse the shared provisioning service.
+Filament is expected to be the primary administrative UI framework. Follow Aureus’s separation between a package service provider and a Filament plugin. Register platform and tenant administration explicitly according to panel, host, authentication context, and database; Aureus’s `admin` and `customer` identities are not substitutes for these boundaries. Keep the platform admin entry point. Core first establishes scoped authentication, then connects the platform and tenant panels to it. Local permission-based admission precedes user and role administration. Register panel contributions explicitly. Automated tenant onboarding and production provisioning actions follow in Phase 5 and reuse the shared provisioning service.
 
-For interface localization, adopt Aureus ERP's structure: one `app.supported_locales` registry keyed by locale identifier with display/native names (`label`, `native`), optional `flag`, and explicit boolean `rtl`; environment-backed application default and translation fallback locales; package-owned `resources/lang/{locale}/` PHP catalogues with namespaced functional keys; and provider `->hasTranslations()` registration. Core owns the shared localization foundation, initially shipping Arabic and English while allowing more configured languages. Shared presentation derives direction from metadata. Follow Aureus's supported query `lang` → session `locale` → current-user `language` → default resolution, with registry-driven current-URL query links, ignored unsupported query values, and session-only persistence of query choices. A separate self-service profile operation saves the current user's supported preference and synchronizes the session when changed. Later scoped defaults apply after query/session/user preferences and before the application default. Preserve CrownFalcon's mandatory Core ownership, platform/tenant session boundaries, deployment-configuration validation, and request/worker locale restoration. Record content translation remains later Website/Blog scope. The [feature’s pinned Aureus research and adoption record](features/step-2-core-foundation-and-access-management/implementation.md#aureus-localization-research-and-adoption) explains the upstream implementation and CrownFalcon adaptations. The locale foundation is complete. Authenticated preference resolution, profile editing, and persisted scope defaults follow in the remaining Core work.
+For interface localization, adopt Aureus ERP's structure: one `app.supported_locales` registry keyed by locale identifier with display/native names (`label`, `native`), optional `flag`, and explicit boolean `rtl`; environment-backed application default and translation fallback locales; package-owned `resources/lang/{locale}/` PHP catalogues with namespaced functional keys; and explicit translation registration. Core owns the shared localization foundation, initially shipping Arabic and English while allowing more configured languages. Shared presentation derives direction from metadata. Follow Aureus's supported query `lang` → session `locale` → current-user `language` → default resolution, with registry-driven current-URL query links, ignored unsupported query values, and session-only persistence of query choices. A separate self-service profile operation saves the current user's supported preference and synchronizes the session when changed. Later scoped defaults apply after query/session/user preferences and before the application default. Preserve CrownFalcon's mandatory Core ownership, platform/tenant session boundaries, deployment-configuration validation, and request/worker locale restoration. Record content translation remains later Website/Blog scope. The [feature’s pinned Aureus research and adoption record](features/step-2-core-foundation-and-access-management/implementation.md#aureus-localization-research-and-adoption) explains the upstream implementation and CrownFalcon adaptations. Phase 3 section 3.13 restores localization and profile preferences. Section 3.20 implements the three scoped settings, administration display name, default locale and display timezone. A tenant never inherits platform customizations. Display formatting must preserve stored timestamps and scheduling semantics.
 
 Modules should be able to provide:
 
@@ -1630,20 +1634,21 @@ The first objective is to prove the architecture.
 
 Follow the [development roadmap](CrownFalcon%20Development%20Roadmap.md) for the authoritative feature sequence:
 
-1. Tenant infrastructure — completed; preserve its historical twelve-step plan and verification records.
-2. Core foundation and access management — Aureus-style package loading replacing Nwidart; one internally organized Core; separate central/tenant migration paths; incremental foundation moves; explicit multi-server tenant placement and dedicated tests; then platform/tenant access management preserving the shared User model.
-3. Tenant module management — extend Core’s existing package structure with optional discovery, dependency resolution, tenant-aware state/caches, activation/deactivation, migrations on the assigned server, and access enforcement. Do not introduce another package loader or mandatory foundation module.
-4. Automated tenant provisioning — reuse tested provisioning and add production entry points and readiness.
-5. Plans and subscriptions.
-6. Payments and billing.
-7. Customer onboarding.
-8. Website — adapt Aureus's `website` plugin.
-9. Blog — adapt Aureus's `blogs` plugin, preserving `Blog → Website`.
-10. BOS MVP validation and release preparation using the small Website/Blog pair.
+1. Tenant infrastructure — completed historical implementation.
+2. Core foundation and access management — archived through Step 58. Later steps are outstanding requirements.
+3. [Simplified architecture and Core reconstruction](features/step-3-simplified-architecture-and-core-reconstruction/implementation.md) — explicit tenancy, authorization and registration, historical behavior verification and remaining Core functionality.
+4. Tenant module management — dependency ordering, activation, deactivation, migration eligibility and tenant-aware execution checks.
+5. Automated tenant provisioning — production orchestration using the verified Core operations.
+6. Plans and subscriptions.
+7. Payments and billing.
+8. Customer onboarding.
+9. Website — adapt Aureus’s `website` plugin.
+10. Blog — adapt Aureus’s `blogs` plugin, preserving Blog → Website.
+11. BOS MVP validation and release preparation with Website and Blog.
 
 Broader domain modules, including the previously proposed ERP sequence, are deferred to separately selected and scoped work after BOS validation. They are not additional prerequisites for this MVP.
 
-Each Core phase must produce a verified result before the next: Core loads without optional activation and migration scopes remain separate; moved functionality preserves behavior; tenants route correctly across two database servers; accounts and access rules respect panel, host, and database boundaries. Module management must test dependency order, safe repeated activation, missing/circular dependencies, blocked prerequisite deactivation, tenant-specific availability, and permissions separately from activation.
+Verify Core availability without optional activation, separate migration scopes, reconstructed behavior, correct placement on two servers and access boundaries across panels, hosts and databases before Phase 4. Module management must test dependency order, safe repeated activation, missing/circular dependencies, blocked prerequisite deactivation, tenant-specific availability, and permissions separately from activation.
 
 Use small implementation/testing pairs as defined by the shared workflow. Generate one requested file at a time; review the implementation and immediate checks before its testing output, then complete testing review before another implementation. These milestones describe future work except where explicitly recorded complete; updating documentation does not implement them or start a new active feature.
 
@@ -1739,7 +1744,7 @@ Provisioning, activation, and background workflows should be designed for failur
 
 ## Principle 11 — Avoid premature abstraction
 
-Do not build a runtime marketplace, package downloader, automatic balancing, or sophisticated plugin ecosystem before the core use case requires it. The agreed Composer package setup and explicit multi-server tenant placement remain Step 2 requirements.
+Do not build a runtime marketplace, package downloader, automatic balancing, or sophisticated plugin ecosystem before the core use case requires it. Use explicit package registration and verify multi-server placement in Phase 3.
 
 ## Principle 12 — Build vertical slices
 
@@ -1783,7 +1788,7 @@ The entire architecture can be understood as four runtime layers. These describe
 
 When an LLM is asked to implement this project:
 
-1. Do not redesign the architecture unnecessarily.
+1. Follow the [Phase 3 design rules](features/step-3-simplified-architecture-and-core-reconstruction/README.md#design-rules). Reuse the historical capabilities through explicit operations and avoid additional redesign without approval.
 2. Respect the hybrid platform/tenant database model.
 3. Do not introduce Composer-based runtime module installation unless explicitly requested.
 4. Treat module activation as the primary module lifecycle operation.
@@ -1807,7 +1812,7 @@ When an LLM is asked to implement this project:
 22. Keep application functionality and tests with their owning modules; preserve all isolation boundaries during incremental moves.
 23. Follow the shared workflow: separate implementation and testing outputs, immediate existing checks, then focused test creation and review before another implementation.
 24. Use Pest browser testing where browser behavior requires it and the project supports it; keep tests focused on single behaviors.
-25. Preserve the completed tenant-infrastructure folder as history. Use updated shared documents for future requirements and workflow.
+25. Preserve Phase 1 and Phase 2 documentation and guides as history. Use updated shared documents for future requirements and workflow.
 
 ---
 
@@ -1834,11 +1839,11 @@ These are expected future concerns but are NOT first-milestone requirements:
 - advanced audit logs
 - observability
 - distributed queues
-- automatic tenant database balancing, failover, and safe relocation (explicit multi-server placement is part of Step 2)
+- automatic tenant database balancing, failover, and safe relocation (explicit multi-server placement is part of Phase 3)
 - central write-primary/read-replica routing and consistency
 - large-scale tenant management
 
-Plan these capabilities in small production-focused steps. Explicit tenant database distribution and its dedicated tests belong to Step 2. Advanced scaling and production operational verification remain later work, separate from completed local infrastructure. Other future concerns should not expand the first business module pair unnecessarily.
+Plan these capabilities in small production-focused steps. Explicit tenant database distribution and its dedicated tests belong to Phase 3. Advanced scaling and production operational verification remain later work, separate from completed local infrastructure. Other future concerns should not expand the first business module pair unnecessarily.
 
 ---
 
@@ -1877,7 +1882,7 @@ Dependencies activated first
         ↓
 Migrations/setup executed
         ↓
-Module registered
+Tenant setup verified
         ↓
 Module marked active
 ```
@@ -1920,9 +1925,9 @@ Modules automatically activated
 Platform immediately usable
 ```
 
-Tenant infrastructure is complete. The next technical sequence is:
+After the historical Phase 1 and Phase 2 work, the next technical sequence is:
 
-> **Establish mandatory Core and its module structure, move foundation behavior incrementally, and implement access management in Core. Then build tenant-specific optional module management.**
+> **Reconstruct and complete mandatory Core under Phase 3’s explicit architecture. Verify behavioral compatibility and developer maintainability before Phase 4 tenant module management.**
 
 Production provisioning, subscriptions, billing, and onboarding follow the roadmap. The small domain pair used to validate the BOS is:
 
