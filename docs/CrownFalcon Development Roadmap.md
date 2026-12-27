@@ -2,7 +2,15 @@
 
 CrownFalcon builds a Business Operating System (BOS). A mandatory Core provides the platform for tenant-specific modules. Website and Blog validate the first dependency chain. Broader business domains follow BOS validation.
 
-Read [Current feature](CURRENT_FEATURE.md) first. **Phase** and **roadmap step** refer to the same milestone. Numbered implementation and testing steps belong to a single feature folder. For example, Phase 2 Step 59 describes the old audit proposal. Phase 3 Step 59 reviews reconstruction. Audit work in Phase 3 begins at Step 61.
+Read [Current feature](CURRENT_FEATURE.md) first. The older “Step” headings on this roadmap denote phases. Step numbers are local to their phase. For example, Phase 2 Step 59 describes the old audit proposal. Phase 3 Step 30 reviews reconstruction. Audit work in Phase 3 begins at Step 31.
+
+## Development rules
+
+Follow the [approved decisions](features/step-3-simplified-architecture-and-core-reconstruction/decisions.md) over conflicting older guidance. Plan phases here, sections in the feature README, and steps and just-in-time checkpoints in its implementation plan. Use one discussion per phase, section, step and checkpoint. Plan and implement batches in the checkpoint conversation. Each parent reviews and accepts its children.
+
+After handoff, use one development branch. Follow [Decision 01](features/step-3-simplified-architecture-and-core-reconstruction/decisions.md#4-single-branch-development-and-git-ownership) for checkpoint baselines, developer-confirmed staging, one authorized commit per accepted step and annotated tags for accepted sections and phases.
+
+Apply [Decision 02](features/step-3-simplified-architecture-and-core-reconstruction/decisions.md#02--aureus-erp--mandatory-architectural-reference) throughout development. Study Aureus ERP source and documentation before design or implementation. Favor compatible plugin structure and terminology while preserving simple, explicit operations, isolation and security. Explain deviations and assess portability in review.
 
 ## Approved sequence
 
@@ -34,20 +42,20 @@ References inside archived materials use the old numbering. Old milestones 3–1
 
 Rebuild the foundation from `7be1278` in a separate checkout. The developer manually copies both complete reference trees, including the new plan, as described in the [handoff checklist](features/step-3-simplified-architecture-and-core-reconstruction/README.md#before-step-01). The original branch remains the reference through Phase 2 Step 58. No runtime switch between two Core packages is required.
 
-Keep Laravel, Filament, Livewire, Tailwind, PostgreSQL, Pest and Boost. Retain Redis for justified uses. Remove Stancl Tenancy, Spatie Laravel Permission and Nwidart. Prefer straightforward PHP operations, direct authorization, explicit database and transaction ownership, visible side effects and minimal mutable global state. The default connection stays central. The developer must be able to trace, diagnose and change critical operations independently.
+Keep Laravel, Filament, Livewire, Tailwind, PostgreSQL, Pest and Boost. Retain Redis for justified uses. Remove Stancl Tenancy, Spatie Laravel Permission and Nwidart. Prefer straightforward PHP operations, direct authorization, explicit database and transaction ownership, visible side effects and business logic independent of global state. Pass verified scope, actor and storage explicitly. The default connection stays central. The developer must be able to trace, diagnose and change critical operations independently.
 
-The [detailed plan](features/step-3-simplified-architecture-and-core-reconstruction/implementation.md) contains 48 consecutive implementation/testing pairs. Follow the [workflow](my%20ai%20assisted%20workflow.md) one requested output at a time. The [section index](features/step-3-simplified-architecture-and-core-reconstruction/README.md#plan) maps the approved 21 sections to local steps.
+The [detailed plan](features/step-3-simplified-architecture-and-core-reconstruction/implementation.md) contains 48 implementation steps. The assistant adds focused batch tests, broader checkpoint coverage and a final step audit. The developer reviews implementation without reviewing tests. Follow the [workflow](my%20ai%20assisted%20workflow.md) one confirmed batch at a time. The [section index](features/step-3-simplified-architecture-and-core-reconstruction/README.md#plan) maps the approved 21 sections to local steps.
 
 | Sections | Local steps | Required outcome |
 | --- | --- | --- |
-| 3.1–3.3 | 01–12 | Verify the baseline, remove unwanted integrations, restore disposable two-server testing and register mandatory Core explicitly. |
-| 3.4–3.6 | 13–24 | Own central placement, restricted database connections, safe concurrent provisioning, retries, cleanup and maintenance. |
-| 3.7–3.9 | 25–38 | Resolve verified hosts and isolate HTTP requests, sessions, cache, locks, private files, jobs, reused workers and scheduled invocations. |
-| 3.10–3.13 | 39–58 | Rebuild scoped accounts, panels, Livewire, direct role and permission decisions, administrator bootstrap and localization. |
-| 3.14 | 59–60 | **Reconstruction checkpoint.** Demonstrate historical behavior, compare performance and complete a developer-led debugging review before introducing new capabilities. |
-| 3.15–3.18 | 61–80 | Implement the outstanding audit, tenant holds, owner onboarding, suspension, credential recovery and ownership transfer requirements. |
-| 3.19–3.20 | 81–90 | Deliver authorized platform and tenant administration, role management and the three scoped settings. |
-| 3.21 | 91–96 | Verify fresh setup, legacy upgrades, complete journeys, recovery and independent maintainability. |
+| 3.1–3.3 | 01–06 | Verify the baseline, remove unwanted integrations, restore disposable two-server testing and register mandatory Core explicitly. |
+| 3.4–3.6 | 07–12 | Own central placement, restricted database connections, safe concurrent provisioning, retries, cleanup and maintenance. |
+| 3.7–3.9 | 13–19 | Resolve verified hosts and isolate HTTP requests, sessions, cache, locks, private files, jobs, reused workers and scheduled invocations. |
+| 3.10–3.13 | 20–29 | Rebuild scoped accounts, panels, Livewire, direct role and permission decisions, administrator bootstrap and localization. |
+| 3.14 | 30 | **Reconstruction checkpoint.** Demonstrate historical behavior, compare performance and complete a developer-led debugging review before introducing new capabilities. |
+| 3.15–3.18 | 31–40 | Implement the outstanding audit, tenant holds, owner onboarding, suspension, credential recovery and ownership transfer requirements. |
+| 3.19–3.20 | 41–45 | Deliver authorized platform and tenant administration, role management and the three scoped settings. |
+| 3.21 | 46–48 | Verify fresh setup, legacy upgrades, complete journeys, recovery and independent maintainability. |
 
 ### Required High-Value Integration Checks
 
@@ -68,12 +76,12 @@ Use explicit placement. Automatic capacity balancing, relocation, failover, cent
 
 When Website, Blog, or a later module introduces its first direct business-record reference to a user, verify both actor resolution in the owning database and foreign-key enforcement against that database’s `users.id`. Include a matching-ID case across contexts. See the [database-scoped user rules](Business%20Operating%20System%20Spec.md#database-scoped-user-identities-and-references).
 
-Phase 4 must plan explicit implementation/testing pairs for the following before optional modules can execute:
+Phase 4 must plan explicit steps with integrated test coverage for the following before optional modules can execute:
 
-- Apply current-tenant availability checks at routes, commands, direct panel/resource actions, and listener/observer side effects. Keep deployed registration stable and separate availability from user permissions. No provider-boot decision may freeze one tenant's activation state into cached routes or a reused worker.
+- Check availability for the explicitly verified tenant at routes, commands, direct panel/resource actions, and listener/observer side effects. Keep deployed registration stable and separate availability from user permissions. No provider-boot decision may freeze one tenant's activation state into cached routes or a reused worker.
 - Extend the shared migration resolver with active plugins and dependency ordering. Activation uses an explicit setup scope for the new plugin and dependencies; seeders and setup hooks run deliberately on the intended database/server, never automatically during provider boot. Central migrations remain deployment-scoped.
-- Define queued and in-flight job behavior when a module is deactivated, including execution-time checks, retry/cancellation policy, tenant identity, and context restoration. Specify what happens to work already running; do not assume a dispatch-time check is sufficient.
-- Define scheduled work as explicitly central or tenant-scoped. Select eligible tenants, recheck availability at execution, define overlap and retry behavior, and restore context after each success/failure. No unified tenant-aware scheduling mechanism is assumed from the Aureus loader.
+- Define queued and in-flight job behavior when a module is deactivated, including execution-time checks, retry/cancellation policy, verified tenant identity and resource cleanup. Specify what happens to work already running; do not assume a dispatch-time check is sufficient.
+- Define scheduled work as explicitly central or tenant-scoped. Select eligible tenants, recheck availability at execution, define overlap and retry behavior, and release owned resources and restore unavoidable framework state after each success or failure. No unified tenant-aware scheduling mechanism is assumed from the Aureus loader.
 - Scope state caches to tenants and invalidate them after lifecycle changes. Verify tenant A enabled / tenant B disabled with cached routes and reused workers, including direct actions, queued work, scheduled execution, migrations, and failure recovery.
 
 Do not build a universal resource scanner. Views, translations, components, assets, bindings, listeners, and observers use standard provider/package hooks; specialized contribution registries require a concrete consumer. Module settings and permission catalogues remain package-owned, with runtime availability and authorization applied to their consumers.

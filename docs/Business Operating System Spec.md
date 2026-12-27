@@ -2,7 +2,7 @@
 
 ## 0. Document Purpose
 
-This document is the **Single Source of Truth (SSOT)** for **CrownFalcon**, a Laravel-based Business Operating System (BOS).
+This specification defines the product requirements for **CrownFalcon**, a Laravel-based Business Operating System (BOS).
 
 It is intended to be consumed by an LLM acting as:
 
@@ -13,13 +13,13 @@ It is intended to be consumed by an LLM acting as:
 - implementation planner
 - technical instructor
 
-An LLM receiving this specification MUST treat the architectural decisions explicitly marked as **DECIDED** as constraints unless the user explicitly asks to reconsider them.
+Treat **DECIDED** requirements as constraints. The [approved decisions](features/step-3-simplified-architecture-and-core-reconstruction/decisions.md) supersede conflicting older guidance throughout development. Raise unresolved ambiguities before dependent work.
 
 The system is intended to evolve into a reusable, modular, multi-tenant SaaS platform capable of hosting multiple business-management capabilities.
 
 The product being built is the **Business Operating System**. After its platform foundation, use small **Website and Blog** modules adapted from Aureus ERP's `website` and `blogs` plugins to validate it, preserving **Blog → Website**. Broader domain modules are later work, outside the BOS MVP. The BOS remains business-domain-agnostic.
 
-This specification describes intended behavior and architecture. [Phase 1](features/step-1-tenant-infrastructure/README.md) is complete on the historical implementation. [Phase 2](features/step-2-core-foundation-and-access-management/README.md) stopped after Step 58. [Phase 3](features/step-3-simplified-architecture-and-core-reconstruction/README.md) reconstructs those behaviors from `7be1278` and completes the outstanding Core requirements. See [Current feature](CURRENT_FEATURE.md) for status, the [roadmap](CrownFalcon%20Development%20Roadmap.md) for order and the [workflow](my%20ai%20assisted%20workflow.md) for separate implementation and testing outputs.
+This specification describes intended behavior and architecture. [Phase 1](features/step-1-tenant-infrastructure/README.md) is complete on the historical implementation. [Phase 2](features/step-2-core-foundation-and-access-management/README.md) stopped after Step 58. [Phase 3](features/step-3-simplified-architecture-and-core-reconstruction/README.md) reconstructs those behaviors from `7be1278` and completes the outstanding Core requirements. See [Current feature](CURRENT_FEATURE.md) for status, the [roadmap](CrownFalcon%20Development%20Roadmap.md) for order and the [workflow](my%20ai%20assisted%20workflow.md) for assistant-owned testing within each step.
 
 ---
 
@@ -132,9 +132,15 @@ Phase 3 retains PHP, Laravel, Filament, Livewire, Tailwind CSS, PostgreSQL, Pest
 
 Follow the [explicit design rules](features/step-3-simplified-architecture-and-core-reconstruction/README.md#design-rules). Write ordinary PHP methods with visible dependencies and side effects. Resolve a trusted scope before selecting storage, pass the connection and identity explicitly, and check authorization before mutation. Keep transaction boundaries and cleanup visible. Avoid implicit tenant switching, package method overrides for business logic, hidden listeners and unnecessary abstractions. New dependencies require an explicit justification and approval. A solo developer must be able to trace and debug each critical operation independently.
 
+**Simplicity is the primary design rule.** Choose the smallest implementation that preserves the required behavior, safety and isolation. Use clear names and direct calls. Inject stable collaborators. At the entry point verify the inputs required for that operation, such as actor identity, scope and storage. Pass them explicitly and recheck local authority before protected effects. Business rules must not read global state, resolve the current tenant or actor through helpers, look up services in the container or depend on process defaults. Keep unavoidable framework state at the boundary and restore it on success and failure.
+
+For example, a user ID of 7 can exist in two databases. An operation receives the verified scope, owning connection and actor identity. It checks the actor locally before writing. The previous request’s user, database or cached permissions cannot determine the outcome.
+
 ## 3.2 Aureus ERP Reference
 
-Aureus ERP is the primary architectural inspiration. Consult its [source repository](https://github.com/aureuserp/aureuserp) and [documentation repository](https://github.com/aureuserp/dev-docs) before designing relevant features; adapt established implementations where they fit. Record source references and explain material differences for CrownFalcon's mandatory Core and tenant-specific operation.
+Aureus ERP is the mandatory primary architectural and business-domain reference. Apply [Decision 02](features/step-3-simplified-architecture-and-core-reconstruction/decisions.md#02--aureus-erp--mandatory-architectural-reference) before design or implementation, including configuration, infrastructure, tests, integrations, refactoring and fixes. Inspect relevant [source](https://github.com/aureuserp/aureuserp) and [developer documentation](https://github.com/aureuserp/dev-docs). Reuse verified research while applicable. Report absent equivalents or unavailable evidence accurately.
+
+Keep compatible package structure, names, terminology and workflows familiar. Explain the classification, adaptations and effect on future plugin portability in the discussion. When approaches meet the same requirements equally well, prefer the one that is easier to adapt from Aureus. Avoid speculative compatibility layers. Check versions, licensing and database ownership before reuse.
 
 The selected first pair comes from Aureus's Website (`website`) and Blog (`blogs`) plugins. Its [Blog provider](https://github.com/aureuserp/aureuserp/blob/master/plugins/webkul/blogs/src/BlogServiceProvider.php) declares Website as a dependency, and its [provider documentation](https://devdocs.aureuserp.com/master/plugins/service-provider.html) explains dependency-first installation and blocked removal. CrownFalcon adapts these as tenant-activated modules; application-wide plugin installation alone is insufficient.
 
@@ -574,7 +580,7 @@ Blog → Core
 
 The arrows mean “depends on.” Website can operate without Blog. Core remains available before optional activation and cannot depend on either business module.
 
-Every business module should depend on Core, either explicitly or implicitly.
+Every business module must declare its dependency on Core explicitly.
 
 ---
 
@@ -609,7 +615,7 @@ All application functionality belongs to an owning module. Docker/Nginx, shared 
 
 Use Aureus as a reference for organization. Keep separate central and tenant records. Do not import unrelated company, employee or partner relationships.
 
-Reconstruct Core in small, verified pairs on the new foundation. Preserve observable behavior and existing data through supported upgrades. Keep the original implementation available separately as a reference. Complete authentication and access management before optional module activation.
+Reconstruct Core in small, verified steps on the new foundation. Preserve observable behavior and existing data through supported upgrades. Keep the original implementation available separately as a reference. Complete authentication and access management before optional module activation.
 
 ---
 
@@ -697,7 +703,7 @@ Module
 └── Extension points
 ```
 
-The exact PHP interfaces/classes are not predetermined.
+These are possible responsibilities. Introduce a concrete interface, class or extension point only when required by an actual consumer.
 
 The implementation should be designed so every module behaves consistently.
 
@@ -876,7 +882,7 @@ Enforce direct business-record references to users with ordinary foreign keys wi
 
 ## Database Scaling Requirements
 
-Phase 3 reconstructs explicit placement of tenant databases across a configured set of PostgreSQL servers with stable identifiers. Persist the tenant’s assignment centrally and use it for provisioning, migrations, requests, commands, health checks, and queued jobs. Preserve recorded assignments. Backfill missing legacy placement only from a verified historical primary without moving databases. Reject ambiguous placement. Keep restricted tenant credentials separate from server administration credentials. Verify routing, isolation, retries, cleanup, failure handling without fallback, and worker context switching using two independent PostgreSQL instances with separate storage.
+Phase 3 reconstructs explicit placement of tenant databases across a configured set of PostgreSQL servers with stable identifiers. Persist the tenant’s assignment centrally and use it for provisioning, migrations, requests, commands, health checks, and queued jobs. Preserve recorded assignments. Backfill missing legacy placement only from a verified historical primary without moving databases. Reject ambiguous placement. Keep restricted tenant credentials separate from server administration credentials. Verify routing, isolation, retries, cleanup, failure handling without fallback, and successive jobs for different tenants in one worker using two independent PostgreSQL instances with separate storage.
 
 Automatic balancing, failover, and relocation of existing tenants remain later work. Relocation requires its own design for data transfer, metadata, queued work, recovery, and isolation. Production provisioning must reuse Phase 3’s server selection rather than introduce another routing mechanism.
 
@@ -948,12 +954,12 @@ Revise tests that assert tenant users or permissions are absent when those featu
 
 A tenant must never be able to access another tenant's database or business data through normal application execution.
 
-Tenant context must determine:
+The operation receives a verified tenant identity and its restricted connection.
 
 ```text
-current tenant
+verified tenant identity and central placement
     ↓
-tenant database connection
+restricted connection for that tenant
     ↓
 tenant application data
 ```
@@ -1030,7 +1036,7 @@ The system must ensure:
 - valid hostname format
 - reserved-name protection
 - safe tenant lookup
-- correct tenant context initialization
+- explicit verification of tenant identity and database placement
 
 ---
 
@@ -1321,14 +1327,12 @@ The initial implementation may simplify this representation, but the conceptual 
 
 # 37. Module Manager
 
-The Module Manager is an internal Core responsibility. It is not an independently mandatory package. Aureus’s global installed-state flags and static lookups keyed only by plugin name must be adapted to tenant-aware availability and state; clear or scope in-memory state across tenant changes and reused workers.
+Module management is a Core responsibility introduced in Phase 4. Keep deployed registration stable. Check availability for the verified tenant at execution time using explicit inputs. Do not depend on process-wide installation flags, static lookups or a global current tenant. Scope any justified cache by tenant and invalidate it on lifecycle changes.
 
 Responsibilities:
 
 ```text
-Module discovery
-Module metadata
-Module registry
+Explicit registration of deployed module metadata
 Module dependency resolution
 Dependency validation
 Activation
@@ -1336,7 +1340,6 @@ Deactivation
 Lifecycle execution
 Module state
 Module migration coordination
-Module registration
 ```
 
 It should NOT own:
@@ -1353,7 +1356,7 @@ Those belong to their respective systems/modules.
 
 # 38. Dependency Resolver
 
-The Dependency Resolver should be a separate component from the Module Manager.
+In Phase 4 keep dependency resolution independently testable. Pass declared dependencies and applicable state explicitly. The following names describe responsibilities and do not require one class per item.
 
 Conceptually:
 
@@ -1650,7 +1653,7 @@ Broader domain modules, including the previously proposed ERP sequence, are defe
 
 Verify Core availability without optional activation, separate migration scopes, reconstructed behavior, correct placement on two servers and access boundaries across panels, hosts and databases before Phase 4. Module management must test dependency order, safe repeated activation, missing/circular dependencies, blocked prerequisite deactivation, tenant-specific availability, and permissions separately from activation.
 
-Use small implementation/testing pairs as defined by the shared workflow. Generate one requested file at a time; review the implementation and immediate checks before its testing output, then complete testing review before another implementation. These milestones describe future work except where explicitly recorded complete; updating documentation does not implement them or start a new active feature.
+Follow the [shared workflow](my%20ai%20assisted%20workflow.md). Implement directly in developer-confirmed batches within each assigned checkpoint. Review and commit each accepted step with explicit authorization. The assistant writes, executes and reviews focused batch tests and broader checkpoint tests, then closes every step coverage gap before acceptance. Generate standalone guides only on request. These milestones describe future work except where explicitly recorded complete.
 
 ---
 
@@ -1730,9 +1733,9 @@ The first architecture does not download module source code per tenant.
 
 Each tenant has its own tenant database.
 
-## Principle 8 — Platform data is global
+## Principle 8 — Platform data belongs to the platform
 
-Account, billing, tenant provisioning, and global platform information belongs in the platform database.
+Store platform accounts, billing, tenant provisioning and platform-wide information in the platform database. Access these records through explicit operations. Platform-wide ownership never implies global runtime state.
 
 ## Principle 9 — Provisioning is automated
 
@@ -1807,10 +1810,10 @@ When an LLM is asked to implement this project:
 17. Explain architectural decisions before implementing complex infrastructure.
 18. When changing an existing subsystem, preserve unrelated behavior.
 19. Prefer incremental implementation over creating the entire system at once.
-20. Treat this specification as the architectural baseline, but explicitly identify conflicts or ambiguities rather than silently inventing requirements.
-21. Research relevant Aureus ERP source and documentation before feature design; preserve Blog → Website as the first business pair.
+20. Apply the approved decisions first when older guidance conflicts. Flag unresolved issues. Reject hidden dependencies on global state and unnecessary abstractions.
+21. Apply Decision 02 before design and implementation and during review. Preserve Blog → Website as the first business pair.
 22. Keep application functionality and tests with their owning modules; preserve all isolation boundaries during incremental moves.
-23. Follow the shared workflow: separate implementation and testing outputs, immediate existing checks, then focused test creation and review before another implementation.
+23. Follow Decision 01 for discussion scope, batch confirmation, Git ownership, independent review and integrated testing at batch, checkpoint and step level.
 24. Use Pest browser testing where browser behavior requires it and the project supports it; keep tests focused on single behaviors.
 25. Preserve Phase 1 and Phase 2 documentation and guides as history. Use updated shared documents for future requirements and workflow.
 

@@ -1,5 +1,11 @@
 # Contract-Based Method Documentation
 
+## Scope
+
+Follow the [approved decisions](features/step-3-simplified-architecture-and-core-reconstruction/decisions.md). The full documentation task below applies only when the developer requests method documentation. During implementation, use concise PHPDoc for meaningful contracts and put examples and execution walkthroughs in the batch reading guide. During independent review, explain contracts in the discussion without editing files.
+
+Document actual inputs and side effects. Identify where trusted scope, actor and storage come from when relevant. Flag hidden dependencies on global state for correction. Adding a comment cannot make such a dependency explicit in the operation’s interface.
+
 ## Role and Objective
 
 You are a software engineer and technical writer responsible for documenting methods and functions directly in the source code.
