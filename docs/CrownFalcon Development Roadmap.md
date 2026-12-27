@@ -8,6 +8,8 @@ Read [Current feature](CURRENT_FEATURE.md) first. The older “Step” headings 
 
 Follow the [approved decisions](features/step-3-simplified-architecture-and-core-reconstruction/decisions.md) over conflicting older guidance. Plan phases here, sections in the feature README, and steps and just-in-time checkpoints in its implementation plan. Use one discussion per phase, section, step and checkpoint. Plan and implement batches in the checkpoint conversation. Each parent reviews and accepts its children.
 
+Organize future plans around small working capabilities in dependency order. Each section must end with a [developer trial](my%20ai%20assisted%20workflow.md#planning-around-working-capabilities) that can run using the work delivered so far.
+
 After handoff, use one development branch. Follow [Decision 01](features/step-3-simplified-architecture-and-core-reconstruction/decisions.md#4-single-branch-development-and-git-ownership) for checkpoint baselines, developer-confirmed staging, one authorized commit per accepted step and annotated tags for accepted sections and phases.
 
 Apply [Decision 02](features/step-3-simplified-architecture-and-core-reconstruction/decisions.md#02--aureus-erp--mandatory-architectural-reference) throughout development. Study Aureus ERP source and documentation before design or implementation. Favor compatible plugin structure and terminology while preserving simple, explicit operations, isolation and security. Explain deviations and assess portability in review.
@@ -46,18 +48,18 @@ The [Simplified Architecture Rules](Simplified%20Architecture%20Rules.md) govern
 
 Keep Laravel, Filament, Livewire, Tailwind, PostgreSQL, Pest and Boost. Retain Redis for justified uses. Remove Stancl Tenancy, Spatie Laravel Permission and Nwidart. Prefer straightforward PHP operations, direct authorization, explicit database and transaction ownership, visible side effects and business logic independent of global state. Pass verified scope, actor and storage explicitly. The default connection stays central. The developer must be able to trace, diagnose and change critical operations independently.
 
-The [detailed plan](features/step-3-simplified-architecture-and-core-reconstruction/implementation.md) contains 48 implementation steps. The assistant adds focused batch tests, broader checkpoint coverage and a final step audit. The developer reviews implementation without reviewing tests. Follow the [workflow](my%20ai%20assisted%20workflow.md) one confirmed batch at a time. The [section index](features/step-3-simplified-architecture-and-core-reconstruction/README.md#plan) maps the approved 21 sections to local steps.
+The [detailed plan](features/step-3-simplified-architecture-and-core-reconstruction/implementation.md) contains 48 implementation steps. Each section links to a hands-on trial from the section index. The assistant adds focused batch tests, broader checkpoint coverage and a final step audit. The developer reviews implementation without reviewing tests. Follow the [workflow](my%20ai%20assisted%20workflow.md) one confirmed batch at a time. The [section index](features/step-3-simplified-architecture-and-core-reconstruction/README.md#plan) maps the approved 21 sections to local steps.
 
-| Sections | Local steps | Required outcome |
-| --- | --- | --- |
-| 3.1–3.3 | 01–06 | Verify the baseline, remove unwanted integrations, restore disposable two-server testing and register mandatory Core explicitly. |
-| 3.4–3.6 | 07–12 | Own central placement, restricted database connections, safe concurrent provisioning, retries, cleanup and maintenance. |
-| 3.7–3.9 | 13–19 | Resolve verified hosts and isolate HTTP requests, sessions, cache, locks, private files, jobs, reused workers and scheduled invocations. |
-| 3.10–3.13 | 20–29 | Rebuild scoped accounts, panels, Livewire, direct role and permission decisions, administrator bootstrap and localization. |
-| 3.14 | 30 | **Reconstruction checkpoint.** Demonstrate historical behavior, compare performance and complete a developer-led debugging review before introducing new capabilities. |
-| 3.15–3.18 | 31–40 | Implement the outstanding audit, tenant holds, owner onboarding, suspension, credential recovery and ownership transfer requirements. |
-| 3.19–3.20 | 41–45 | Deliver authorized platform and tenant administration, role management and the three scoped settings. |
-| 3.21 | 46–48 | Verify fresh setup, legacy upgrades, complete journeys, recovery and independent maintainability. |
+| Milestone | Sections | Steps | What the developer can try |
+| --- | --- | --- | --- |
+| Run the application | 3.1–3.3 | 01–06 | Check the platform boundary, run two disposable servers and inspect mandatory Core registration. |
+| Create and visit tenants | 3.4–3.6 | 07–14 | Provision on either server, retry safely, visit separate workspaces and compare host-only sessions. |
+| Sign in and use the panels | 3.7–3.10 | 15–24 | Bootstrap local administrators, enter protected dashboards at Step 22 and switch languages. |
+| Complete infrastructure | 3.11–3.12 | 25–29 | Upgrade one tenant, isolate cache, locks and files, recover jobs and verify scheduled overlap protection. |
+| Accept reconstruction | 3.13 | 30 | Rehearse upgrades and outages, compare performance and independently diagnose a failure. Block new capabilities until acceptance. |
+| Operate Core | 3.14–3.17 | 31–39 | Reconcile audits, block access, onboard an owner through Artisan at Step 37, suspend accounts and recover credentials. |
+| Administer workspaces | 3.18–3.20 | 40–45 | Manage users and roles, transfer ownership to a prepared successor and compare the three scoped settings. |
+| Verify Core | 3.21 | 46–48 | Repeat fresh setup, supported legacy upgrades, complete journeys and operator recovery before Phase 4. |
 
 ### Required High-Value Integration Checks
 

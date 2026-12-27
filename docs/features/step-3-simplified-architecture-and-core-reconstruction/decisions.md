@@ -24,7 +24,9 @@ Read the target’s `AGENTS.md`, applicable `.ai/rules/`, relevant shared docume
 
 ### 2. Preserve the approved sequence
 
-Plan each level just in time. Preserve the approved phases, sections and numbered steps, including all 48 Phase 3 steps with integrated coverage. Avoid detailing future checkpoints and batches.
+Plan each level just in time. Follow the approved [Phase 3 sequence](README.md#plan) of 21 sections and 48 steps with integrated coverage. Establish authorization before protected panel access in Step 22, accept reconstruction at Step 30 before new capabilities and deliver user and role administration before ownership transfer in Step 43. Avoid detailing future checkpoints and batches.
+
+For Phase 3 and future plans, follow the [shared planning rules](../../my%20ai%20assisted%20workflow.md#planning-around-working-capabilities). Order steps by actual prerequisites and deliver usable outcomes regularly. Include one developer trial per section that works at that point in the sequence. Keep security, isolation, automated coverage and the developer’s independent walkthrough mandatory.
 
 ```text
 Phase discussion

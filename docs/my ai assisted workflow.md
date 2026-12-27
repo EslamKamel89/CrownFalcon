@@ -60,6 +60,18 @@ Keep approved numbering. Each parent discussion plans, coordinates, reviews and 
 | Main discussion for one step | Define checkpoints immediately before the step | Feature `implementation.md` when authorized |
 | Temporary conversation branch for one checkpoint | Divide it into batches immediately before implementation | Conversation only |
 
+### Planning around working capabilities
+
+Organize every new or revised phase plan around what the developer can try at regular intervals. Follow the [Phase 3 section index](features/step-3-simplified-architecture-and-core-reconstruction/README.md#plan) as an example. Choose the number of sections and steps to fit the work.
+
+1. Group related sections into milestones with a visible outcome. Start with the smallest safe working path, then add capabilities in the order their callers need them. Put prerequisites such as isolation and authorization before exposing the action. Delay unrelated infrastructure until it has a concrete use.
+2. Give each numbered step an outcome, immediate verification and required coverage. Check that the inputs, fixtures and entry points exist by that step. If a later integration needs a new consumer, name the later step and put the check in its required coverage. Preserve all acceptance gates.
+3. End each section in the implementation plan with a **Developer trial**. Link it from the section index alongside the step range. Specify the starting state, browser or terminal actions, expected result, one reproducible denial or failure, what should remain unchanged and what is still unavailable. Use a focused runnable example for internal work. Avoid temporary access bypasses, public diagnostics and speculative tools.
+4. At section handoff, supply verified commands or browser paths, safe fixtures and cleanup instructions. Distinguish observed results from proposed actions. The assistant owns test execution and review. The trial complements the independent debugging walkthrough required for every step.
+5. Before approving a plan or revision, trace the trials in order. Reconcile the roadmap, section index, tracker, detailed steps, coverage mapping and incoming references. Preserve historical numbering and evidence when updating forward references.
+
+### Shared checkout
+
 Use one shared development checkout and Git branch with linear history after handoff. Branch conversations only. Never create or switch Git branches without explicit instruction. Follow the [Git rules](features/step-3-simplified-architecture-and-core-reconstruction/decisions.md#4-single-branch-development-and-git-ownership).
 
 ## 5. Implement, review and advance

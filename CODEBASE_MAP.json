@@ -502,7 +502,7 @@
     "summary": "Method contract guidance for concise PHPDoc, reading guides and requested documentation work."
   },
   "docs/CrownFalcon Development Roadmap.md": {
-    "summary": "Approved phase sequence, development hierarchy and resource ownership boundaries."
+    "summary": "Approved phase sequence, hands-on milestones, development hierarchy and resource ownership boundaries."
   },
   "docs/CrownFalcon Workflow Skills.md": {
     "summary": "Numbered workflow skill commands, discussion roles, batch approval, testing, handoffs and rewrite transfer."
@@ -526,13 +526,13 @@
     "summary": "Historical Core steps, verification through Step 58 and outstanding requirements mapped into Phase 3."
   },
   "docs/features/step-3-simplified-architecture-and-core-reconstruction/README.md": {
-    "summary": "Phase 3 rewrite handoff, explicit architecture rules, section index and exclusions."
+    "summary": "Phase 3 rewrite handoff, architecture rules, section ranges, developer trial links and exclusions."
   },
   "docs/features/step-3-simplified-architecture-and-core-reconstruction/decisions.md": {
-    "summary": "Binding decisions on simplicity, explicit state, assistant-owned testing, discussion and Git ownership, and mandatory Aureus ERP research."
+    "summary": "Binding decisions on simplicity, explicit state, working capabilities, developer trials, testing, discussion and Git ownership, and Aureus ERP research."
   },
   "docs/features/step-3-simplified-architecture-and-core-reconstruction/implementation.md": {
-    "summary": "Phase 3 plan for 48 steps with integrated coverage, checkpoint planning, acceptance criteria and evidence tracker."
+    "summary": "Phase 3 plan with 21 developer trials, 48 steps, integrated coverage, checkpoint planning, acceptance criteria and evidence tracker."
   },
   "docs/features/tenant-infrastructure/README.md": {
     "summary": "Legacy tenant infrastructure overview."
@@ -541,7 +541,7 @@
     "summary": "Legacy tenant infrastructure implementation and verification plan."
   },
   "docs/my ai assisted workflow.md": {
-    "summary": "Checkpoint implementation, batch approval, integrated testing, independent review, optional guides and map maintenance."
+    "summary": "Planning by working capability, developer trials, checkpoint implementation, batch approval, testing, review, optional guides and map maintenance."
   },
   "package-lock.json": {
     "summary": "Locked frontend package versions."

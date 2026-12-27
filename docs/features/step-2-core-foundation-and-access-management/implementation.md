@@ -111,7 +111,7 @@ Temporary executable PHP checks use only the root `playground.php`, following th
 
 ## Order of remaining work
 
-Historical sequence only. The first item closed with Step 58. The remaining items are inputs to Phase 3 sections 3.15–3.21.
+Historical sequence only. The first item closed with Step 58. The remaining items are inputs to Phase 3 sections 3.14–3.21.
 
 1. **53–58:** Establish scoped permission storage, isolate permission state, then enforce policies and bootstrap local administrators.
 2. **59–62:** Establish scoped audit history, then build the tenant-wide access gate and audited operator holds.
@@ -1954,7 +1954,7 @@ The assistant observed **60 focused tests with 2,637 assertions** and **513 full
 
 **Type:** Implementation. **Prerequisite:** Step 58 verified.
 
-**Status:** Archived proposal. Audit work continues in Phase 3, section 3.15.
+**Status:** Archived proposal. Audit work continues in Phase 3, section 3.14.
 
 **Affected areas:** Core audit writer and separately scoped central and tenant audit migrations.
 

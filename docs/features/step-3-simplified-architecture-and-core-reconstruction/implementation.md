@@ -12,11 +12,13 @@ Sections 3.1–3.21 implement the approved roadmap in order. Phase 3 has **48 st
 
 Apply the [approved decisions](decisions.md) over older instructions. Each section discussion owns its numbered steps. Use a fresh main discussion for each step and one temporary conversation branch per checkpoint. All use the same development branch. Standalone guides are optional.
 
+- **Developer trials.** Each section ends with a short hands-on exercise. Start with the database-free boundary, then use only a guarded disposable project. A and B are test tenants on different servers. The assistant supplies the verified commands or browser paths, fixtures, expected results and cleanup with the section handoff. Until a UI exists, use the verified operation through its focused example. Never add public diagnostics or bypass authorization for a trial. These are planned exercises. Report observed results separately from instructions. Trials complement automated coverage and the required step walkthrough.
 - **Before the step.** Plan only its checkpoints here when authorized, after checking the current checkout and any required handoff inventories. Record each checkpoint’s objective, entry point, scope, acceptance checks and evidence. Assign one at a time with an index tree baseline. Plan batches only in the temporary discussion.
 - **Before design or implementation.** Apply [Decision 02](decisions.md#02--aureus-erp--mandatory-architectural-reference), including tests, infrastructure and corrections. Supply verified Aureus source and documentation references, choices and plugin portability impact. Report gaps and explain deviations. Choose the simplest explicit operation with no reliance on global state.
 - **After each batch.** The assistant simplifies the change, adds and runs focused tests, updates the map and relevant docs, then shows the non-test changes and a concise result. The developer reviews behavior and implementation. Confirmation permits staging the batch and its verified tests together. Apply the same process to corrections.
 - **At each checkpoint.** The assistant adds and runs broader integration, failure and regression tests across the batches. Hand off the original tree and evidence. The main discussion independently reviews all staged changes, including tests, plus remaining edits, callers and map.
-- **At each step.** The assistant owns test design, execution and review. Match every requirement, changed decision, failure path, immediate check and required coverage item below to evidence. Fill every test gap before acceptance. Include observable outcomes in the owning scope and unchanged state in other scopes. Never ask the developer to review tests. A missing or skipped required check blocks completion.
+- **At each step.** Verify the behavior available now. A later integration check belongs to the named consuming step and must pass there. Never defer a safety check needed by an exposed action.
+- **Coverage audit.** The assistant owns test design, execution and review. Match every requirement, changed decision, failure path, immediate check and required coverage item below to evidence. Fill every test gap before acceptance. Include observable outcomes in the owning scope and unchanged state in other scopes. Never ask the developer to review tests. A missing or skipped required check blocks completion.
 - **Verification.** Follow the [verification rules](../../my%20ai%20assisted%20workflow.md#7-verification-and-completion). Run the narrow suite, then the full applicable serial suite with zero skipped required cases. Include PHP lint and Pint for PHP changes, asset builds for UI work, whitespace and map validation. Report commands, outcomes, test and assertion counts, skipped checks, observed versus reported evidence and cleanup. Database, queue, cache, storage isolation and tenant checks require a uniquely named guarded disposable project. Before that exists, use database-free checks only.
 - **Review.** Apply the [Simplified Architecture Rules](../../Simplified%20Architecture%20Rules.md) to every guide and diff. Check PHPDoc, explicit dependencies, complexity limits and prior approvals. Reject unnecessary complexity even when all tests pass. Have the developer trace a realistic success and failure through callers, decisions, queries, writes, rollback and cleanup. Record where a failure would be diagnosed and a change made. Require the developer to confirm they can diagnose and modify the operation independently before closing the step. No fixed file count. New scope requires an approved step before it starts.
 - **Acceptance and history.** The section discussion accepts the step after all its checkpoints pass. With explicit authorization commit the accepted step once before the next step. The phase discussion accepts each section and the developer accepts the phase. Use an authorized annotated tag for each accepted section and phase. Follow the [Git rules](decisions.md#4-single-branch-development-and-git-ownership).
@@ -31,30 +33,30 @@ Apply the [approved decisions](decisions.md) over older instructions. Each secti
 | 03 | [Build a disposable test environment](#step-03--build-a-disposable-test-environment) | Not started | Pending |
 | 04 | [Add the second database server](#step-04--add-the-second-database-server) | Not started | Pending |
 | 05 | [Register mandatory Core](#step-05--register-mandatory-core) | Not started | Pending |
-| 06 | [Separate Core resources and migration scopes](#step-06--separate-core-resources-and-migration-scopes) | Not started | Pending |
+| 06 | [Establish explicit Core resources and migration ownership](#step-06--establish-explicit-core-resources-and-migration-ownership) | Not started | Pending |
 | 07 | [Define the central tenant registry](#step-07--define-the-central-tenant-registry) | Not started | Pending |
 | 08 | [Open and release explicit tenant connections](#step-08--open-and-release-explicit-tenant-connections) | Not started | Pending |
 | 09 | [Provision restricted database resources](#step-09--provision-restricted-database-resources) | Not started | Pending |
 | 10 | [Serialize registration and retries](#step-10--serialize-registration-and-retries) | Not started | Pending |
-| 11 | [Run explicit tenant migrations](#step-11--run-explicit-tenant-migrations) | Not started | Pending |
-| 12 | [Implement tenant maintenance commands](#step-12--implement-tenant-maintenance-commands) | Not started | Pending |
-| 13 | [Route verified hosts](#step-13--route-verified-hosts) | Not started | Pending |
-| 14 | [Bind requests to explicit storage](#step-14--bind-requests-to-explicit-storage) | Not started | Pending |
-| 15 | [Separate session ownership](#step-15--separate-session-ownership) | Not started | Pending |
-| 16 | [Scope cache entries and locks](#step-16--scope-cache-entries-and-locks) | Not started | Pending |
-| 17 | [Isolate private storage](#step-17--isolate-private-storage) | Not started | Pending |
-| 18 | [Define central and tenant job execution](#step-18--define-central-and-tenant-job-execution) | Not started | Pending |
-| 19 | [Handle retries and process reuse](#step-19--handle-retries-and-process-reuse) | Not started | Pending |
-| 20 | [Establish local user storage](#step-20--establish-local-user-storage) | Not started | Pending |
-| 21 | [Authenticate explicit local identities](#step-21--authenticate-explicit-local-identities) | Not started | Pending |
-| 22 | [Connect the two panels](#step-22--connect-the-two-panels) | Not started | Pending |
-| 23 | [Secure shared Livewire updates](#step-23--secure-shared-livewire-updates) | Not started | Pending |
-| 24 | [Store scoped grants and the Core catalogue](#step-24--store-scoped-grants-and-the-core-catalogue) | Not started | Pending |
-| 25 | [Enforce explicit decisions and panel admission](#step-25--enforce-explicit-decisions-and-panel-admission) | Not started | Pending |
-| 26 | [Serialize access mutations](#step-26--serialize-access-mutations) | Not started | Pending |
-| 27 | [Bootstrap a selected administrator](#step-27--bootstrap-a-selected-administrator) | Not started | Pending |
-| 28 | [Register supported locales and translations](#step-28--register-supported-locales-and-translations) | Not started | Pending |
-| 29 | [Resolve and save language preferences](#step-29--resolve-and-save-language-preferences) | Not started | Pending |
+| 11 | [Run tenant migrations and complete fixture provisioning](#step-11--run-tenant-migrations-and-complete-fixture-provisioning) | Not started | Pending |
+| 12 | [Route verified hosts](#step-12--route-verified-hosts) | Not started | Pending |
+| 13 | [Bind requests to explicit storage](#step-13--bind-requests-to-explicit-storage) | Not started | Pending |
+| 14 | [Separate session ownership](#step-14--separate-session-ownership) | Not started | Pending |
+| 15 | [Establish local users and controlled initial accounts](#step-15--establish-local-users-and-controlled-initial-accounts) | Not started | Pending |
+| 16 | [Authenticate explicit local identities](#step-16--authenticate-explicit-local-identities) | Not started | Pending |
+| 17 | [Store scoped roles, permissions and the Core catalogue](#step-17--store-scoped-roles-permissions-and-the-core-catalogue) | Not started | Pending |
+| 18 | [Implement direct authorization decisions](#step-18--implement-direct-authorization-decisions) | Not started | Pending |
+| 19 | [Serialize access changes and protect administrators](#step-19--serialize-access-changes-and-protect-administrators) | Not started | Pending |
+| 20 | [Bootstrap a selected administrator](#step-20--bootstrap-a-selected-administrator) | Not started | Pending |
+| 21 | [Register the platform and tenant panels](#step-21--register-the-platform-and-tenant-panels) | Not started | Pending |
+| 22 | [Secure Livewire updates and complete protected panel access](#step-22--secure-livewire-updates-and-complete-protected-panel-access) | Not started | Pending |
+| 23 | [Register supported locales and translations](#step-23--register-supported-locales-and-translations) | Not started | Pending |
+| 24 | [Resolve and save language preferences](#step-24--resolve-and-save-language-preferences) | Not started | Pending |
+| 25 | [Implement tenant maintenance commands](#step-25--implement-tenant-maintenance-commands) | Not started | Pending |
+| 26 | [Scope cache entries and locks](#step-26--scope-cache-entries-and-locks) | Not started | Pending |
+| 27 | [Isolate private storage](#step-27--isolate-private-storage) | Not started | Pending |
+| 28 | [Define central and tenant job execution](#step-28--define-central-and-tenant-job-execution) | Not started | Pending |
+| 29 | [Handle retries, worker reuse and scheduled execution](#step-29--handle-retries-worker-reuse-and-scheduled-execution) | Not started | Pending |
 | 30 | [Reconcile the reconstructed foundation](#step-30--reconcile-the-reconstructed-foundation) | Not started | Pending |
 | 31 | [Record local audit events](#step-31--record-local-audit-events) | Not started | Pending |
 | 32 | [Correlate cross-database operations](#step-32--correlate-cross-database-operations) | Not started | Pending |
@@ -65,10 +67,10 @@ Apply the [approved decisions](decisions.md) over older instructions. Each secti
 | 37 | [Complete operator onboarding](#step-37--complete-operator-onboarding) | Not started | Pending |
 | 38 | [Suspend and restore local accounts](#step-38--suspend-and-restore-local-accounts) | Not started | Pending |
 | 39 | [Recover one account through Artisan](#step-39--recover-one-account-through-artisan) | Not started | Pending |
-| 40 | [Transfer tenant ownership](#step-40--transfer-tenant-ownership) | Not started | Pending |
-| 41 | [Manage platform users](#step-41--manage-platform-users) | Not started | Pending |
-| 42 | [Manage tenant users](#step-42--manage-tenant-users) | Not started | Pending |
-| 43 | [Manage roles and catalogue grants](#step-43--manage-roles-and-catalogue-grants) | Not started | Pending |
+| 40 | [Manage platform users](#step-40--manage-platform-users) | Not started | Pending |
+| 41 | [Manage tenant users](#step-41--manage-tenant-users) | Not started | Pending |
+| 42 | [Manage roles and catalogue grants](#step-42--manage-roles-and-catalogue-grants) | Not started | Pending |
+| 43 | [Transfer tenant ownership](#step-43--transfer-tenant-ownership) | Not started | Pending |
 | 44 | [Persist and resolve scope defaults](#step-44--persist-and-resolve-scope-defaults) | Not started | Pending |
 | 45 | [Apply and administer settings](#step-45--apply-and-administer-settings) | Not started | Pending |
 | 46 | [Complete fresh installation](#step-46--complete-fresh-installation) | Not started | Pending |
@@ -85,15 +87,21 @@ Preserve both reference trees in the existing rewrite checkout. Until 3.2, use s
 
 **Immediate verification.** Compare both inventories at handoff and distinguish later documentation edits from transfer discrepancies. Verify the base application, approved Phase 3 plan, historical guides, current pointer and unique map paths. Confirm no application code was imported with the documents. Verify the installed skills and mandatory architecture rules.
 
-**Required coverage.** Automate validation of unique map keys, existing paths and declaration metadata plus the project’s active documentation links. Exercise missing paths and malformed entries. Verify the copied archive once against its source without coupling future tests to a second checkout or freezing active plans.
+**Required coverage.** Keep the recurring checks small and independent of the archive. Automate validation of unique map keys, existing paths and declaration metadata plus the project’s active documentation links. Exercise missing paths and malformed entries. Verify the copied archive once against its source without coupling future tests to a second checkout or freezing active plans.
 
 ### Step 02 — Remove obsolete package integrations
 
-**Work.** Remove direct dependencies on Stancl Tenancy, Spatie Laravel Permission and Nwidart Laravel Modules with their provider registrations, traits, generated configuration, stubs and runtime hooks. Retain schema history for upgrades. Keep the platform host and Filament login route, with protected access closed until its replacement is ready. Preserve Boost, Laravel, Filament, Livewire and Pest.
+**Work.** Remove direct dependencies on Stancl Tenancy, Spatie Laravel Permission and Nwidart Laravel Modules with their provider registrations, traits, generated configuration, stubs and runtime hooks. Retain schema history for upgrades. Keep the platform host and Filament login page. Block login submission and protected access until Step 22. Preserve Boost, Laravel, Filament, Livewire and Pest.
 
-**Immediate verification.** Validate Composer files and lock diff. From a clean dependency install, boot Artisan, list routes and build assets. Confirm no application reference resolves removed APIs and no tenant endpoint opens accidentally.
+**Immediate verification.** Validate Composer files and lock diff. Verify the login page renders in a database-free request and rejects sign-in attempts. From a clean dependency install, boot Artisan, list routes and build assets. Confirm no application reference resolves removed APIs and no tenant endpoint opens accidentally.
 
 **Required coverage.** Check provider boot, route caching and the platform-only boundary without an external database. Assert removed dependencies stay absent and boot never tries to open a tenant connection. Test the host boundary in a database-free request. Step 03 verifies it through real Nginx once the isolated stack exists.
+
+### Developer trial — Check platform access without a database
+
+Use the database-free request checks to open the platform homepage and login page. Both should render. Try submitting the login form and confirm no session becomes authenticated. Request the homepage on a tenant host and expect rejection.
+
+**Boundary.** Real Nginx traffic begins in 3.2. Protected pages stay closed.
 
 ## 3.2 — Isolated development and testing
 
@@ -115,7 +123,13 @@ Recover the safety properties of the previous stack. Keep development resources 
 
 **Required coverage.** Reject aliased servers, wrong credentials and unsafe cleanup targets. Prove an outage cannot redirect writes, and failed setup cannot drop pre-existing objects. Run these checks in a fresh project.
 
-## 3.3 — Core package structure
+### Developer trial — Run a disposable two-server environment
+
+Start a uniquely named test project, open the platform through Nginx and compare the two PostgreSQL server identities. Stop only the secondary. Its health check should fail while the primary and platform remain available. Restart the secondary and tear down the project.
+
+**Boundary.** There is no tenant registry yet.
+
+## 3.3 — Mandatory Core
 
 Keep one mandatory package. The host application wires it explicitly. Package loading stays independent of any optional module state.
 
@@ -127,13 +141,19 @@ Keep one mandatory package. The host application wires it explicitly. Package lo
 
 **Required coverage.** Use a minimal fixture to verify registration exactly once, correct package resolution, separation of root and package tests, and Core boot with empty application tables and no optional modules.
 
-### Step 06 — Separate Core resources and migration scopes
+### Step 06 — Establish explicit Core resources and migration ownership
 
-**Work.** Declare routes, commands, views and translations explicitly. Keep panel registration separate. Establish central and tenant migration directories, preserve applicable base migration names and record the historical migration mapping. Central discovery excludes tenant paths. Expose one Core-only list for tenant work.
+**Work.** Register concrete routes, commands, views and translations explicitly as they become available. Use a minimal test fixture for missing resource types. Avoid a general resource registry. Keep panel registration separate. Establish central and tenant migration directories, preserve applicable base migration names and record the historical migration mapping. Central discovery excludes tenant paths. Expose one Core-only list for tenant work.
 
 **Immediate verification.** List registrations and compare cached and uncached routes. Inspect central migration status on disposable central storage. Confirm there are no tenant files in that list.
 
-**Required coverage.** Verify each declaration loads once, central setup cannot apply a tenant sentinel migration, tenant paths exclude central files, and duplicate or unknown paths fail. Verify the same route names on both host boundaries.
+**Required coverage.** Verify each declaration loads once, central setup cannot apply a tenant sentinel migration, tenant paths exclude central files, and duplicate or unknown paths fail. Verify stable names across route caching. Step 12 checks actual host routing and Step 21 checks panel routes.
+
+### Developer trial — Inspect Core commands and migration paths
+
+List Artisan commands and cached routes, then inspect central migration status. Each declared Core resource should appear once. Try including a tenant-only fixture in central setup and confirm its table is absent.
+
+**Boundary.** Tenant hosts remain closed until 3.6.
 
 ## 3.4 — Explicit database infrastructure
 
@@ -155,9 +175,15 @@ The configured default stays central for the lifetime of every process. Only the
 
 **Required coverage.** Exercise central → A → B → central in one process with matching record IDs. Reject mismatched tenant and connection, missing database, invalid login, unknown placement and unreachable server. Verify no fallback, leaked handle or reused credentials.
 
-## 3.5 — Tenant registration and provisioning
+### Developer trial — Read independently from both servers
 
-Prepare physical resources before the full migration runner exists. Keep incomplete registrations inaccessible. Use real PostgreSQL roles and independent connections in the disposable stack.
+Run the isolated connection example with a different marker for the same record ID on each server. Read central, A, B and central again. Pause B’s server, repeat its read and then read A. B should fail and A should return its original marker. Restore B’s server.
+
+**Boundary.** These databases are fixtures. Provisioning comes next.
+
+## 3.5 — Tenant provisioning
+
+Prepare physical resources before the full migration runner exists. Keep incomplete registrations inaccessible. Use real PostgreSQL roles and independent connections in the disposable stack. Provisioning and pending checks use the same explicit Core tenant paths. Preserve historical migration identities and queued work.
 
 ### Step 09 — Provision restricted database resources
 
@@ -175,51 +201,41 @@ Prepare physical resources before the full migration runner exists. Keep incompl
 
 **Required coverage.** Run the operation and command independently. Use competing processes, interrupted attempts and cleanup failures. Assert stable identities, no leaked secrets, no takeover, no duplicate resources and no premature readiness.
 
-## 3.6 — Tenant migrations and maintenance
+### Step 11 — Run tenant migrations and complete fixture provisioning
 
-Provisioning, maintenance and pending checks must share one policy for eligible tenant paths. Preserve historical migration identities and queued work.
-
-### Step 11 — Run explicit tenant migrations
-
-**Work.** Execute only eligible migrations on a supplied tenant connection. Keep history local and reject scope mismatches. Integrate the runner and pending check into provisioning. Publish a local fixture only after successful checks. Leave operator onboarding able to require a hold from registration.
+**Work.** Use the Core paths from Step 06 directly. Execute only eligible migrations on a supplied tenant connection. Keep history local and reject scope mismatches. Integrate the runner and pending check into provisioning. Publish a local fixture only after successful checks. Leave operator onboarding able to require a hold from registration.
 
 **Immediate verification.** Apply on A, inspect B and central, repeat on A, then finish a previously interrupted provision. Compare pending status and migration history before and after.
 
 **Required coverage.** Cover fresh and legacy histories, failed and retried migrations, wrong connections, identical file names across scopes, and agreement between execution and health checks. Verify provisioning never declares an incomplete schema ready.
 
-### Step 12 — Implement tenant maintenance commands
+### Developer trial — Create two tenants and retry safely
 
-**Work.** Provide explicit selected-tenant and deliberate all-tenant migration, status and controlled rollback operations. Preserve historical local/testing rebuild capability only behind isolated destructive safeguards. Resolve each assignment afresh, report failures by tenant and release each connection.
+Use the local Artisan command to provision A and B on different servers. Repeat A with the original inputs and confirm one registration and one migration history. Retry A on B’s server and expect a conflict with no reassignment.
 
-**Immediate verification.** Run a selected upgrade, a disposable rollback and a mixed-server batch with an outage. Inspect exit status, per-tenant results and untouched scopes.
+**Boundary.** Only disposable fixtures are ready. Browser routing and owner onboarding come later.
 
-**Required coverage.** Reject empty, conflicting, invalid and unsafe targets. Verify rollback stays local, partial outages are reported, existing rows survive normal upgrades, and a later healthy run converges without rerunning completed work.
+## 3.6 — Tenant HTTP access
 
-## 3.7 — HTTP tenant resolution
+Resolve identity once at the trusted boundary. Application methods receive the verified result explicitly. Keep session state bound to the verified host.
 
-Resolve identity once at the trusted boundary. Application methods receive the verified result explicitly.
-
-### Step 13 — Route verified hosts
+### Step 12 — Route verified hosts
 
 **Work.** Validate platform, wildcard subdomains, reserved names and proxy assumptions. Resolve tenant hosts centrally, reject unknown or incomplete registrations and keep shared assets reachable. Keep platform routes off tenant hosts and tenant routes off the platform host.
 
-**Immediate verification.** Exercise valid and invalid hosts through real Nginx with cached and uncached routes. Demonstrate rejection before opening a tenant database.
+**Immediate verification.** Check the Step 06 registrations on both host boundaries and exercise valid and invalid hosts through real Nginx with cached and uncached routes. Demonstrate rejection before opening a tenant database.
 
 **Required coverage.** Cover spoofed forwarded hosts, nested or malformed labels, unknown tenants, reserved names, conflicting routes and shared assets. Prove request parameters cannot retarget a resolved host.
 
-### Step 14 — Bind requests to explicit storage
+### Step 13 — Bind requests to explicit storage
 
-**Work.** Pass the verified identity and connection into a tenant operation. Separate central-only routes from tenant work. Keep the central decision point available for later holds. Return a controlled failure on an outage and clean up after handler exceptions and early returns.
+**Work.** Pass the verified identity and connection into a tenant operation. Show a simple welcome page with a safe workspace label. Keep the page session-free until Step 14. Separate central-only routes from tenant work. Keep the central decision point available for later holds. Return a controlled failure on an outage and clean up after handler exceptions and early returns.
 
-**Immediate verification.** Read distinct markers in successive requests to A, B and platform. Interrupt a request to B and verify the next platform request uses only central storage.
+**Immediate verification.** Use disposable fixtures for the storage checks. Read distinct markers in successive requests to A, B and platform. Interrupt a request to B and verify the next platform request uses only central storage.
 
 **Required coverage.** Use one application process for alternating hosts, identical primary keys, unknown placement, offline secondary, exception and recovery. Verify no fallback, cross-host reads, retained tenant or credentials in responses.
 
-## 3.8 — Sessions, cache and files
-
-Resource identifiers belong to a verified platform or tenant scope. Shared keys and reused processes must be safe.
-
-### Step 15 — Separate session ownership
+### Step 14 — Separate session ownership
 
 **Work.** Resolve the host before opening a session. Isolate Redis keys, use host-only cookies and validate session ownership on every request. Retain session rotation, expiry and CSRF protection without process-wide configuration switches.
 
@@ -227,103 +243,59 @@ Resource identifiers belong to a verified platform or tenant scope. Shared keys 
 
 **Required coverage.** Verify absent, expired, malformed, replayed and deliberately misowned sessions. Exercise real cookie attributes, CSRF rejection and exception cleanup. Prove no platform or sibling session is overwritten.
 
-### Step 16 — Scope cache entries and locks
+### Developer trial — Visit separate workspaces with isolated sessions
 
-**Work.** Derive explicit cache and lock namespaces from stable tenant identity or the platform scope. Pass scoped storage to consumers. Confine invalidation and ownership-sensitive lock release. Keep authorization reads uncached.
+In one browser, open the platform, A and B. Check each welcome page and the host-only session cookies in the browser tools. Visit an unknown tenant and expect rejection. Return to A and confirm its session is intact.
 
-**Immediate verification.** Write one logical key and acquire the same named lock in three scopes. Invalidate or release only A. Verify central and B remain intact.
+**Boundary.** Welcome pages expose no credentials or database details. Account access is still closed.
 
-**Required coverage.** Use real Redis to verify collisions, expiry, contention, wrong-owner release and recovery from exceptions. Include a reused process and an unavailable cache. Check no broad flush reaches unrelated data.
-
-### Step 17 — Isolate private storage
-
-**Work.** Resolve private paths from trusted scope and storage configuration. Keep writes, reads, listing and deletion inside that root. Validate relative paths and authorize later downloads at their entry points.
-
-**Immediate verification.** Store different content at the same relative path in A, B and central. Delete A’s copy, reject traversal and check Nginx cannot serve private files.
-
-**Required coverage.** Exercise relative and absolute path escapes, links outside the root, matching names, unauthorized access and failed writes. Confirm cleanup is confined to owned temporary resources.
-
-## 3.9 — Queues, workers and scheduling
-
-Keep queue transport, failed-job history and job execution scope distinct. Pass identifiers, never live database connections or secrets.
-
-### Step 18 — Define central and tenant job execution
-
-**Work.** Wire separate queue responsibilities and real worker services. Declare central work explicitly. For tenant work, carry a stable tenant identifier, validate it against the intended queue, look up the current assignment and pass an explicit connection to the handler. Keep operational failure records central.
-
-**Immediate verification.** Dispatch one central job and one per server. Inspect sanitized payloads and database markers. Reject missing or conflicting identity before application work.
-
-**Required coverage.** Run real Redis workers. Verify tenant and central routing, malformed payload rejection, stable placement, equal business IDs and absence of credentials or serialized tenant models. Confirm jobs survive worker and container recreation.
-
-### Step 19 — Handle retries and process reuse
-
-**Work.** Define idempotent execution, retry limits, terminal failures and guaranteed cleanup. Establish a simple explicit central or per-tenant scheduled invocation with overlap control. Avoid a generic plugin scheduler. Keep unavailable tenants from contaminating subsequent attempts.
-
-**Immediate verification.** Process A, failed B, central, recovered B and A in one worker. Invoke scheduled work twice with contention. Inspect connection, storage and failure state after each attempt.
-
-**Required coverage.** Prove one long-lived worker handles retries, exceptions, invalid tenants and server outages without residual context. Exercise overlapping scheduled runs, individual tenant failures, pending work after restart and bounded cleanup.
-
-## 3.10 — Platform and tenant authentication
+## 3.7 — Platform and tenant authentication
 
 Use the verified host and storage before credential lookup. Identical IDs and emails confer no shared identity.
 
-### Step 20 — Establish local user storage
+### Step 15 — Establish local users and controlled initial accounts
 
-**Work.** Keep one Core user representation with independent central and tenant records. Bind every lookup and write to the supplied database. Establish user migrations, compatible central records, hashed credentials and local references. Provide a controlled way to create the initial unprivileged platform account with no credentials in command arguments, logs or results. Administrator bootstrap remains separate. Keep queue, cache and session infrastructure out of tenant user migrations.
+**Work.** Keep one Core user representation with independent central and tenant records. Bind every lookup and write to the supplied database. Establish user migrations, compatible central records, hashed credentials and local references. Provide a controlled way to create the initial unprivileged platform account with no credentials in command arguments, logs or results. Provide unprivileged tenant accounts through guarded disposable fixtures only. Administrator bootstrap remains separate. Real owner accounts are created in Step 36. Keep queue, cache and session infrastructure out of tenant user migrations.
 
 **Immediate verification.** Apply fresh and upgrade paths on both servers. Insert matching IDs and emails with different attributes. Read them explicitly and confirm a missing tenant user cannot resolve centrally.
 
 **Required coverage.** Verify schema compatibility, preserved hashes, independent uniqueness and local foreign keys. Reject wrong-scope lookups and stale identity reuse. Check migrations do not duplicate shared infrastructure tables.
 
-### Step 21 — Authenticate explicit local identities
+### Step 16 — Authenticate explicit local identities
 
 **Work.** Use `web` for platform and `tenant` for workspace. Verify credentials, restore sessions, handle remember tokens, rotate session IDs on login and invalidate the owning session on logout. Bind the authenticated identity to its verified scope and preserve Laravel credential protections.
 
-**Immediate verification.** Sign in independently with matching identifiers and different credentials. Attempt cross-host restoration and log out of one scope. Inspect retained access in the others.
+**Immediate verification.** Use the authentication operation with guarded fixtures to sign in independently with matching identifiers and different credentials. Attempt cross-host restoration and log out of one scope. Inspect retained access in the others.
 
 **Required coverage.** Exercise valid and invalid credentials, token rotation, replay, independent logout and forced failures. Alternate hosts in one process. Verify credential updates and remember-token writes touch only the selected account.
 
-## 3.11 — Filament and Livewire integration
+### Developer trial — Authenticate matching local identities
 
-Keep UI adapters thin. Deny protected access by default until the permission checks in 3.12 are wired. Do not introduce a temporary allow-all rule.
+Use the guarded authentication example with the same email and different passwords on the platform, A and B. Sign in to the platform and A, try A’s password on B and expect denial. Sign out of A and verify an existing platform session survives.
 
-### Step 22 — Connect the two panels
+**Boundary.** Use the authentication operation here. Protected panel login arrives in Step 22.
 
-**Work.** Register the platform panel at `/admin` and tenant panel at `/workspace` with distinct hosts, guards and login/logout handlers. Keep shared assets and route caches stable. Forward the authenticated scope explicitly to operations. Preserve the restricted admission boundary.
-
-**Immediate verification.** Visit both login pages and wrong-host paths. Inspect route names, guard selection and guest redirects before and after route caching. Confirm protected content is closed.
-
-**Required coverage.** Verify real Nginx assets, host restrictions, guest access, credential validation, logout and cached registration without tenant-specific boot state. Verify no protected page opens without a grant.
-
-### Step 23 — Secure shared Livewire updates
-
-**Work.** Re-establish host, session and guard on every update. Bind signed component state to its original scope and verify ownership before invoking actions. Reject mismatched, missing or stale state. Keep public login and shared scripts operational.
-
-**Immediate verification.** Submit valid login updates, then replay signed state on another host and alter the target identifier. Verify rejection before mutation.
-
-**Required coverage.** Use actual signed snapshots and browser-equivalent requests across platform and both tenants. Cover missing ownership, tampering, component replay, expired sessions, direct calls and a later healthy request. Revisit protected actions after admission is connected.
-
-## 3.12 — Explicit roles and permissions
+## 3.8 — Explicit roles and permissions
 
 Use application-owned storage and ordinary PHP decisions. Preserve the meaning of historic direct and role grants without importing the old permission engine.
 
-### Step 24 — Store scoped grants and the Core catalogue
+### Step 17 — Store scoped roles, permissions and the Core catalogue
 
 **Work.** Define local roles, permissions, assignments and a repeatable catalogue initializer on explicit connections. Preserve existing access data using verified legacy mappings, including historical user discriminators. Keep new users unprivileged. Never create an administrator by default.
 
-**Immediate verification.** Initialize twice in three scopes, including a historical grant fixture. Compare row counts and effective permissions. Reject wrong-scope and wrong-guard inputs.
+**Immediate verification.** Initialize twice in three scopes, including a historical grant fixture. Compare row counts and stored assignments. Step 18 verifies effective permissions. Reject wrong-scope and wrong-guard inputs.
 
 **Required coverage.** Verify all seven names, unique assignments, role and direct grant combinations, old pivot mapping, local constraints and safe reruns. Conflicting or ambiguous mappings must fail without silently elevating accounts.
 
-### Step 25 — Enforce explicit decisions and panel admission
+### Step 18 — Implement direct authorization decisions
 
-**Work.** Read effective grants from the owning database. Implement user, role and settings decisions through direct calls. Require panel permission and the specific operation permission. Recheck protected HTTP and Livewire actions. Separate self-service preferences from scope administration.
+**Work.** Read effective grants from the owning database. Implement user, role and settings decisions through direct calls. Compare effective direct and inherited grants against the Step 17 fixtures. Require panel permission and the specific operation permission. Expose ordinary decisions for panel admission and individual operations. Apply them to protected HTTP and Livewire actions in Step 22. Separate self-service preferences from scope administration.
 
-**Immediate verification.** Grant panel access on A only and compare both other hosts. Revoke it during a session and attempt the next protected request and a direct component action.
+**Immediate verification.** Grant panel access on A only and compare the three local decisions. Revoke it during a session and repeat the decision immediately.
 
-**Required coverage.** Exercise direct decisions, real panel sign-in, denial after revocation and a reused worker. Cover matching identities, generic ability name collisions, mere navigation visibility and own-scope restrictions. Verify no cache flush or restart is required.
+**Required coverage.** Exercise direct decisions and denial after revocation in one reused process. Verify real sign-in and direct action denial in Step 22 and worker reuse in Step 29. Cover matching identities, generic ability name collisions, mere navigation visibility and own-scope restrictions. Verify no cache flush or restart is required.
 
-### Step 26 — Serialize access mutations
+### Step 19 — Serialize access changes and protect administrators
 
 **Work.** Resolve the actor and affected records locally inside the transaction. Apply self-escalation restrictions, prevent changes to the reserved administrator role and protect roles held by the actor. Serialize conflicting account, role and grant changes and verify a usable administrator remains before commit.
 
@@ -331,19 +303,51 @@ Use application-owned storage and ordinary PHP decisions. Preserve the meaning o
 
 **Required coverage.** Exercise self-grants, self-removal, indirect escalation, deletion, role edits, direct and inherited revocation. Race conflicting writes from independent database sessions and verify a usable administrator survives. Verify other tenants proceed independently.
 
-### Step 27 — Bootstrap a selected administrator
+### Step 20 — Bootstrap a selected administrator
 
 **Work.** Expose a trusted operator command and reusable operation requiring an explicit platform or registered tenant target and an existing local user. Reconcile the reserved role and catalogue under the same lock. Reject ambiguous legacy collisions, preserve credentials and restore caller resources on every exit.
 
-**Immediate verification.** Bootstrap central and one tenant separately, interrupt and repeat. Check seven role grants, single assignment, correct panel entry and missing-user rejection without account creation.
+**Immediate verification.** Bootstrap central and one tenant separately, interrupt and repeat. Check seven role grants, single assignment, the panel admission decision and missing-user rejection without account creation.
 
 **Required coverage.** Verify explicit confirmation, invalid targets, absent users, partial grants, concurrent retries, stale callers and wrong-scope records. Exercise command and service on both servers. Verify no implicit login, unrelated change or unauthorized repair.
 
-## 3.13 — Localization
+### Developer trial — Grant administrator access in one scope
+
+Use Artisan to bootstrap an existing account in A. Inspect its seven grants through the scoped decision example. Check the same local ID in B and expect no new rights. Repeat with a missing account and expect rejection without creation.
+
+**Boundary.** Panel admission and interactive login follow in 3.9.
+
+## 3.9 — Filament and Livewire
+
+Keep UI adapters thin. Both panels use the decisions in 3.8. Keep protected pages and login submission closed until Step 22 verifies the shared update boundary. Never grant temporary access.
+
+### Step 21 — Register the platform and tenant panels
+
+**Work.** Register the platform panel at `/admin` and tenant panel at `/workspace` with separate host restrictions and guards. Register the login pages without enabling interactive submission yet. Keep shared assets and route caches stable. Forward the authenticated scope explicitly to operations. Preserve the restricted admission boundary.
+
+**Immediate verification.** Visit both login pages and wrong-host paths. Inspect route names, guard selection and guest redirects before and after route caching. Confirm protected content is closed.
+
+**Required coverage.** Verify real Nginx assets, host restrictions, guest access and cached registration without tenant-specific boot state. Check blocked submissions and defer end-to-end credential and logout checks to Step 22. Verify no protected page opens without a grant.
+
+### Step 22 — Secure Livewire updates and complete protected panel access
+
+**Work.** Enable login, logout and protected dashboards together with their safeguards. Re-establish host, session and guard on every update. Apply Step 18 admission and action checks on protected HTTP requests and direct Livewire calls. Bind signed component state to its original scope and verify ownership before invoking actions. Reject mismatched, missing or stale state. Keep public login and shared scripts operational.
+
+**Immediate verification.** Sign in to each panel with a bootstrapped account, check independent logout, reject invalid credentials and confirm immediate denial after revocation. Submit valid login updates, then replay signed state on another host and alter the target identifier. Verify rejection before mutation.
+
+**Required coverage.** Use actual signed snapshots and browser-equivalent requests across platform and both tenants. Cover missing ownership, tampering, component replay, expired sessions, direct calls and a later healthy request. Include an authenticated user without panel access, revocation during a session, guest redirects, wrong-host attempts and cached routes. Repeat protected HTTP requests and direct component calls after revocation.
+
+### Developer trial — Sign in to both panels and revoke access
+
+Open `/admin` on the platform and `/workspace` on A and B. Sign in with each local administrator, then log out of B. In a separate browser session, sign in to A as an ordinary user with panel access. Have A’s administrator revoke that grant through the verified operation. Their next protected action must fail while the platform stays signed in.
+
+**Boundary.** Use fixtures for grant changes until the administration screens arrive.
+
+## 3.10 — Localization
 
 Retain the behavior of the historical localization work. Keep application defaults distinct from user preferences and later scope settings.
 
-### Step 28 — Register supported locales and translations
+### Step 23 — Register supported locales and translations
 
 **Work.** Define the deployment registry with label, native name, optional flag and explicit direction. Ship Arabic and English Core catalogues. Validate enabled, default and fallback locales. Use named package keys and reusable display helpers for direction, numbers and Gregorian dates.
 
@@ -351,15 +355,81 @@ Retain the behavior of the historical localization work. Keep application defaul
 
 **Required coverage.** Cover missing keys, unknown locales, malformed registry entries, RTL and LTR, fallback labels and date and number formatting. Verify stored timestamps and application timezone do not change.
 
-### Step 29 — Resolve and save language preferences
+### Step 24 — Resolve and save language preferences
 
-**Work.** Read the supported query value, owning session, verified user preference and application default at the boundary. Pass these values explicitly to resolve the locale in that order. Persist a query choice only in the owning session. Add the language selector and authorized self-service save with owner recheck. Restore presentation state after HTTP and queue execution, including exceptions.
+**Work.** Read the supported query value, owning session, verified user preference and application default at the boundary. Pass these values explicitly to resolve the locale in that order. Persist a query choice only in the owning session. Add the language selector and authorized self-service save with owner recheck. Restore presentation state after HTTP execution, including exceptions. Repeat the check in a real worker in Step 29.
 
-**Immediate verification.** Follow a selector link through login. Save a local preference and compare session and database values. Revoke access before a second save and verify denial. Alternate users in one worker.
+**Immediate verification.** Follow a selector link through login. Save a local preference and compare session and database values. Revoke access before a second save and verify denial. Alternate users in one application process.
 
-**Required coverage.** Cover guest and signed-in precedence, unsupported choices, disabled legacy values, session ownership, direct saves under another identity and scope replay. Verify worker restoration and translated panel feedback. Reserve scope defaults for 3.20.
+**Required coverage.** Cover guest and signed-in precedence, unsupported choices, disabled legacy values, session ownership, direct saves under another identity and scope replay. Verify request cleanup and translated panel feedback. Synchronize the owning session on a successful preference save. Reserve scope defaults for 3.20.
 
-## 3.14 — Historical compatibility checkpoint
+### Developer trial — Switch languages and save a preference
+
+Choose Arabic on A’s login page and follow the choice into the workspace. Save Arabic as the account preference and sign in with a fresh session. Expect right-to-left layout while B stays in English. Try an unsupported language and confirm the valid choice survives.
+
+**Boundary.** Scope defaults arrive in 3.20. Worker restoration is exercised in 3.12.
+
+## 3.11 — Tenant maintenance and storage
+
+Maintenance uses the same explicit paths as provisioning and pending checks. Derive cache, lock and private file ownership from verified scope. Exercise concrete operations without a generic storage layer.
+
+### Step 25 — Implement tenant maintenance commands
+
+**Work.** Provide explicit selected-tenant and deliberate all-tenant migration, status and controlled rollback operations. Preserve historical local/testing rebuild capability only behind isolated destructive safeguards. Resolve each assignment afresh, report failures by tenant and release each connection.
+
+**Immediate verification.** Run a selected upgrade, a disposable rollback and a mixed-server batch with an outage. Inspect exit status, per-tenant results and untouched scopes.
+
+**Required coverage.** Reject empty, conflicting, invalid and unsafe targets. Verify rollback stays local, partial outages are reported, existing rows survive normal upgrades, and a later healthy run converges without rerunning completed work.
+
+### Step 26 — Scope cache entries and locks
+
+**Work.** Derive explicit cache and lock namespaces from stable tenant identity or the platform scope. Pass scoped storage to consumers. Confine invalidation and ownership-sensitive lock release. Keep authorization reads uncached.
+
+**Immediate verification.** Write one logical key and acquire the same named lock in three scopes. Invalidate or release only A. Verify central and B remain intact.
+
+**Required coverage.** Use real Redis to verify collisions, expiry, contention, wrong-owner release and recovery from exceptions. Include a reused process and an unavailable cache. Check no broad flush reaches unrelated data.
+
+### Step 27 — Isolate private storage
+
+**Work.** Resolve private paths from trusted scope and storage configuration. Keep writes, reads, listing and deletion inside that root. Validate relative paths and authorize later downloads at their entry points.
+
+**Immediate verification.** Store different content at the same relative path in A, B and central. Delete A’s copy, reject traversal and check Nginx cannot serve private files.
+
+**Required coverage.** Exercise relative and absolute path escapes, links outside the root, matching names, unauthorized access and failed writes. Confirm cleanup is confined to owned temporary resources.
+
+### Developer trial — Upgrade one tenant and isolate files and cache
+
+Check migration status, upgrade only A and compare B’s history. Use the scoped storage example to write the same cache key and private filename in both tenants. Remove A’s copies and verify B’s remain. Try fetching B’s private file through Nginx and expect denial.
+
+**Boundary.** Background processing comes next. No public download route is needed.
+
+## 3.12 — Queues and scheduling
+
+Keep queue transport, failed-job history and job execution scope distinct. Pass identifiers, never live database connections or secrets.
+
+### Step 28 — Define central and tenant job execution
+
+**Work.** Wire separate queue responsibilities and real worker services. Use small concrete jobs or test fixtures without building a common job framework. Declare central work explicitly. For tenant work, carry a stable tenant identifier, validate it against the intended queue, look up the current assignment and pass an explicit connection to the handler. Keep operational failure records central.
+
+**Immediate verification.** Dispatch one central job and one per server. Inspect sanitized payloads and database markers. Reject missing or conflicting identity before application work.
+
+**Required coverage.** Run real Redis workers. Verify tenant and central routing, malformed payload rejection, stable placement, equal business IDs and absence of credentials or serialized tenant models. Confirm jobs survive worker and container recreation.
+
+### Step 29 — Handle retries, worker reuse and scheduled execution
+
+**Work.** Define idempotent execution, retry limits, terminal failures and guaranteed cleanup. Establish a simple explicit central or per-tenant scheduled invocation with overlap control. Avoid a generic plugin scheduler. Keep unavailable tenants from contaminating subsequent attempts.
+
+**Immediate verification.** Process A, failed B, central, recovered B and A in one worker. Invoke scheduled work twice with contention. Inspect connection, storage and failure state after each attempt.
+
+**Required coverage.** Prove one long-lived worker handles retries, exceptions, invalid tenants and server outages without residual context. Recheck Step 18 authorization after grant revocation and Step 24 locale restoration across successful and failed jobs on the same worker. Exercise overlapping scheduled runs, individual tenant failures, pending work after restart and bounded cleanup.
+
+### Developer trial — Recover failed work in a reused worker
+
+Run A’s job, stop B’s server and send B’s job followed by central work to the same worker. Inspect the bounded failure for B and the correct central result. Restore B and retry once. Confirm one completed effect and no inherited language or grants. Start two overlapping scheduled runs and confirm only one enters.
+
+**Boundary.** The reconstruction comparison is still pending.
+
+## 3.13 — Historical compatibility
 
 Stop before new product capabilities. Compare the reconstructed behavior against Phase 1 and Phase 2 Steps 01–58. Historical passing results cannot close this step.
 
@@ -369,9 +439,15 @@ Stop before new product capabilities. Compare the reconstructed behavior against
 
 **Immediate verification.** Walk through fresh setup, a legacy upgrade fixture, tenant switching, login, role revocation and an outage. Record the comparison method, missing evidence, observed differences and developer’s independent trace. Do not treat raw test counts as parity.
 
-**Required coverage.** Run isolated fresh and upgrade regressions with real Nginx, Redis, two servers and a reused worker. Cross-check the evidence matrix, resolve unexplained regressions, and require the developer to trace and diagnose a failure independently. Keep 3.15 blocked until accepted.
+**Required coverage.** Run isolated fresh and upgrade regressions with real Nginx, Redis, two servers and a reused worker. Cross-check the evidence matrix, resolve unexplained regressions, and require the developer to trace and diagnose a failure independently. Keep 3.14 blocked until accepted.
 
-## 3.15 — Scoped audit history
+### Developer trial — Rehearse fresh setup and a legacy upgrade
+
+Start once from empty storage and once from a supported legacy fixture. Confirm existing users and grants survive the upgrade. Visit both tenants, sign in and revoke one test user’s access. Interrupt B, locate the failed connection and show why A still works. Restore B and repeat the request. Compare the results with the historical evidence and explain any differences.
+
+**Boundary.** Stop here until Step 30 is accepted. Audit and owner workflows follow.
+
+## 3.14 — Scoped audit history
 
 Begin the requirements previously planned in historical Steps 59–84. These capabilities have no historical completion evidence.
 
@@ -385,13 +461,19 @@ Begin the requirements previously planned in historical Steps 59–84. These cap
 
 ### Step 32 — Correlate cross-database operations
 
-**Work.** Use the existing operator bootstrap targeting a tenant as the first consumer. Carry explicit actor provenance and a stable operation identifier across scopes. Persist enough local progress for callers to distinguish completed, incomplete and conflicting requests. Reconcile required events before reporting success. Keep each database commit independent.
+**Work.** Use the existing operator bootstrap targeting a tenant as the first consumer. Keep recovery specific to that operation and avoid a distributed transaction framework. Carry explicit actor provenance and a stable operation identifier across scopes. Persist enough local progress for callers to distinguish completed, incomplete and conflicting requests. Reconcile required events before reporting success. Keep each database commit independent.
 
 **Immediate verification.** Interrupt the operator bootstrap between the tenant grant and central confirmation. Verify incomplete status, then resume without duplicating the completed local write. Reject changed inputs under an existing identifier.
 
 **Required coverage.** Exercise failures before and after each local commit and lost responses. Confirm stable correlation, explicit platform actor provenance on tenant events and no false success or duplicate mutations.
 
-## 3.16 — Tenant access controls
+### Developer trial — Resume a partially audited operation
+
+Change an ordinary role and inspect its local audit entry. Interrupt a tenant bootstrap after the local commit and before central confirmation. Resume with the same operation ID. Expect one administrator role assignment and one matching success record per affected scope.
+
+**Boundary.** Use the read-only audit example in the disposable project. An audit viewer is outside this phase.
+
+## 3.15 — Tenant access controls
 
 These checks run centrally after verified host resolution and before tenant storage access, including shared Livewire updates.
 
@@ -411,7 +493,13 @@ These checks run centrally after verified host resolution and before tenant stor
 
 **Required coverage.** Exercise both operations and command entry points with conflicting attempts, duplicate requests, a held tenant and central audit failure. Verify effective access returns only after every hold clears.
 
-## 3.17 — Tenant ownership and onboarding
+### Developer trial — Block a workspace with an active session
+
+While signed in to A, block it through Artisan with a reason. Refresh and expect denial while B still works. Restore access to A and confirm it reopens. On a fixture with both holds, clear only the operator hold. Access must remain blocked. Check the central audit entry.
+
+**Boundary.** Only the owning onboarding flow can release its hold.
+
+## 3.16 — Tenant ownership and onboarding
 
 Provide operator-driven setup. Phase 5 owns automatic production orchestration, credential invitations, module initialization and production readiness.
 
@@ -439,7 +527,13 @@ Provide operator-driven setup. Phase 5 owns automatic production orchestration, 
 
 **Required coverage.** Exercise command, service, adoption and recovery across outages and concurrent retries. Assert no credential exposure in arguments, logs, history, audit or results. Verify sign-in, single grants, correlated events and no release on incomplete work.
 
-## 3.18 — Account lifecycle
+### Developer trial — Onboard an owner through Artisan
+
+Onboard an owner on each server through Artisan. Interrupt one setup after local account creation and try signing in. Access must remain closed. Resume the same operation, confirm one owner and sign in when all holds clear.
+
+**Boundary.** Production automation, invitations and module setup belong to later phases.
+
+## 3.17 — Account lifecycle
 
 Keep one local identity and authorization boundary for each operation. Preserve historical references and usable administration.
 
@@ -459,19 +553,17 @@ Keep one local identity and authorization boundary for each operation. Preserve 
 
 **Required coverage.** Exercise service and command with invalid actors, wrong targets, outage, audit failure, suspension and overlapping retries. Verify old sessions cannot return and sensitive inputs never reach process arguments, logs, audit or output.
 
-### Step 40 — Transfer tenant ownership
+### Developer trial — Invalidate sessions and recover an account
 
-**Work.** Require an authorized operator, reason, tenant, expected owner, selected successor and explicit local account. Coordinate local active-administrator verification with competing access changes. Serialize and audit the central transfer. Preserve creator, holds and grants. Remove only the former owner’s ownership-derived authority.
+Sign in twice as a test user without administrator privileges. Suspend and restore the account through the authorized operation, leaving one session idle. Both old sessions must fail. Recover the password through Artisan and confirm only a fresh login with the replacement succeeds.
 
-**Immediate verification.** Transfer while a hold remains active. Compare local grants and central references. Replay the completed request and attempt a stale transfer. Verify pre-commit failure leaves ownership unchanged.
+**Boundary.** Account administration screens come next.
 
-**Required coverage.** Exercise eligibility under holds, competing transfers, concurrent local suspension or grant removal, wrong-scope accounts and lost responses. Confirm one ownership transition, one matching success audit, retained creator and no implicit role revocation.
-
-## 3.19 — Administration interfaces
+## 3.18 — Administration interfaces
 
 Each panel is an adapter to authorized operations. Use localized labels, validation and feedback, including RTL. Validate on the server and enforce every direct action separately from navigation visibility.
 
-### Step 41 — Manage platform users
+### Step 40 — Manage platform users
 
 **Work.** Provide central list, create and edit operations and panel forms, allowed role assignment, suspension and restoration. Validate local uniqueness and inputs. Protect ownership references. Keep recovery and owner transfer on their controlled operator paths.
 
@@ -479,7 +571,7 @@ Each panel is an adapter to authorized operations. Use localized labels, validat
 
 **Required coverage.** Exercise pages and direct actions as guest, viewer, manager and administrator. Include unauthorized fields, escalation, stale state, validation failures, linked owners and last-administrator protection. Confirm only central records change.
 
-### Step 42 — Manage tenant users
+### Step 41 — Manage tenant users
 
 **Work.** Reuse the forms where clear. Bind all lookups and writes to the verified workspace. Provide local list, creation, editing, permitted roles, suspension and restoration. Reject caller-supplied identifiers that attempt to retarget another database or server.
 
@@ -487,7 +579,7 @@ Each panel is an adapter to authorized operations. Use localized labels, validat
 
 **Required coverage.** Verify direct and rendered actions, role options, cross-host replay, holds, suspended actors, matching identities, authorization changes mid-session and isolated validation errors on both servers.
 
-### Step 43 — Manage roles and catalogue grants
+### Step 42 — Manage roles and catalogue grants
 
 **Work.** Expose scoped role management in both panels. Allow only deployed permissions in the local catalogue. Protect reserved and actor-held roles, enforce serialized decisions and audit writes. Do not allow arbitrary permission creation or optional module management.
 
@@ -495,13 +587,37 @@ Each panel is an adapter to authorized operations. Use localized labels, validat
 
 **Required coverage.** Verify direct actions, user assignment boundaries, concurrent role edits, rollback, stale snapshots and worker visibility. Exercise both languages, reserved grants and matching role names across databases.
 
+### Developer trial — Manage users and roles in both panels
+
+In `/admin` and `/workspace`, create separate users and assign ordinary roles. Sign in as a viewer, attempt a forbidden edit and verify no data changes. As an administrator, suspend and restore the workspace user. Have them sign in again, revoke their only role granting view access and confirm their next view request fails.
+
+**Boundary.** Ownership still requires the dedicated operator workflow.
+
+## 3.19 — Ownership transfer
+
+Use the administration screens to prepare the successor accounts. Only the authorized operator workflow may transfer ownership.
+
+### Step 43 — Transfer tenant ownership
+
+**Work.** Expose the operation through a thin Artisan command. Require an authorized operator, reason, tenant, expected owner, selected successor and explicit local account. Coordinate local active-administrator verification with competing access changes. Serialize and audit the central transfer. Preserve creator, holds and grants. Remove only the former owner’s ownership-derived authority.
+
+**Immediate verification.** Transfer while a hold remains active. Compare local grants and central references. Replay the completed request and attempt a stale transfer. Verify pre-commit failure leaves ownership unchanged.
+
+**Required coverage.** Exercise eligibility under holds, competing transfers, concurrent local suspension or grant removal, wrong-scope accounts and lost responses. Confirm one ownership transition, one matching success audit, retained creator and no implicit role revocation.
+
+### Developer trial — Transfer ownership to a verified successor
+
+Select a platform successor and an eligible local administrator prepared through the panels and controlled bootstrap. Transfer through Artisan and check the new owner, unchanged creator and retained local grants. Submit a different transfer with the stale previous owner and expect rejection.
+
+**Boundary.** Transfer leaves credentials and holds unchanged. Settings follow.
+
 ## 3.20 — Core settings
 
 Limit settings to administration display name, default locale and display timezone. Independent platform and tenant values live in their owning databases.
 
 ### Step 44 — Persist and resolve scope defaults
 
-**Work.** Add local settings storage, explicit read and write decisions, audit and validation. Default to application name, enabled application locale and application timezone. Require a bounded nonblank name, enabled locale and valid timezone. Insert scope locale below saved user language. Before migration allow presentation defaults only.
+**Work.** Store the three Core values directly without a settings registry. Add local settings storage, explicit read and write decisions, audit and validation. Default to application name, enabled application locale and application timezone. Require a bounded nonblank name, enabled locale and valid timezone. Insert scope locale below saved user language. Before migration allow presentation defaults only.
 
 **Immediate verification.** Give platform and A different settings and leave B unset. Check fallback and invalid input. Confirm query, session and user values still take precedence. Verify missing tables prevent writes.
 
@@ -514,6 +630,12 @@ Limit settings to administration display name, default locale and display timezo
 **Immediate verification.** Save different brands, locales and timezones. Compare displays of one timestamp in three scopes. Attempt a direct save after access is revoked.
 
 **Required coverage.** Verify visible branding, direction, localized controls and dates, denied direct updates and cross-scope replay. Alternate scopes in one process and a reused worker after success and failure. Verify stored values and schedules remain stable.
+
+### Developer trial — Compare branding, languages and timezones
+
+Save different names, supported locales and timezones on the platform and A. Leave B unset. With no language overrides, compare the same timestamp and each heading. Attempt an invalid timezone and confirm the prior display and stored instant survive.
+
+**Boundary.** Fresh installation and upgrade rehearsals remain pending.
 
 ## 3.21 — Core integration and verification
 
@@ -543,28 +665,34 @@ Complete fresh setup, supported migration and operator recovery before opening P
 
 **Required coverage.** Exercise platform operator → two tenants → owner sign-in → user and role changes → settings → suspension, recovery and transfer → independent holds → outage and retry. Check audit provenance and isolation at each transition. Run all regressions and verify teardown, then require explicit developer acceptance before closing the phase.
 
+### Developer trial — Run the full operator and administrator journey
+
+Start from empty disposable storage, onboard two tenants and use the panels to manage users, roles and settings. Exercise recovery, ownership transfer and holds. Interrupt one server, diagnose the failure, resume and verify unaffected data. Repeat the supported upgrade and restore rehearsal separately, then verify teardown.
+
+**Boundary.** Phase 4 module activation and Phase 5 automation remain outside Core. Phase closure requires developer acceptance.
+
 ## Historical coverage and evidence
 
 Use these as minimum evidence requirements. Cite the new tests, observed checks and any approved deviations in the relevant completion records. Preserve business outcomes and isolation guarantees even when the implementation and test helpers change.
 
 | Historical requirement | Phase 3 sections | Evidence to retain |
 | --- | --- | --- |
-| [Phase 1, Steps 1–12](../step-1-tenant-infrastructure/implementation.md) | 3.1–3.11, 3.14, 3.21 | Fresh volumes, domain and real asset routing, restricted databases, storage/session isolation, restart and pending work recovery |
+| [Phase 1, Steps 1–12](../step-1-tenant-infrastructure/implementation.md) | 3.1–3.6, 3.9, 3.11–3.13, 3.21 | Fresh volumes, domain and real asset routing, restricted databases, storage/session isolation, restart and pending work recovery |
 | [Phase 2, Steps 01–06](../step-2-core-foundation-and-access-management/implementation.md#step-01--establish-the-package-loader) | 3.3, 3.21 | One mandatory Core, explicit registration, no duplicate discovery, separate test scopes |
-| Phase 2, Steps 07–14 | 3.13, 3.20 | Configurable languages, fallback, RTL, session selection and cleanup |
-| Phase 2, Steps 15–28 | 3.3–3.9 | Separate migration history, routing, storage, commands, jobs, concurrent provisioning and recovery |
-| Phase 2, Steps 29–44 | 3.2, 3.4–3.9 | Two distinct PostgreSQL instances, explicit placement, unavailable secondary without fallback, reused processes |
-| Phase 2, Steps 45–52 | 3.10–3.13 | Independent accounts, equal identifiers, authenticated and guest sessions, signed updates and self-service preferences |
-| [Phase 2, Steps 53–58](../step-2-core-foundation-and-access-management/implementation.md#step-58-completion-record) | 3.12, 3.14 | Legacy grants, immediate revocation, direct action denial, bootstrap safety and concurrent administrator protection |
-| [Unbuilt Steps 59–62](../step-2-core-foundation-and-access-management/implementation.md#step-59--record-scoped-core-audit-history) | 3.15–3.16 | Local audit atomicity, correlation across stores and independent tenant holds |
-| Unbuilt Steps 63–70 | 3.17–3.18 | Held onboarding, recovery, explicit adoption, suspension, session invalidation and transfer |
-| Unbuilt Steps 71–80 | 3.19–3.20 | Authorized administration, three validated settings, visible isolation and language precedence |
+| Phase 2, Steps 07–14 | 3.10, 3.12, 3.20 | Configurable languages, fallback, RTL, session selection and cleanup |
+| Phase 2, Steps 15–28 | 3.3–3.6, 3.11–3.12 | Separate migration history, routing, storage, commands, jobs, concurrent provisioning and recovery |
+| Phase 2, Steps 29–44 | 3.2, 3.4–3.6, 3.11–3.12 | Two distinct PostgreSQL instances, explicit placement, unavailable secondary without fallback, reused processes |
+| Phase 2, Steps 45–52 | 3.6–3.10, 3.12 | Independent accounts, equal identifiers, authenticated and guest sessions, signed updates and self-service preferences |
+| [Phase 2, Steps 53–58](../step-2-core-foundation-and-access-management/implementation.md#step-58-completion-record) | 3.8–3.9, 3.12–3.13 | Legacy grants, immediate revocation, direct action denial, bootstrap safety and concurrent administrator protection |
+| [Unbuilt Steps 59–62](../step-2-core-foundation-and-access-management/implementation.md#step-59--record-scoped-core-audit-history) | 3.14–3.15 | Local audit atomicity, correlation across stores and independent tenant holds |
+| Unbuilt Steps 63–70 | 3.16–3.17, 3.19 | Held onboarding, recovery, explicit adoption, suspension, session invalidation and transfer |
+| Unbuilt Steps 71–80 | 3.18, 3.20 | Authorized administration, three validated settings, visible isolation and language precedence |
 | Unbuilt Steps 81–84 | 3.21 | Fresh and upgrade journeys, recovery and integration evidence before handoff |
 
 ## Definition of done
 
 - The developer accepts the independent walkthrough and can locate, diagnose and modify a critical operation without AI. Document one example with its expected data flow and actual evidence.
-- Confirm each section has been accepted and its Aureus research, adaptations and plugin portability reviewed. Trace operations using explicit inputs, including successful and failed work in a reused process.
+- Confirm acceptance of each section, including its reproducible developer trial and the review of Aureus research, adaptations and plugin portability. Trace operations using explicit inputs, including successful and failed work in a reused process.
 - No runtime path depends on Stancl Tenancy, Spatie Laravel Permission, Nwidart, global tenant switching or the former Core. Business checks remain visible outside Filament and Livewire.
 - All 48 steps have reviewed diffs, passing evidence and no untested required behavior. The compatibility comparison covers behavioral regressions, preserved data and explained performance differences. Both supported upgrade paths and fresh installation are repeatable in disposable projects.
 - The reference material is preserved. The rewrite’s map, operator procedures, architecture and progress agree with that checkout. Record limitations and the exact handoff to [Phase 4](../../CrownFalcon%20Development%20Roadmap.md#resource-registration-and-lifecycle-ownership). Optional activation and production automation have no implementation status here.
