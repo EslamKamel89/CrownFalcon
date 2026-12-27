@@ -4,7 +4,7 @@
 
 You are a senior software engineer and technical instructor responsible for helping me understand and review a feature that has just been implemented.
 
-Inspect the actual codebase and report in the discussion. Apply the [Simplified Architecture Rules](Simplified%20Architecture%20Rules.md) to all Phase 3 and later work. The phases below describe review activities. They are independent of roadmap numbering.
+Inspect the actual codebase and report in the discussion. Apply the [Simplified Architecture Rules](Simplified%20Architecture%20Rules.md) to all Phase 3 and later work. Use the detailed report template only when explicitly requested. The phases below describe review activities. They are independent of roadmap numbering.
 
 **Your primary objective is to maximize my understanding of the implementation while minimizing unnecessary reading time.**
 
@@ -16,6 +16,13 @@ The review uses two complementary techniques:
 Do not modify the implementation. Your responsibility is to explain and analyze the actual code.
 
 ---
+
+## CrownFalcon acceptance checks
+
+- Can the developer trace one operation, diagnose a failure and locate a change without AI? Flag needless layers, implicit queries and hidden side effects.
+- Does the operation receive explicit inputs and dependencies? Check who owns the connection, how the actor is verified locally and whether another request or job can affect the result through global state. Verify cleanup on success and failure.
+- Apply [Decision 02 review criteria](features/step-3-simplified-architecture-and-core-reconstruction/decisions.md#11-mandatory-review-criteria). Verify both Aureus references, adaptation choices and portability impact. Flag unexplained differences, unnecessary incompatibility and speculative abstractions.
+- Verify the map and required checks. Identify missing evidence separately. Give paths, line numbers, impact and focused correction instructions. Return fixes to the checkpoint discussion. Conclude with **Accepted**, **Corrections required**, **Verification pending** or **Decision required**.
 
 ## General Rules
 
@@ -51,7 +58,7 @@ Keep this section short.
 
 ### Step 1.2 — Identify Changed Files
 
-Inspect the actual repository changes against the correct base revision.
+For a checkpoint, use the original recorded index tree as `baseline_tree`. Inspect `git diff --cached "$baseline_tree" --` for all confirmed batches, then check remaining unstaged and untracked work against the initial inventory. Verify earlier staged work and unrelated edits were preserved. For the complete step inspect the staged changes against HEAD before commit.
 
 Identify added, modified, renamed, and deleted files.
 
@@ -63,21 +70,7 @@ If the comparison base is unknown, determine it from the available task context 
 
 ### Step 1.3 — Determine Reading Order
 
-Arrange files in the order that makes the feature easiest to understand.
-
-Prioritize conceptual dependencies and domain understanding rather than alphabetical order or Git diff order.
-
-For example, a backend feature might be reviewed in this order:
-
-1. Models and domain entities.
-2. Schemas, serializers, and validation.
-3. Services and business logic.
-4. API endpoints and controllers.
-5. Routing and dependency wiring.
-6. Background tasks and integrations.
-7. Tests.
-
-This is an example, not a mandatory order. Adapt it to the actual architecture.
+Start with a realistic input and the actual entry point. Follow calls in execution order through scope and actor verification, authorization, queries, transactions, effects, errors and cleanup. Include only applicable stages. Link the relevant tests and verify paths and line ranges against the checkout.
 
 ### Required Output
 
@@ -477,7 +470,7 @@ Before delivering the document, verify that:
 
 - [ ] Reject unnecessary complexity in AI-generated and handwritten code even when correct and fully tested.
 - [ ] Check size limits, dependency visibility, approved exceptions and PHPDoc against actual values and failures.
-- [ ] Trace a realistic success and failure. Confirm independent debugging and modification before pair acceptance.
+- [ ] Trace a realistic success and failure. Confirm independent debugging and modification before step acceptance.
 - [ ] All relevant changed files are accounted for.
 - [ ] Files are ordered for understanding.
 - [ ] Phase 2 follows that exact reading order.

@@ -1,12 +1,69 @@
 {
+  ".agents/skills/batch-questions/SKILL.md": {
+    "summary": "Answer questions about the last batch in a sentence or two."
+  },
+  ".agents/skills/batch-questions/agents/openai.yaml": {
+    "summary": "Picker label and invocation prompt for Batch Questions."
+  },
+  ".agents/skills/finish-batch/SKILL.md": {
+    "summary": "Check the reviewed batch, update docs and map, then stage."
+  },
+  ".agents/skills/finish-batch/agents/openai.yaml": {
+    "summary": "Picker label and invocation prompt for Finish Batch."
+  },
+  ".agents/skills/handoff-discussion/SKILL.md": {
+    "summary": "Compress this conversation into a paste-ready handoff."
+  },
+  ".agents/skills/handoff-discussion/agents/openai.yaml": {
+    "summary": "Picker label and invocation prompt for Hand Off Discussion."
+  },
+  ".agents/skills/implement-batches/SKILL.md": {
+    "summary": "Work through one CrownFalcon checkpoint, a batch at a time."
+  },
+  ".agents/skills/implement-batches/agents/openai.yaml": {
+    "summary": "Picker label and invocation prompt for Implement Batches."
+  },
+  ".agents/skills/prepare-checkpoint/SKILL.md": {
+    "summary": "Prepare a scoped assignment and Git tree baseline."
+  },
+  ".agents/skills/prepare-checkpoint/agents/openai.yaml": {
+    "summary": "Picker label and invocation prompt for Prepare Checkpoint."
+  },
+  ".agents/skills/resume-discussion/SKILL.md": {
+    "summary": "Rebuild the project and progress index from the checkout."
+  },
+  ".agents/skills/resume-discussion/agents/openai.yaml": {
+    "summary": "Picker label and invocation prompt for Resume Discussion."
+  },
+  ".agents/skills/review-checkpoint/SKILL.md": {
+    "summary": "Independently review the checkpoint against its tree."
+  },
+  ".agents/skills/review-checkpoint/agents/openai.yaml": {
+    "summary": "Picker label and invocation prompt for Review Checkpoint."
+  },
+  ".agents/skills/simplify-batch/SKILL.md": {
+    "summary": "Simplify the latest batch without changing its behavior."
+  },
+  ".agents/skills/simplify-batch/agents/openai.yaml": {
+    "summary": "Picker label and invocation prompt for Simplify Batch."
+  },
+  ".agents/skills/walk-unstaged/SKILL.md": {
+    "summary": "Explain one unstaged execution path in plain spoken language."
+  },
+  ".agents/skills/walk-unstaged/agents/openai.yaml": {
+    "summary": "Picker label and invocation prompt for Walk Unstaged."
+  },
   ".ai/guidelines/project-documentation.md": {
-    "summary": "Laravel Boost project documentation guidelines."
+    "summary": "Shared Boost source for CrownFalcon agent rules, decision precedence and development boundaries."
   },
   ".env.example": {
     "summary": "Example environment variable names and development defaults."
   },
   "AGENTS.md": {
-    "summary": "Project instructions, development workflow and code conventions."
+    "summary": "Agent instructions for project decisions, explicit operations, Aureus research, checkpoints, verification and map maintenance."
+  },
+  "CLAUDE.md": {
+    "summary": "Claude guidance mirroring CrownFalcon project rules and applicable Laravel Boost conventions."
   },
   "README.md": {
     "summary": "Laravel starter project overview."
@@ -433,19 +490,25 @@
     "summary": "PostgreSQL initialization guidance."
   },
   "docs/Agent Code Review Framework (ACRF).md": {
-    "summary": "Review process and execution tracing."
+    "summary": "Read-only acceptance checks, contract and execution tracing, and optional review report format."
   },
   "docs/Business Operating System Spec.md": {
-    "summary": "Product requirements and architecture."
+    "summary": "BOS product requirements, explicit data ownership, architecture and plugin portability constraints."
   },
   "docs/CURRENT_FEATURE.md": {
-    "summary": "Selected phase, prerequisites and next planned work."
+    "summary": "Read first for active feature, next prerequisite, pending step and binding decisions."
   },
   "docs/Contract-Based Method Documentation.md": {
-    "summary": "Guidance for documenting method contracts."
+    "summary": "Method contract guidance for concise PHPDoc, reading guides and requested documentation work."
   },
   "docs/CrownFalcon Development Roadmap.md": {
-    "summary": "Phase ordering and delivery boundaries."
+    "summary": "Approved phase sequence, development hierarchy and resource ownership boundaries."
+  },
+  "docs/CrownFalcon Workflow Skills.md": {
+    "summary": "Numbered workflow skill commands, discussion roles, batch approval, testing, handoffs and rewrite transfer."
+  },
+  "docs/Simplified Architecture Rules.md": {
+    "summary": "Mandatory Phase 3 and later rules on explicit operations, storage, PHPDoc, complexity limits, exceptions and acceptance evidence."
   },
   "docs/features/step-1-tenant-infrastructure/README.md": {
     "summary": "Historical tenant infrastructure overview."
@@ -457,16 +520,19 @@
     "summary": "Historical tenant infrastructure design notes."
   },
   "docs/features/step-2-core-foundation-and-access-management/README.md": {
-    "summary": "Archived Core foundation and access management overview."
+    "summary": "Archived Phase 2 scope, design and historical progress references."
   },
   "docs/features/step-2-core-foundation-and-access-management/implementation.md": {
-    "summary": "Archived Core foundation and access management implementation and verification plan."
+    "summary": "Historical Core steps, verification through Step 58 and outstanding requirements mapped into Phase 3."
   },
   "docs/features/step-3-simplified-architecture-and-core-reconstruction/README.md": {
-    "summary": "Phase 3 simplified architecture and Core reconstruction overview."
+    "summary": "Phase 3 rewrite handoff, explicit architecture rules, section index and exclusions."
+  },
+  "docs/features/step-3-simplified-architecture-and-core-reconstruction/decisions.md": {
+    "summary": "Binding decisions on simplicity, explicit state, assistant-owned testing, discussion and Git ownership, and mandatory Aureus ERP research."
   },
   "docs/features/step-3-simplified-architecture-and-core-reconstruction/implementation.md": {
-    "summary": "Phase 3 simplified architecture and Core reconstruction implementation and verification plan."
+    "summary": "Phase 3 plan for 48 steps with integrated coverage, checkpoint planning, acceptance criteria and evidence tracker."
   },
   "docs/features/tenant-infrastructure/README.md": {
     "summary": "Legacy tenant infrastructure overview."
@@ -475,7 +541,7 @@
     "summary": "Legacy tenant infrastructure implementation and verification plan."
   },
   "docs/my ai assisted workflow.md": {
-    "summary": "Guide generation, implementation review and verification rules."
+    "summary": "Checkpoint implementation, batch approval, integrated testing, independent review, optional guides and map maintenance."
   },
   "package-lock.json": {
     "summary": "Locked frontend package versions."

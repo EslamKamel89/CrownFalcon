@@ -1,0 +1,17 @@
+---
+name: simplify-batch
+description: Simplify the latest unstaged CrownFalcon implementation batch in place. Use after each batch or correction to improve PHP, Laravel queries and readability without changing behavior. Skip explanation-only and questions branches.
+---
+
+**CrownFalcon rule #1 — Keep code simple, explicit and easy to understand.** Prefer a few extra readable lines over a clever shortcut. Remove indirection only when the result is easier to trace and preserves behavior, authorization and isolation. Apply `docs/Simplified Architecture Rules.md` sections 8–11 for PHPDoc, complexity limits, prior approvals and success and failure traces.
+
+Apply only to the implementation conversation's current batch. Follow AGENTS.md and the active decisions. Identify the last batch from its assignment, reading guide or handoff and verify it against the checkout. Compare `git diff --name-status`, `git diff --cached --name-status` and `git ls-files --others --exclude-standard`. Inspect scoped unstaged hunks against the index and relevant new files. Preserve earlier staged work, manual changes and unrelated hunks. If ownership is unclear, ask for the specific missing boundary.
+
+Trace a realistic input from the entry point through the actual code, callers and tests. Reuse verified Decision 02 research. Investigate uncovered responsibilities in both Aureus repositories before changing them. Check installed PHP and package versions, Boost guidance and relevant official docs for API-dependent changes. Skip unsupported changes and report gaps. No dependency upgrades.
+
+- Prefer plain PHP methods with descriptive names, typed inputs and returns, accurate null handling and direct control flow. Remove redundant branches and needless wrappers. Keep related behavior together. Split files only for a clear responsibility that makes the call path easier to follow.
+- Keep Laravel, Filament, Livewire, CLI and job boundaries thin. Business logic takes explicit inputs and injected collaborators. Avoid global user or tenant helpers, mutable singletons and default connection switching. Preserve direct-call authorization, local actor checks, session isolation and cleanup on exceptions.
+- Read each query as a question. Keep connection ownership, predicates, joins and ordering visible. Preserve bindings, null and duplicate behavior, pagination, transaction scope, locks, audit semantics and retry safety. Avoid per-row queries or unbounded loads.
+- Preserve accurate PHPDoc for every application method, including private helpers, plus typed properties and non-obvious locals per section 8. Put examples in the reading guide. If a defect requires changing behavior, describe the failing case separately instead of silently redesigning it.
+
+Inspect the resulting diff. Update affected map entries, lint and format changed PHP per AGENTS.md and run relevant focused checks within the guarded environment rules. Report changes, tradeoffs, verified reading order, checks and gaps or state that no simplification was worthwhile. When embedded in a batch, return these details to the single combined reading guide. Leave the index untouched. Never commit or advance.
