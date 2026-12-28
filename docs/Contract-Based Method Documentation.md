@@ -405,7 +405,7 @@ If a sentence adds little value, remove it.
 
 ## Final Deliverable
 
-Edit source PHPDoc only when source edits are authorized. During reviews report gaps in the discussion. During guide generation include the contracts in the proposed code only.
+Edit source PHPDoc only when source edits are authorized. During reviews report gaps in the discussion.
 
 Do not modify executable behavior.
 

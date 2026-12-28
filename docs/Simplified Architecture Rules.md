@@ -1,6 +1,6 @@
 # Simplified Architecture Rules
 
-These rules govern Phase 3 and every later phase. Apply them to designs, generated guides, handwritten and AI-generated changes, fixes, refactors, tests and reviews. Earlier phases are historical references. Use the business specification for required outcomes and this document for implementation and review standards.
+These rules govern Phase 3 and every later phase. Apply them to designs, handwritten and AI-generated changes, fixes, refactors, tests and reviews. Earlier phases are historical references. Use the business specification for required outcomes and this document for implementation and review standards.
 
 **Reject unnecessary complexity even when the code is technically correct and all tests pass.** Apply the same standard to AI and human contributions. A beginner with basic PHP knowledge must be able to follow the business operation. The developer must be able to debug and change it independently.
 
@@ -103,7 +103,7 @@ Choose the simpler safe option when the answers do not justify the cost. Before 
 
 ## 11. Require evidence before acceptance
 
-Apply this gate before delivering a guide, accepting a checkpoint and closing its implementation step. Assess proposed code during generation. Verify actual code and evidence during review. Never claim that proposed checks ran.
+Apply this gate before accepting a checkpoint and closing its implementation step. Assess proposed code during generation. Verify actual code and evidence during review. Never claim that proposed checks ran.
 
 1. Trace one realistic success and one denial or failure. Identify values, call sites, connection, executed queries, authorization, effects, rollback and cleanup. For example, tenant A and B both have user 42. A role change in A must resolve the actor and user in A, leave B unchanged and roll back if the required audit write fails.
 2. Check contracts against real values, inspect complexity limits and explain each necessary layer. Confirm the developer can independently locate a failure, identify the change point and explain how to verify a safe modification without AI. Require developer confirmation of this walkthrough before closing the step. The assistant reviews the tests.

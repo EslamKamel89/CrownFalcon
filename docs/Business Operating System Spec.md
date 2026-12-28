@@ -1628,7 +1628,7 @@ Broader domain modules, including the previously proposed ERP sequence, are defe
 
 Verify Core availability without optional activation, separate migration scopes, reconstructed behavior, correct placement on two servers and access boundaries across panels, hosts and databases before Phase 4. Module management must test dependency order, safe repeated activation, missing/circular dependencies, blocked prerequisite deactivation, tenant-specific availability, and permissions separately from activation.
 
-Follow the [shared workflow](my%20ai%20assisted%20workflow.md). Implement directly in developer-confirmed batches within each assigned checkpoint. Review and commit each accepted step with explicit authorization. The assistant writes, executes and reviews focused batch tests and broader checkpoint tests, then closes every step coverage gap before acceptance. Generate standalone guides only on request. These milestones describe future work except where explicitly recorded complete.
+Follow the [shared workflow](my%20ai%20assisted%20workflow.md). Implement directly in developer-confirmed batches within each assigned checkpoint. Review and commit each accepted step with explicit authorization. The assistant writes, executes and reviews focused batch tests and broader checkpoint tests, then closes every step coverage gap before acceptance. These milestones describe future work except where explicitly recorded complete.
 
 ---
 
@@ -1790,7 +1790,7 @@ When an LLM is asked to implement this project:
 22. Keep application functionality and tests with their owning modules; preserve all isolation boundaries during incremental moves.
 23. Follow Decision 01 for discussion scope, batch confirmation, Git ownership, independent review and integrated testing at batch, checkpoint and step level.
 24. Use Pest browser testing where browser behavior requires it and the project supports it; keep tests focused on single behaviors.
-25. Preserve Phase 1 and Phase 2 documentation and guides as history. Use updated shared documents for future requirements and workflow.
+25. Preserve Phase 1 and Phase 2 documentation as history. Use updated shared documents for future requirements and workflow.
 
 ---
 

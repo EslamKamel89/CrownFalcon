@@ -1,5 +1,7 @@
 # Tenant Infrastructure
 
+> Historical record only. The manual coding workflow is retired. Follow the current [shared workflow](../../my%20ai%20assisted%20workflow.md).
+
 ## Objective
 
 Build a reproducible Docker development environment and implement tenant infrastructure in seven small, independently verifiable milestones.
@@ -15,13 +17,6 @@ A developer must be able to create a tenant with one command and immediately acc
 
 The [implementation plan](implementation.md) contains the work, immediate checks, and expected output for each milestone. Complete and verify one milestone before proceeding to the next.
 
-## Implementation Workflow
-
-ChatGPT Work generates one implementation Markdown file at a time in `implementations/tenant-infrastructure/`, using `step-NN-short-description.md`. The [Step 1 implementation file](../../../implementations/tenant-infrastructure/step-01-run-laravel-with-postgresql-in-docker.md) was generated and manually implemented with the accepted changes recorded below. Its earlier instructions are superseded where they differ from this record. The [Step 2 implementation file](../../../implementations/tenant-infrastructure/step-02-nginx-and-wildcard-subdomains.md) has been manually implemented and reviewed. Step 2 is complete; no Step 3 implementation file has been generated.
-
-The developer reads the file, implements it manually, runs its checks, and pastes the diff and verification results into the ChatGPT Work discussion. ChatGPT Work reviews the actual changes and advances only after findings are resolved and the required checks pass.
-
-During generation, only that step's implementation file is created. During review, no files are edited. Updates to this plan, progress, or the current-feature pointer require a documentation request. See the [development workflow](../../my%20ai%20assisted%20workflow.md) for the full flow.
 
 ## Agreed Approach
 

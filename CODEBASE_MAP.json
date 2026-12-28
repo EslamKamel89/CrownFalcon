@@ -489,7 +489,7 @@
     "summary": "Legacy tenant infrastructure implementation and verification plan."
   },
   "docs/my ai assisted workflow.md": {
-    "summary": "Planning by working capability, developer trials, checkpoint implementation, batch approval, testing, review, optional guides and map maintenance."
+    "summary": "Planning by working capability, developer trials, checkpoint implementation, batch approval, testing, review, direct implementation and map maintenance."
   },
   "package-lock.json": {
     "summary": "Locked frontend package versions."

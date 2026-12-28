@@ -8,11 +8,11 @@ The [approved decisions](decisions.md) supersede older instructions. Decision 01
 
 ## Before Step 01
 
-Use the simplified `main` (formerly `codex/simplified-architecture`), based on `7be1278484eabb1b7fd2b6d27d07f2feb1df0a8a` (`7be1278`). The original application is preserved on `archive/phase-2-main`. The inspected application snapshot was `1fb83d8`. The later transfer at `6d57aaa` includes the Phase 3 plan and historical material in `docs/` and `implementations/`. Preserve both trees and the older base-only paths. Do not repeat the transfer or run old guides.
+Use the simplified `main` (formerly `codex/simplified-architecture`), based on `7be1278484eabb1b7fd2b6d27d07f2feb1df0a8a` (`7be1278`). The original application is preserved on `archive/phase-2-main`. The inspected application snapshot was `1fb83d8`. The transfer at `6d57aaa` is recorded in Step 01. Preserve historical feature records in `docs/`. Never repeat the transfer or restore the retired manual guides.
 
 The [nine workflow skills](../../CrownFalcon%20Workflow%20Skills.md) and updated workflow came later from `a413ddf`. When Step 01 is requested, verify the transfer revision against the original inventory separately from subsequent active documentation changes. Keep credentials, generated files, databases and volumes separate. Use the target checkout’s own rules and index.
 
-On the rewrite checkout, shared documents and Phase 3 are active guidance. Phases 1 and 2 and their guides are evidence and examples. Their old numbering, runtime hooks, next steps and commands do not govern Phase 3.
+On the rewrite checkout, shared documents and Phase 3 are active guidance. Phase 1 and 2 records are evidence and examples. Their old numbering, runtime hooks, next steps and commands do not govern Phase 3.
 
 ## What the base provides
 
@@ -34,7 +34,7 @@ The [Simplified Architecture Rules](../../Simplified%20Architecture%20Rules.md) 
 
 The 21 sections contain 48 steps. Each section ends with a developer trial linked below. Tenant welcome pages arrive at Step 13, protected dashboards at Step 22 and operator onboarding at Step 37. Step 30 must pass before new product capabilities begin.
 
-The assistant creates and runs focused tests after each batch, broader tests at checkpoint completion and a full coverage audit before closing each step. The developer reviews application behavior and implementation. The assistant reviews test code. Use separate section and step discussions when helpful. Record checkpoints in the plan just before the current step. Implement in the same conversation or a checkpoint branch and stage each batch only after developer confirmation. Standalone guides are optional and require an explicit request.
+The assistant creates and runs focused tests after each batch, broader tests at checkpoint completion and a full coverage audit before closing each step. The developer reviews application behavior and implementation. The assistant reviews test code. Use separate section and step discussions when helpful. Record checkpoints in the plan just before the current step. Implement in the same conversation or a checkpoint branch and stage each batch only after developer confirmation.
 
 | Approved section | Local steps | Developer trial |
 | --- | --- | --- |

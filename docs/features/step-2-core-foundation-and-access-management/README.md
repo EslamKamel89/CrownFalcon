@@ -1,5 +1,7 @@
 # Core Foundation and Access Management
 
+> Historical record only. The manual coding workflow is retired. Follow the current [shared workflow](../../my%20ai%20assisted%20workflow.md).
+
 > **Historical Phase 2 · Archived after Step 58.** Steps 01–58 were completed on the original architecture. Steps 59–84 remain unimplemented here. The old roadmap numbers 3–10 refer to today’s phases 4–11. Use [Phase 3](../step-3-simplified-architecture-and-core-reconstruction/README.md) for the reconstruction and outstanding work. Earlier workflow, package choices and sequencing below are retained for reference.
 
 Roadmap milestone 2 establishes mandatory Core package loading, moves the existing foundation incrementally, and adds localization, multi-server tenancy, and platform/tenant access management.
@@ -105,39 +107,8 @@ Roadmap milestone 2 establishes mandatory Core package loading, moves the existi
 - **Step 20 routing coverage and verification:** [Completion record](implementation.md#step-20-completion-record).
 - **Step 19 changes, adjustments, and verification:** [Completion record](implementation.md#step-19-completion-record).
 - **Step 18 migration scope coverage, verification, and limits:** [Completion record](implementation.md#step-18-completion-record).
-- **Two-server fixture safety testing instructions:** [Step 34](../../../implementations/step-2-core-foundation-and-access-management/step-34-test-two-server-fixture-safety.md).
-- **Two-server integration environment instructions:** [Step 33](../../../implementations/step-2-core-foundation-and-access-management/step-33-prepare-the-two-server-integration-environment.md).
-- **Placement migration/invariant testing instructions:** [Step 32](../../../implementations/step-2-core-foundation-and-access-management/step-32-test-placement-migration-and-invariants.md).
-- **Tenant server-assignment implementation instructions:** [Step 31](../../../implementations/step-2-core-foundation-and-access-management/step-31-persist-tenant-server-assignments.md).
-- **Server configuration-resolution testing instructions:** [Step 30](../../../implementations/step-2-core-foundation-and-access-management/step-30-test-server-configuration-resolution.md).
-- **Configured database-server implementation instructions:** [Step 29](../../../implementations/step-2-core-foundation-and-access-management/step-29-define-configured-database-servers.md).
-- **Provisioning retry/concurrency/cleanup testing instructions:** [Step 28](../../../implementations/step-2-core-foundation-and-access-management/step-28-test-provisioning-retries-concurrency-and-cleanup.md).
-- **Provisioning retry/failure implementation instructions:** [Step 27](../../../implementations/step-2-core-foundation-and-access-management/step-27-make-provisioning-retry-and-failure-contracts-explicit.md).
-- **Service extraction and command-delegation testing instructions:** [Step 26](../../../implementations/step-2-core-foundation-and-access-management/step-26-test-service-extraction-and-command-delegation.md).
-- **Shared provisioning service implementation instructions:** [Step 25](../../../implementations/step-2-core-foundation-and-access-management/step-25-extract-the-shared-provisioning-service.md).
-- **Ownership and queued-job compatibility testing instructions:** [Step 24](../../../implementations/step-2-core-foundation-and-access-management/step-24-test-ownership-and-queued-job-compatibility.md).
-- **Queue and command ownership implementation instructions:** [Step 23](../../../implementations/step-2-core-foundation-and-access-management/step-23-move-queue-and-command-ownership-into-core.md).
-- **Moved isolation testing instructions:** [Step 22](../../../implementations/step-2-core-foundation-and-access-management/step-22-test-moved-isolation-behavior.md).
-- **Isolation ownership implementation instructions:** [Step 21](../../../implementations/step-2-core-foundation-and-access-management/step-21-move-session-cache-and-filesystem-isolation-into-core.md).
-- **Core routing testing instructions:** [Step 20](../../../implementations/step-2-core-foundation-and-access-management/step-20-test-core-routing-boundaries.md).
-- **Tenant registry and routing implementation instructions:** [Step 19](../../../implementations/step-2-core-foundation-and-access-management/step-19-move-tenant-registry-and-request-routing-into-core.md).
-- **Tenant migration testing instructions:** [Step 18](../../../implementations/step-2-core-foundation-and-access-management/step-18-test-migration-scope-separation.md).
-- **Tenant migration implementation instructions:** [Step 17](../../../implementations/step-2-core-foundation-and-access-management/step-17-establish-the-tenant-migration-path.md).
-- **Central migration testing instructions:** [Step 16](../../../implementations/step-2-core-foundation-and-access-management/step-16-test-central-migration-compatibility.md).
-- **Central migration implementation instructions:** [Step 15](../../../implementations/step-2-core-foundation-and-access-management/step-15-move-central-migrations-into-core.md).
-- **Localized presentation testing instructions:** [Step 14](../../../implementations/step-2-core-foundation-and-access-management/step-14-test-localized-presentation-and-direction.md).
-- **Localized presentation instructions:** [Step 13](../../../implementations/step-2-core-foundation-and-access-management/step-13-establish-rtl-ltr-and-localized-presentation-conventions.md).
-- **Locale lifecycle testing instructions:** [Step 12](../../../implementations/step-2-core-foundation-and-access-management/step-12-test-request-and-worker-locale-restoration.md).
-- **Locale lifecycle instructions:** [Step 11](../../../implementations/step-2-core-foundation-and-access-management/step-11-isolate-locale-across-requests-and-background-work.md).
-- **Locale precedence/persistence testing instructions:** [Step 10](../../../implementations/step-2-core-foundation-and-access-management/step-10-test-locale-precedence-and-guest-persistence.md).
-- **Locale resolution instructions:** [Step 09](../../../implementations/step-2-core-foundation-and-access-management/step-09-establish-locale-resolution-and-guest-preference-persistence.md).
-- **Localization testing instructions:** [Step 08](../../../implementations/step-2-core-foundation-and-access-management/step-08-test-translation-loading-and-fallback.md).
-- **Localization implementation instructions:** [Step 07](../../../implementations/step-2-core-foundation-and-access-management/step-07-establish-core-translations-and-language-conventions.md).
-- **Discovery/bootstrap testing instructions:** [Step 06](../../../implementations/step-2-core-foundation-and-access-management/step-06-test-package-discovery-and-bootstrap.md).
-- **Package discovery instructions:** [Step 05](../../../implementations/step-2-core-foundation-and-access-management/step-05-enable-package-test-discovery.md).
-- **Mandatory Core testing instructions:** [Step 04](../../../implementations/step-2-core-foundation-and-access-management/step-04-test-mandatory-core-availability.md).
-- **Core responsibilities lesson:** [Step 03](../../../implementations/step-2-core-foundation-and-access-management/step-03-establish-mandatory-core-responsibilities.md).
-- **Testing study lesson:** [Step 02](../../../implementations/step-2-core-foundation-and-access-management/step-02-test-package-loading.md).
-- **Implementation walkthrough:** [Step 01](../../../implementations/step-2-core-foundation-and-access-management/step-01-establish-the-package-loader.md).
+
+- **Core responsibilities lesson:** Step 03.
+- **Testing study lesson:** Step 02.
 
 Use the completion record to distinguish implemented package loading and organizational scaffolds from later planned Core capabilities. Follow the [development workflow](../../my%20ai%20assisted%20workflow.md) for active work in Phase 3.

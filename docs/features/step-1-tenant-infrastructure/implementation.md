@@ -1,16 +1,13 @@
 # Tenant Infrastructure Implementation Plan
 
+> Historical record only. The manual coding workflow is retired. Follow the current [shared workflow](../../my%20ai%20assisted%20workflow.md).
+
 > **Historical Phase 1 · Complete.** The original verification applies to this version only. Use [Phase 3](../step-3-simplified-architecture-and-core-reconstruction/README.md) for the reconstruction and outstanding work. Earlier workflow, package choices and sequencing below are retained for reference.
 
 ## Execution Rules
 
 This is the approved, simplified plan for the [tenant infrastructure feature](README.md).
 
-- ChatGPT Work inspects the current repository and generates one implementation Markdown file at a time in `implementations/step-1-tenant-infrastructure/step-NN-short-description.md`. This document remains the overall approved plan.
-- The developer manually implements the current milestone, runs its immediate checks, and pastes the diff and verification results for ChatGPT Work to review.
-- Resolve review findings and missing verification before generating the next numbered file. Reinspect the repository before each step; existing scaffolding is not proof that the behavior works.
-- During generation, create only the requested step file. During review, describe corrections without editing application files. Do not batch-generate steps or apply their code.
-- Each step file must provide complete, copy-ready working code, exact paste locations, and every required command, with no omitted implementation or undocumented follow-up work. Keep explanations minimal and necessary, following the complete-code requirements in the development workflow.
 - Add services only when their milestone requires them.
 - The developer verifies each step immediately with concrete browser, command, or database checks and runs existing focused tests where safely supported. Steps 7–11 add dedicated testing infrastructure and regression coverage; no check may reset or clean up unrelated development data. Run Laravel Pint after PHP changes.
 - Preserve existing tests, dependency lockfiles, local data, and unrelated changes.
@@ -75,7 +72,7 @@ Laravel and PostgreSQL work together inside Docker, with basic browser access th
 | Data persists across container restarts without deleting the volume                 | Assumed passing by developer instruction                                |
 | Shell syntax, changed PHP syntax, Compose configuration, and diff whitespace checks | Passed during review; these are static checks, not runtime verification |
 
-The [generated Step 1 file](../../../implementations/step-1-tenant-infrastructure/step-01-run-laravel-with-postgresql-in-docker.md) remains a historical implementation proposal. The actual repository and accepted decisions here supersede its secret-file approach, UID/GID matching, manual-migration requirement, and deferred Nginx setup. The historical Step 1 file remains unchanged. The revised Step 2 instructions are linked below.
+The generated Step 1 file remains a historical implementation proposal. The actual repository and accepted decisions here supersede its secret-file approach, UID/GID matching, manual-migration requirement, and deferred Nginx setup. The historical Step 1 file remains unchanged. The revised Step 2 instructions are linked below.
 
 #### Accepted Startup and Database Behavior
 
@@ -94,7 +91,7 @@ The [generated Step 1 file](../../../implementations/step-1-tenant-infrastructur
 - The manual seeder creates a fixed-email user and is not idempotent; repeating it may fail on the unique email constraint.
 - The pasted PHP formatting should be normalized using the project's Pint command. Formatting was not applied during review.
 
-The [Step 2 instructions](../../../implementations/step-1-tenant-infrastructure/step-02-nginx-and-wildcard-subdomains.md) have been manually implemented and reviewed; completion evidence is recorded below.
+The Step 2 instructions have been manually implemented and reviewed; completion evidence is recorded below.
 
 ## Step 2 — Nginx and Wildcard Subdomains
 
@@ -215,7 +212,7 @@ Developers can prepare a tenant database, restricted login, and subdomain regist
 
 **Accepted change:** Tenant usernames and passwords remain plaintext in the central registry for current development. They remain hidden from model serialization. Encryption is deferred; do not reintroduce encryption or its verification assertion as an implicit prerequisite for Step 4.
 
-The [generated Step 3 file](../../../implementations/step-1-tenant-infrastructure/step-03-create-tenant-database-and-login.md) remains historical instructions. Its encrypted casts and encryption assertion are superseded by this decision. This documentation update does not modify that implementation file.
+The generated Step 3 file remains historical instructions. Its encrypted casts and encryption assertion are superseded by this decision. This documentation update does not modify that implementation file.
 
 Provisioning uses the existing app container and a separate administrator connection. Registry writes remain central; tenant migrations use the restricted tenant login. The developer refactored the command into smaller methods. Automatic database creation/deletion jobs are disabled, and only the database tenancy bootstrapper is active.
 
@@ -274,7 +271,7 @@ Tenant subdomains reliably select isolated databases.
 - Session, database cache/locks, database queue, batching, and failed-job storage use configuration defaults of `central`, retaining environment overrides. Effective values must remain central until later milestones deliberately change the storage configuration.
 - Tenant credentials remain plaintext under the Step 3 decision. Shared assets continue to use `npm run build` and Nginx.
 
-The [Step 4 implementation file](../../../implementations/step-1-tenant-infrastructure/step-04-connect-tenant-subdomains-to-databases.md) remains the generated instructions. Its central-only User instructions and assertions are superseded by the [accepted decision](../../../implementations/step-1-tenant-infrastructure/step-04-decisions.md) and this record. This documentation update does not revise those files.
+The Step 4 implementation file remains the generated instructions. Its central-only User instructions and assertions are superseded by the accepted decision and this record. This documentation update does not revise those files.
 
 Step 5 has since completed Redis cache/session and private-file isolation; see its completion record below.
 
@@ -326,7 +323,7 @@ Tenant isolation covers application state as well as database records.
 - The developer retained environment-configurable Redis prefixes, cache connections, and persistence settings. This is accepted for the verified configuration: keep persistent connections disabled and the cache/session connections separate.
 - Prefer Stancl's documented recommendations for subsequent tenancy work. Explain any required custom behavior rather than introducing another isolation mechanism.
 
-The [Step 5 implementation file](../../../implementations/step-1-tenant-infrastructure/step-05-isolate-cache-sessions-and-files.md) remains the manual instructions. Tenant authentication, queue workers, and the queue tenancy bootstrapper are not implemented by this step.
+The Step 5 implementation file remains the manual instructions. Tenant authentication, queue workers, and the queue tenancy bootstrapper are not implemented by this step.
 
 Step 6 has since completed queue integration using this Redis connection and central failed-job storage; see its completion record below.
 
@@ -382,7 +379,7 @@ Background jobs respect tenant isolation.
 
 **Non-functional review follow-up:** The inspected provider still lacks `: void` on the new `bootQueue()` method, and PHP formatting cleanup was requested. Functional completion is recorded as authorized; adding the return type and running `vendor/bin/pint --dirty --format agent` have not been independently confirmed. No application files were changed during this documentation update.
 
-The [Step 6 implementation file](../../../implementations/step-1-tenant-infrastructure/step-06-run-tenant-aware-background-jobs.md) remains the manual instructions. Step 7 has since been implemented and reviewed; see its completion record below.
+The Step 6 implementation file remains the manual instructions. Step 7 has since been implemented and reviewed; see its completion record below.
 
 ## Testing Coverage Rules — Steps 7–12
 
@@ -444,7 +441,7 @@ A repeatable isolated test environment with passing platform infrastructure test
 - `tests/bootstrap.php` now reports only the rejected variable name. A regression test verifies that a rejected `DB_URL` password does not appear in output.
 - `ConfigurationContractTest.php` asserts required cache/session/queue settings while preserving main `.env` inheritance. The developer confirmed all tests passed.
 
-The [Step 7 implementation file](../../../implementations/step-1-tenant-infrastructure/step-07-isolated-testing-environment-and-platform-infrastructure.md) is historical guidance where it differs from these accepted decisions. Step 8 has since been implemented and reviewed; see its completion record below.
+The Step 7 implementation file is historical guidance where it differs from these accepted decisions. Step 8 has since been implemented and reviewed; see its completion record below.
 
 ## Step 8 — Tenant Provisioning and Database Isolation Tests
 
@@ -487,7 +484,7 @@ Automated evidence for tenant creation, privilege boundaries, idempotency, concu
 
 The new `my-thoughts.md` records future Core/module and tenant-management intent. It does not reorder this plan or authorize modularization during the remaining infrastructure steps.
 
-The [Step 8 implementation file](../../../implementations/step-1-tenant-infrastructure/step-08-test-tenant-provisioning-and-database-isolation.md) remains the manual instructions. Step 9 has since been implemented and reviewed; see its completion record below.
+The Step 8 implementation file remains the manual instructions. Step 9 has since been implemented and reviewed; see its completion record below.
 
 ## Step 9 — Subdomain Routing and Request Isolation Tests
 
@@ -524,7 +521,7 @@ Automated application evidence for routing and request isolation. Real web-serve
 
 The developer skipped the proposed web-server test stack. `NginxBoundaryTest.php` explicitly marked real Nginx coverage skipped at Step 9 completion; that placeholder was not passing coverage. Step 12 subsequently replaced it with passing real HTTP checks. Earlier manual HTTP/asset evidence remains historical evidence, not a substitute for the deferred automated checks.
 
-The [Step 9 implementation file](../../../implementations/step-1-tenant-infrastructure/step-09-test-subdomain-routing-and-request-isolation.md) remains historical instructions. This accepted scope change supersedes its requirement to run the real web-server checks before Step 9 completion. Step 10 has since been implemented and reviewed; see its completion record below.
+The Step 9 implementation file remains historical instructions. This accepted scope change supersedes its requirement to run the real web-server checks before Step 9 completion. Step 10 has since been implemented and reviewed; see its completion record below.
 
 ## Step 10 — Cache, Session, and Private-File Isolation Tests
 
@@ -565,7 +562,7 @@ Automated coverage of cache, session, private-file isolation, and shared-state f
 - Tests use real Redis, private storage, cookies, and Stancl bootstrappers. The login probe exercises the panel guard; it does not test the Filament credential form UI or CSRF. A brief, restored `app.env` configuration change reproduces the panel's existing local-only access policy without changing test service targets.
 - The `playground.php` changes are debugging convenience, not verification coverage. Real Nginx and compiled-asset checks remain deferred to Step 12.
 
-The [Step 10 implementation file](../../../implementations/step-1-tenant-infrastructure/step-10-test-cache-sessions-and-private-files.md) remains historical instructions where superseded by the accepted Redis test correction. Step 11 has since been implemented and reviewed; see its completion record below.
+The Step 10 implementation file remains historical instructions where superseded by the accepted Redis test correction. Step 11 has since been implemented and reviewed; see its completion record below.
 
 ### Accepted Testing Stack Decision — Steps 11–12
 
@@ -627,7 +624,7 @@ docker compose -f docker-compose.testing.yaml down --volumes --remove-orphans
 
 The first command runs the suite, including lifecycle and parity tests. The second deletes the isolated test stack and its volumes; it is a destructive test reset, not the normal persistence-preserving shutdown. Real Nginx coverage was deferred at Step 11 completion and has since passed in Step 12.
 
-The [Step 11 implementation file](../../../implementations/step-1-tenant-infrastructure/step-11-test-queues-and-worker-lifecycle.md) is historical guidance where it differs from these accepted changes. Step 12 has since been generated, implemented, reviewed, and completed; see its completion record below.
+The Step 11 implementation file is historical guidance where it differs from these accepted changes. Step 12 has since been generated, implemented, reviewed, and completed; see its completion record below.
 
 ## Step 12 — Fresh Setup and Full Regression
 

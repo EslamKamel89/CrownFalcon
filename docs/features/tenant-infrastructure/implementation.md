@@ -1,14 +1,11 @@
 # Tenant Infrastructure Implementation Plan
 
+> Historical record only. The manual coding workflow is retired. Follow the current [shared workflow](../../my%20ai%20assisted%20workflow.md).
+
 ## Execution Rules
 
 This is the approved, simplified plan for the [tenant infrastructure feature](README.md).
 
-- ChatGPT Work inspects the current repository and generates one implementation Markdown file at a time in `implementations/tenant-infrastructure/step-NN-short-description.md`. This document remains the overall approved plan.
-- The developer manually implements the current milestone, runs its immediate checks, and pastes the diff and verification results for ChatGPT Work to review.
-- Resolve review findings and missing verification before generating the next numbered file. Reinspect the repository before each step; existing scaffolding is not proof that the behavior works.
-- During generation, create only the requested step file. During review, describe corrections without editing application files. Do not batch-generate steps or apply their code.
-- Each step file must provide complete, copy-ready working code, exact paste locations, and every required command, with no omitted implementation or undocumented follow-up work. Keep explanations minimal and necessary, following the complete-code requirements in the development workflow.
 - Add services only when their milestone requires them.
 - The developer verifies each step immediately with concrete browser, command, or database checks and runs existing focused tests where safely supported. Dedicated testing infrastructure is deferred; no check may reset or clean up unrelated development data. Run Laravel Pint after PHP changes.
 - Preserve existing tests, dependency lockfiles, local data, and unrelated changes.
@@ -68,7 +65,7 @@ Laravel and PostgreSQL work together inside Docker, with basic browser access th
 | Data persists across container restarts without deleting the volume                 | Assumed passing by developer instruction                                |
 | Shell syntax, changed PHP syntax, Compose configuration, and diff whitespace checks | Passed during review; these are static checks, not runtime verification |
 
-The [generated Step 1 file](../../../implementations/tenant-infrastructure/step-01-run-laravel-with-postgresql-in-docker.md) remains a historical implementation proposal. The actual repository and accepted decisions here supersede its secret-file approach, UID/GID matching, manual-migration requirement, and deferred Nginx setup. The historical Step 1 file remains unchanged. The revised Step 2 instructions are linked below.
+The generated Step 1 file remains a historical implementation proposal. The actual repository and accepted decisions here supersede its secret-file approach, UID/GID matching, manual-migration requirement, and deferred Nginx setup. The historical Step 1 file remains unchanged. The revised Step 2 instructions are linked below.
 
 #### Accepted Startup and Database Behavior
 
@@ -87,7 +84,7 @@ The [generated Step 1 file](../../../implementations/tenant-infrastructure/step-
 - The manual seeder creates a fixed-email user and is not idempotent; repeating it may fail on the unique email constraint.
 - The pasted PHP formatting should be normalized using the project's Pint command. Formatting was not applied during review.
 
-The [Step 2 instructions](../../../implementations/tenant-infrastructure/step-02-nginx-and-wildcard-subdomains.md) have been manually implemented and reviewed; completion evidence is recorded below.
+The Step 2 instructions have been manually implemented and reviewed; completion evidence is recorded below.
 
 ## Step 2 — Nginx and Wildcard Subdomains
 

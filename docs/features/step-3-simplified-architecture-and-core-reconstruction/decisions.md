@@ -12,7 +12,7 @@ These decisions govern CrownFalcon from the Phase 3 rewrite onward. The [Simplif
 
 **Why.** The developer should be able to trace a real operation, explain its effects, diagnose failures and change a business rule without AI. Small batches give the developer time to read and edit the code. Independent review keeps each checkpoint aligned with the approved plan.
 
-**Scope and authorization.** A developer-assigned checkpoint authorizes direct implementation and verification in its temporary discussion. Keep planning, independent review and guide generation separate. Planning authorizes no application edits. Reviews are read-only. Generate a standalone implementation guide only on explicit request. The [shared workflow](../../my%20ai%20assisted%20workflow.md) covers task boundaries, verification and optional guides.
+**Scope and authorization.** A developer-assigned checkpoint authorizes direct implementation and verification in its temporary discussion. Keep planning, independent review and implementation separate. Planning authorizes no application edits. Reviews are read-only. The [shared workflow](../../my%20ai%20assisted%20workflow.md) covers task boundaries, verification and direct implementation.
 
 ### 1. Start from the correct checkout
 
@@ -20,7 +20,7 @@ Follow the [handoff checklist](README.md#before-step-01). All discussions use th
 
 Read [Current feature](../../CURRENT_FEATURE.md) first. Consult the target checkout’s `CODEBASE_MAP.json` before source exploration. If the base has no valid map, inspect the Git tree and relevant paths directly and establish the target map in Step 01. Never import the historical checkout’s index.
 
-Read the target’s `AGENTS.md`, applicable `.ai/rules/`, relevant shared documents, [feature README](README.md), [implementation plan](implementation.md) and relevant step guides. Use the [business specification](../../Business%20Operating%20System%20Spec.md) for requirements and the [roadmap](../../CrownFalcon%20Development%20Roadmap.md) for sequence. Verify installed versions, actual source and callers before relying on a planned behavior. Surface material discrepancies before dependent work.
+Read the target’s `AGENTS.md`, applicable `.ai/rules/`, relevant shared documents, [feature README](README.md), [implementation plan](implementation.md) and relevant step records. Use the [business specification](../../Business%20Operating%20System%20Spec.md) for requirements and the [roadmap](../../CrownFalcon%20Development%20Roadmap.md) for sequence. Verify installed versions, actual source and callers before relying on a planned behavior. Surface material discrepancies before dependent work.
 
 ### 2. Preserve the approved sequence
 
@@ -265,9 +265,9 @@ Conclude with **Accepted**, **Corrections required**, **Verification pending** o
 
 When authorized, the main discussion updates the numbered tracker row and dated evidence in [the plan](implementation.md), records lasting decisions and keeps the README aligned. Update the short current-feature pointer only after review and verification support advancement. Preserve historical records and keep open issues visible until fixes are verified.
 
-Generate a standalone guide only when explicitly requested. Create only the requested `implementations/{feature-name}/step-NN-short-description.md` with complete copy-ready contents, exact paths, create or replace instructions, setup, formatting, map maintenance, verification, expected results and cleanup. Stop after generation without applying code, editing tracking files or generating later steps.
+Never use, restore or recreate `implementations/` or generate standalone manual coding guides. Implement authorized changes directly and explain each batch in the conversation.
 
-A plan, generated guide, handoff or historical test result cannot close a checkpoint. After all checkpoints pass, submit the verified step to its section discussion for acceptance. Follow the commit and tag sequence in section 4. Advance only after all required coverage passes and the accepted step is committed.
+A plan, handoff or historical test result cannot close a checkpoint. After all checkpoints pass, submit the verified step to its section discussion for acceptance. Follow the commit and tag sequence in section 4. Advance only after all required coverage passes and the accepted step is committed.
 
 ## 02 — Aureus ERP — Mandatory Architectural Reference
 

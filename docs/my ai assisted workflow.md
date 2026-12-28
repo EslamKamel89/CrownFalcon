@@ -13,7 +13,6 @@ Read [Current feature](CURRENT_FEATURE.md) first. The [approved decisions](featu
 | Planning | Inspect and discuss the assigned level. Record plans only when authorized. |
 | Developer-assigned checkpoint | Implement directly in the temporary discussion, one reviewed batch at a time. |
 | Review | Inspect actual changes and evidence read-only. Send findings back to the owning discussion. |
-| Standalone guide | Generate only the explicitly requested current guide under section 6. |
 | Documentation or progress | Edit only the requested records. Advance status only with accepted evidence. |
 
 A planning or documentation request alone grants no permission to implement or change Git state. Capture the tree only when starting an assigned checkpoint. The developer makes the final decisions. No separate CLI handoff or pasted diff is required when the checkout is available.
@@ -28,17 +27,17 @@ Use the [business specification](Business%20Operating%20System%20Spec.md) for re
 
 The simplified `main` descends from `7be1278`. The reference trees were transferred in `6d57aaa`. Follow the [handoff checklist](features/step-3-simplified-architecture-and-core-reconstruction/README.md#before-step-01). Preserve the archive at `archive/phase-2-main`, keep environments separate and use this checkout's own map. Never repeat the transfer or import the old runtime.
 
-Use the [historical coverage mapping](features/step-3-simplified-architecture-and-core-reconstruction/implementation.md#historical-coverage-and-evidence) to recover required behaviors, security boundaries and failure cases. Preserve earlier records and guides without importing their runtime assumptions or pass counts.
+Use the [historical coverage mapping](features/step-3-simplified-architecture-and-core-reconstruction/implementation.md#historical-coverage-and-evidence) to recover required behaviors, security boundaries and failure cases. Preserve earlier records without importing their runtime assumptions or pass counts.
 
 ### Codebase map
 
 Keep `CODEBASE_MAP.json` a flat JSON object keyed by unique, case-correct repository-relative file paths with forward slashes. Each value is a metadata object with a concise responsibility summary. Where applicable include namespace, classes, traits, inheritance, properties, constants and method or function signatures with visibility, modifiers, parameters and declared returns. Omit empty fields, bodies, secrets, installed dependencies, caches and build artifacts. No directory entries, wrappers or progress records. Prefer syntax-aware extraction without executing application files.
 
-Assess every applied change, including tests, routes, configuration, infrastructure, dependencies and package structure. Update only affected paths, responsibilities, declarations and architectural boundaries. Remove stale entries in scope and preserve other content. Validate JSON, key uniqueness, path existence, metadata types and changed declarations against source. Leave the file untouched if indexed information is unchanged. Report missing or stale entries in review. A guide includes map instructions only.
+Assess every applied change, including tests, routes, configuration, infrastructure, dependencies and package structure. Update only affected paths, responsibilities, declarations and architectural boundaries. Remove stale entries in scope and preserve other content. Validate JSON, key uniqueness, path existence, metadata types and changed declarations against source. Leave the file untouched if indexed information is unchanged. Report missing or stale entries in review.
 
 ## 3. Architecture and Aureus ERP
 
-Read the [Simplified Architecture Rules](Simplified%20Architecture%20Rules.md) before planning, writing, testing or reviewing any Phase 3 or later change or guide. Check every application method contract and relevant variable annotation against real values. Apply complexity limits and get prior approval for justified exceptions. These rules take priority over Aureus conventions. Report blockers with the violated rule, location, impact, simpler safe alternative and tradeoffs.
+Read the [Simplified Architecture Rules](Simplified%20Architecture%20Rules.md) before planning, writing, testing or reviewing any Phase 3 or later change. Check every application method contract and relevant variable annotation against real values. Apply complexity limits and get prior approval for justified exceptions. These rules take priority over Aureus conventions. Report blockers with the violated rule, location, impact, simpler safe alternative and tradeoffs.
 
 Follow the [design rules](features/step-3-simplified-architecture-and-core-reconstruction/README.md#design-rules) and [resource ownership contract](CrownFalcon%20Development%20Roadmap.md#resource-registration-and-lifecycle-ownership). Phase 3 reconstructs one mandatory Core. Optional module coordination belongs to Phase 4 and automated production provisioning to Phase 5. Preserve Website followed by Blog with Blog depending on Website.
 
@@ -84,43 +83,9 @@ Use one shared development checkout and Git branch with linear history after han
 6. **Close the step.** After all checkpoints pass, submit the whole step to the section discussion. When authorized, record progress and dated evidence in the feature plan, keep its README aligned and update the short current pointer only after acceptance. Check the final staged step against HEAD, including approved documentation. Resolve unrelated staged work before committing. On explicit developer request make one commit for the accepted step before starting the next step.
 7. **Close milestones.** The phase discussion accepts completed sections. The developer accepts the phase. With explicit authorization place one annotated tag on each accepted section's final commit and one on the accepted phase's final commit. Never rewrite history or move existing tags.
 
-## 6. Optional implementation guides
+## 6. Direct implementation
 
-Only an explicit guide request authorizes creating or revising `implementations/{feature-name}/step-NN-short-description.md`. Use the feature directory name including its roadmap prefix. Keep historical guides. Create only the requested current file and its parent if needed. Do not apply instructions, edit the map or tracking files, run the proposed setup or generate future guides. A guide does not bypass batch confirmation or review.
-
-Each guide must stand alone. Include all nine items below.
-
-1. **Step and objective:** its number, purpose, and link to the approved feature milestone.
-2. **Prerequisites and current behavior:** what already exists and which previous results it depends on.
-3. **Affected files:** exact paths and explicit instructions to create, replace the entire file, or delete it.
-4. **Implementation:** complete final file contents in code blocks, ordered as a developer would naturally create and connect them, with all required commands and necessary explanations only.
-5. **Expected output:** observable behavior when the step works.
-6. **Verification.** Include the integrated tests, setup, commands and expected results for the step and any required manual checks.
-7. **Failure handling:** relevant pitfalls, cleanup, and any destructive commands clearly identified.
-8. **Map and review handoff.** Specify affected map entries, validation, completion criteria, diff and verification evidence for independent review.
-9. **Maintainability evidence.** Include accurate PHPDoc, a concise success and failure trace, breakpoints, a change location, approved exceptions and the assertions that demonstrate each outcome.
-
-### Natural Implementation Order
-
-- Explain the entry point first and follow calls in execution order. Place prerequisites before dependent commands, then verify and clean up.
-- Introduce each file with its exact path and an unambiguous create or replace instruction. Put its complete final contents immediately afterward in a correctly labeled code block.
-- Keep explanations limited to necessary prerequisites, non-obvious decisions, execution order, failure handling, and expected results. Do not add teaching sections, basic syntax explanations, or line-by-line commentary.
-- Identify any temporary broken state and when it is safe to run the application again. Include meaningful checks where needed without interrupting the implementation with repeated summaries.
-- The required contents above are a coverage checklist, not a mandatory section order. Keep supporting inventories and references from interrupting the implementation sequence.
-
-### Complete Code and Necessary Explanations
-
-- Supply complete working code for every file created or modified in the current step, including configuration, registration, supporting files, and test code and setup. Give the full final contents of existing files as well as new files; do not substitute partial snippets, insertion instructions, or a diff for the complete file.
-- Keep each file's final contents together in a code block that can be copied directly. Do not split a file into teaching excerpts or require the developer to assemble fragments.
-- Do not use pseudocode, TODOs, omitted sections, or instructions such as "implement the remaining logic" or "repeat for the other files". Identify file deletions explicitly. For generated artifacts such as lock files, provide the exact regeneration command rather than fabricated file contents.
-- Include every setup, generation, migration, build, formatting, verification, and cleanup command needed for the step, with the working directory or container and expected result. Clearly separate commands from file contents and state how generated files relate to the supplied final code.
-- The developer must be able to complete the step by following the document in order, without inventing missing code, discovering undocumented setup, or depending on a future step. Previously verified steps may be listed as prerequisites rather than repeated.
-- Resolve missing information that affects correctness before generating the file. For secrets or environment-specific inputs, provide a concrete generation or configuration instruction; never invent credentials or present unresolved placeholders as working code.
-- Keep prose concise. Brevity must not remove complete code, required commands, necessary failure handling, or verification evidence requirements.
-
-Provide code only for the current step. Avoid unrelated refactoring, speculative abstractions, dependency changes outside the approved scope, and instructions that assume future steps already exist. Complete code is a requirement for the proposed implementation, not a claim that it has already been executed or verified.
-
-The repository takes precedence if it differs from the generated file. Adapt the next proposal to the implementation the developer actually chose, provided it satisfies the agreed requirements.
+Never use, restore or recreate `implementations/` or generate standalone manual coding guides. Implement authorized changes directly and explain each batch in the conversation. Keep plans and completion evidence in the feature documentation. Use the checked-out source and tests to verify behavior.
 
 ## 7. Verification and Completion
 
@@ -144,7 +109,7 @@ Use only database-free checks until the guarded disposable environment is availa
 
 Do not supply temporary PHP through shell heredocs, `php -r`, Tinker snippets, or separate throwaway script files. Run the saved file directly with `php playground.php`, using explicit arguments when several temporary check modes are needed. Ordinary Artisan, test-runner, formatting, build, and infrastructure commands remain appropriate; this decision governs temporary PHP check code, not every verification command. Existing permanent test helpers and subprocess fixtures remain part of their test suites.
 
-Before running or proposing a temporary check, inspect the current playground if present. If the base has no playground, record that fact and remove only the temporary file created for the check on success or failure. Every implementation guide that needs a temporary check must provide its complete temporary `playground.php` contents, the exact execution command and container/project, expected output and exit status, and cleanup instructions. Do not add a playground check when existing tests already prove the behavior.
+Before running or proposing a temporary check, inspect the current playground if present. If the base has no playground, record that fact and remove only the temporary file created for the check on success or failure. Do not add a playground check when existing tests already prove the behavior.
 
 Preserve the developer's existing playground contents and uncommitted edits with a backup before replacement. On success or failure, put back the exact backup without using Git to discard edits. Temporary probes and generated resources must also be cleaned up. Playground changes are diagnostic work, not feature completion evidence by themselves, and must not become part of the production implementation.
 
