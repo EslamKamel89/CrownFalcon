@@ -2,7 +2,7 @@
 
 ## Status and purpose
 
-**Phase 3 · Approved roadmap · No implementation started.** The first pending step is [Step 01](#step-01--establish-the-rewrite-baseline). Use the [rewrite checkout](README.md#before-step-01). Transferred documents provide no evidence of implementation or passing checks.
+**Phase 3 · Approved roadmap · Step 01 complete.** The first pending step is [Step 02](#step-02--remove-obsolete-package-integrations). Use the [rewrite checkout](README.md#before-step-01). Transferred documents provide no evidence of implementation or passing checks.
 
 [Decisions](decisions.md) · [Phase index and design rules](README.md) · [Roadmap](../../CrownFalcon%20Development%20Roadmap.md) · [Business requirements](../../Business%20Operating%20System%20Spec.md) · [Workflow](../../my%20ai%20assisted%20workflow.md)
 
@@ -10,7 +10,7 @@
 
 Sections 3.1–3.21 implement the approved roadmap in order. Phase 3 has **48 steps with integrated testing**. Use the tracker as the status and evidence index. The detailed steps specify the work and acceptance checks. Steps 01–30 reconstruct and verify the foundation. Steps 31–48 address outstanding requirements and final integration. See the [historical mapping](#historical-coverage-and-evidence) before consulting older files.
 
-Apply the [approved decisions](decisions.md) over older instructions. Each section discussion owns its numbered steps. Use a fresh main discussion for each step and one temporary conversation branch per checkpoint. All use the same development branch. Standalone guides are optional.
+Apply the [approved decisions](decisions.md) over older instructions. Each section discussion owns its numbered steps. Use separate step and checkpoint discussions when helpful. Roles can change within one conversation. All use the same development branch. Standalone guides are optional.
 
 - **Developer trials.** Each section ends with a short hands-on exercise. Start with the database-free boundary, then use only a guarded disposable project. A and B are test tenants on different servers. The assistant supplies the verified commands or browser paths, fixtures, expected results and cleanup with the section handoff. Until a UI exists, use the verified operation through its focused example. Never add public diagnostics or bypass authorization for a trial. These are planned exercises. Report observed results separately from instructions. Trials complement automated coverage and the required step walkthrough.
 - **Before the step.** Plan only its checkpoints here when authorized, after checking the current checkout and any required handoff inventories. Record each checkpoint’s objective, entry point, scope, acceptance checks and evidence. Assign one at a time with an index tree baseline. Plan batches only in the temporary discussion.
@@ -28,7 +28,7 @@ Apply the [approved decisions](decisions.md) over older instructions. Each secti
 
 | Step | Output | Status | Evidence |
 | --- | --- | --- | --- |
-| 01 | [Establish the rewrite baseline](#step-01--establish-the-rewrite-baseline) | Current, not started | Pending |
+| 01 | [Establish the rewrite baseline](#step-01--establish-the-rewrite-baseline) | Complete | [Evidence](#step-01-completion-record) |
 | 02 | [Remove obsolete package integrations](#step-02--remove-obsolete-package-integrations) | Not started | Pending |
 | 03 | [Build a disposable test environment](#step-03--build-a-disposable-test-environment) | Not started | Pending |
 | 04 | [Add the second database server](#step-04--add-the-second-database-server) | Not started | Pending |
@@ -87,7 +87,35 @@ Preserve both reference trees in the existing rewrite checkout. Until 3.2, use s
 
 **Immediate verification.** Compare both inventories at handoff and distinguish later documentation edits from transfer discrepancies. Verify the base application, approved Phase 3 plan, historical guides, current pointer and unique map paths. Confirm no application code was imported with the documents. Verify the installed skills and mandatory architecture rules.
 
-**Required coverage.** Keep the recurring checks small and independent of the archive. Automate validation of unique map keys, existing paths and declaration metadata plus the project’s active documentation links. Exercise missing paths and malformed entries. Verify the copied archive once against its source without coupling future tests to a second checkout or freezing active plans.
+**Required coverage.** Keep the recurring checks small and independent of the archive. Automate validation of unique map keys, existing paths outside `docs/`, PHP file coverage in `app/` and `tests/`, declaration metadata and links within and between the two command guides. Exercise missing paths and malformed entries. Verify the copied archive once against its source without coupling future tests to a second checkout or freezing active plans.
+
+#### Step 01 completion record
+
+2026-12-28 — Developer approved. The original suite passed 23 tests with 80 assertions. The final combined run below includes PHP map completeness and both command guides. Tests exclude files under `docs/` by developer request.
+
+At `cf4c8ad`, `main` descends from `7be1278`. Comparing `1cc7d21` with `6d57aaa` under `docs/` and `implementations/` confirms all 83 source files match, including 70 guides. The only additions are the original README and plan under `docs/features/tenant-infrastructure/` and both guides under `implementations/tenant-infrastructure/`, unchanged from the base. Outside those trees the transfer touched only agent instructions and skills. Later revisions `150fdd2`, `16ba7f5` and `cf4c8ad` updated active guidance separately.
+
+Preserve these migration keys from `1fb83d8` in their owning databases. The first six central keys also exist in the rewrite base.
+
+**Central**
+
+- `0001_01_01_000000_create_users_table`
+- `0001_01_01_000001_create_cache_table`
+- `0001_01_01_000002_create_jobs_table`
+- `2019_09_15_000010_create_tenants_table`
+- `2019_09_15_000020_create_domains_table`
+- `2026_09_07_090946_create_permission_tables`
+- `2026_09_14_105556_add_database_credentials_to_tenants_table`
+- `2026_11_22_000031_add_server_assignment_to_tenants_table`
+- `2026_12_01_000032_add_language_to_central_users_table`
+
+**Tenant**
+
+- `2026_12_01_000001_create_tenant_users_table`
+- `2026_12_01_000002_add_language_to_tenant_users_table`
+- `2026_12_10_000001_create_tenant_permission_tables`
+
+Map legacy `server_id`, `tenancy_db_name`, `tenancy_db_username` and `tenancy_db_password` without logging credentials. Keep existing `cf_t_` databases and `cf_u_` logins. Backfill placement only from a verified historical primary. Preserve local IDs, hashes, remember tokens, nullable `language`, guard-specific grants and the `App\Models\User` pivot discriminator. Reconcile queued `tenant_id` payloads before switching runtimes. See the [coverage matrix](#historical-coverage-and-evidence) for later verification.
 
 ### Step 02 — Remove obsolete package integrations
 

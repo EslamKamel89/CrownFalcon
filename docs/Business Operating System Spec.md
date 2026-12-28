@@ -67,6 +67,12 @@ Examples:
 
 The system must allow a tenant to activate only the capabilities it needs.
 
+### Commercial products
+
+**DECIDED — CrownFalcon uses one maintained codebase with independently deployable commercial products.** Each product shares the mandatory Core and can reuse business modules. Keep industry-specific behavior in modules within the same codebase so new products can launch without maintaining separate forks.
+
+For example, a general ERP and a restaurant management product could share Inventory and Purchasing. The restaurant product could release a kitchen order feature without requiring a simultaneous ERP deployment.
+
 ## 1.2 Product Name
 
 ### DECIDED
@@ -230,7 +236,7 @@ Phase 4 focuses on tenant activation of deployed code.
 
 ## DECIDED
 
-All supported modules are included in the application's codebase/deployment.
+Each product deployment includes Core and all modules that product supports. Within a deployment, each tenant can activate only modules the product offers. Product deployment and tenant activation remain separate decisions.
 
 The agreed package layout is:
 

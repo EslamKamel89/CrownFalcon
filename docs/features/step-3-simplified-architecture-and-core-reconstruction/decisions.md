@@ -8,7 +8,7 @@ These decisions govern CrownFalcon from the Phase 3 rewrite onward. The [Simplif
 
 ## 01 — Development hierarchy and discussion ownership
 
-**Decision.** Use one dedicated discussion per phase, one per section, one main discussion per numbered step and one temporary conversation branch per checkpoint. Work through batches in that temporary discussion. Require one developer confirmation per batch, including the final batch and corrections.
+**Decision.** Use the roles below as guidance across all nine skills. Separate conversations are optional. Switch roles, combine requested activities or group related work into a single reviewable batch here. Apply the responsibilities of each role to its task, including independent review. Keep original baselines, isolation, verification and explicit authorization boundaries. Require one developer confirmation per batch, including the final batch and corrections.
 
 **Why.** The developer should be able to trace a real operation, explain its effects, diagnose failures and change a business rule without AI. Small batches give the developer time to read and edit the code. Independent review keeps each checkpoint aligned with the approved plan.
 
@@ -136,7 +136,7 @@ For every batch, including corrections:
 7. **Stop and wait for developer confirmation.** This applies even to the last batch.
 8. After confirmation, stage and verify the approved batch as described in section 4. Only then start the next batch or complete checkpoint verification.
 
-Use the [workflow skills](../../CrownFalcon%20Workflow%20Skills.md) for the implementation branch, optional read-only questions branch and fresh-discussion handoff. A questions branch cannot approve or change the batch. Questions and requests for explanation do not authorize the next batch. Incorporate feedback and re-read the current files before continuing. Leave progress tracking to the main discussion.
+Use the [workflow skills](../../CrownFalcon%20Workflow%20Skills.md) for the implementation branch, optional questions branch and fresh-discussion handoff. Handle explicit requests for corrections, verification or approval in the same conversation. Recheck the exact batch before acting. Questions and requests for explanation do not authorize the next batch. Incorporate feedback and re-read the current files before continuing. Leave progress tracking to the main discussion.
 
 ### 6. Implement in execution order
 

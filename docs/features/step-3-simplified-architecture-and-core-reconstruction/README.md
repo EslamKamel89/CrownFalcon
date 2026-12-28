@@ -34,7 +34,7 @@ The [Simplified Architecture Rules](../../Simplified%20Architecture%20Rules.md) 
 
 The 21 sections contain 48 steps. Each section ends with a developer trial linked below. Tenant welcome pages arrive at Step 13, protected dashboards at Step 22 and operator onboarding at Step 37. Step 30 must pass before new product capabilities begin.
 
-The assistant creates and runs focused tests after each batch, broader tests at checkpoint completion and a full coverage audit before closing each step. The developer reviews application behavior and implementation. The assistant reviews test code. Use a dedicated discussion for each section and a main discussion for each step. Record checkpoints in the plan just before the current step. Implement in a temporary conversation per checkpoint and stage each batch only after developer confirmation. Standalone guides are optional and require an explicit request.
+The assistant creates and runs focused tests after each batch, broader tests at checkpoint completion and a full coverage audit before closing each step. The developer reviews application behavior and implementation. The assistant reviews test code. Use separate section and step discussions when helpful. Record checkpoints in the plan just before the current step. Implement in the same conversation or a checkpoint branch and stage each batch only after developer confirmation. Standalone guides are optional and require an explicit request.
 
 | Approved section | Local steps | Developer trial |
 | --- | --- | --- |

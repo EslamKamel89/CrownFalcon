@@ -1,6 +1,6 @@
 {
   ".agents/skills/batch-questions/SKILL.md": {
-    "summary": "Answer questions about the last batch in a sentence or two."
+    "summary": "Answer batch questions briefly and handle requested follow-ups in the same conversation."
   },
   ".agents/skills/batch-questions/agents/openai.yaml": {
     "summary": "Picker label and invocation prompt for Batch Questions."
@@ -233,6 +233,9 @@
   "bootstrap/providers.php": {
     "summary": "Registers application, Filament, tenancy and permission providers."
   },
+  "commands.md": {
+    "summary": "Copyable local development commands for Docker, Laravel, assets, PostgreSQL, tests, troubleshooting and Git."
+  },
   "composer.json": {
     "summary": "PHP requirements, Composer autoload mappings and lifecycle scripts."
   },
@@ -385,7 +388,7 @@
     ]
   },
   "database/migrations/2019_09_15_000010_create_tenants_table.php": {
-    "summary": "Creates the Stancl tenant registry.",
+    "summary": "Creates the legacy central tenant registry.",
     "classes": [
       {
         "name": "CreateTenantsTable",
@@ -493,7 +496,7 @@
     "summary": "Read-only acceptance checks, contract and execution tracing, and optional review report format."
   },
   "docs/Business Operating System Spec.md": {
-    "summary": "BOS product requirements, explicit data ownership, architecture and plugin portability constraints."
+    "summary": "BOS product requirements, one shared codebase for independently deployable products, explicit data ownership, architecture and plugin portability constraints."
   },
   "docs/CURRENT_FEATURE.md": {
     "summary": "Read first for active feature, next prerequisite, pending step and binding decisions."
@@ -505,7 +508,7 @@
     "summary": "Approved phase sequence, hands-on milestones, development hierarchy and resource ownership boundaries."
   },
   "docs/CrownFalcon Workflow Skills.md": {
-    "summary": "Numbered workflow skill commands, discussion roles, batch approval, testing, handoffs and rewrite transfer."
+    "summary": "Flexible workflow skills, optional conversation branches, batch approval, testing and handoffs."
   },
   "docs/Simplified Architecture Rules.md": {
     "summary": "Mandatory Phase 3 and later rules on explicit operations, storage, PHPDoc, complexity limits, exceptions and acceptance evidence."
@@ -609,6 +612,12 @@
       }
     ]
   },
+  "tests/Unit/CodebaseMapTest.php": {
+    "summary": "Check map integrity and PHP file coverage in app and tests, excluding docs paths."
+  },
+  "tests/Unit/CommandLinksTest.php": {
+    "summary": "Check links within and between the two command guides."
+  },
   "tests/Unit/ExampleTest.php": {
     "summary": "Example unit assertion independent of the application.",
     "namespace": "Tests\\Unit",
@@ -626,6 +635,9 @@
         ]
       }
     ]
+  },
+  "tests/Unit/MapDeclarationsTest.php": {
+    "summary": "Compare mapped PHP classes and JavaScript function signatures with source."
   },
   "tests/commands.md": {
     "summary": "Database-free baseline test setup and Pest commands."

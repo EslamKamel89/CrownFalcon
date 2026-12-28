@@ -50,7 +50,7 @@ Follow [Decision 02](features/step-3-simplified-architecture-and-core-reconstruc
 
 ## 4. Plan just in time
 
-Keep approved numbering. Each parent discussion plans, coordinates, reviews and accepts its immediate children. Pass concise outcomes, evidence, unresolved issues and lasting decisions upward.
+Treat the nine skills and conversation roles as flexible guidance. Combine tasks, change roles or continue in the same conversation as requested. Keep independent review separate from corrections and preserve scope, testing, safety and Git approvals. Keep approved numbering. Each parent discussion plans, coordinates, reviews and accepts its immediate children. Pass concise outcomes, evidence, unresolved issues and lasting decisions upward.
 
 | Discussion | Planning responsibility | Record |
 | --- | --- | --- |

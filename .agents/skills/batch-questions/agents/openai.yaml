@@ -1,4 +1,4 @@
 interface:
   display_name: "04 · Batch Questions"
-  short_description: "Answer questions about the last batch in a sentence or two"
-  default_prompt: "Use $batch-questions in this read-only conversation branch. Answer my questions about the last batch very briefly."
+  short_description: "Answer batch questions and handle requested follow-ups"
+  default_prompt: "Use $batch-questions to answer my batch questions briefly and handle requested changes here."

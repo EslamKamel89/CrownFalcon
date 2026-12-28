@@ -5,7 +5,7 @@ description: Finalize one reviewed CrownFalcon batch on developer approval. Anal
 
 **CrownFalcon rule #1 — Keep code simple, explicit and easy to understand.** Before staging, check that the changed code and tests reveal their inputs, decisions and effects without hidden global state. If the path is needlessly hard to follow, return it for simplification before staging. Apply `docs/Simplified Architecture Rules.md` sections 8–11 for PHPDoc, complexity limits, prior approvals and success and failure traces.
 
-Work in the assigned implementation discussion. Follow AGENTS.md and the shared workflow. A read-only review, question, embedded preparation or automatic selection never authorizes staging. An explicit developer invocation to finish the reviewed batch counts as confirmation of that batch. Respect narrower instructions.
+Use in any conversation. Follow AGENTS.md and the shared workflow. A review, question, embedded preparation or automatic selection alone never authorizes staging. Stop after preparation when asked to verify only or leave changes unstaged. An explicit developer invocation to finish the reviewed batch counts as confirmation of that batch. Respect narrower instructions.
 
 ## Prepare and verify
 

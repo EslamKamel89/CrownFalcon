@@ -5,7 +5,7 @@ description: Compress a long CrownFalcon discussion into a concise paste-ready h
 
 **CrownFalcon rule #1 — Keep code simple, explicit and easy to understand.** Carry this rule into the handoff. Keep the entry point, important decisions and any unresolved complexity clear for the next discussion.
 
-Read-only. Preserve the current role, including questions-only restrictions. Follow the project navigation order, compare the latest conversation decisions with the current checkout and note discrepancies. Never summarize a plan as implemented or a test command as passed without evidence.
+Carry forward actual developer constraints and drop obsolete conversation roles. Follow the project navigation order, compare the latest conversation decisions with the current checkout and note discrepancies. Never summarize a plan as implemented or a test command as passed without evidence.
 
 Return one self-contained Markdown block beginning with `$resume-discussion` for the developer to paste. Aim for under 350 words. Keep exact identifiers, safety boundaries and unresolved issues even if that requires more. Include only applicable items.
 
@@ -15,4 +15,4 @@ Return one self-contained Markdown block beginning with `$resume-discussion` for
 - Actual verification commands, outcomes, counts, skips, isolation and cleanup, remaining coverage and blockers. Distinguish reported from observed results.
 - Last review and approval state, pending developer decisions and the single next action. Require a fresh project and progress index before resuming. Carry no implied approval for new edits, staging or commits.
 
-Exclude credentials, personal data and raw logs. Do not write a handoff file, fork a conversation, change Git or continue implementation.
+Exclude credentials, personal data and raw logs. A handoff alone ends with the summary. Handle other explicitly requested work here.

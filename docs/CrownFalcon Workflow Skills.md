@@ -4,11 +4,19 @@
 
 The skill picker shows the workflow order. Type the short command in the relevant discussion. The numbers belong to the display names, so existing `$simplify-batch` and `$walk-unstaged` commands still work. Each command corresponds to a directory under `.agents/skills/`.
 
+## Using the skills together
+
+Use any of the nine skills in the current conversation. The numbers suggest an order. Choose the steps that fit, combine related tasks and adapt the level of detail. Move from questions to edits or from preparation to implementation without an exit command or a new chat. A question alone calls for an answer.
+
+For example, ask “Why does this fail?” Then say “Fix it here, run the focused checks and leave it unstaged.” For a combined request, try “Prepare the checkpoint and implement the first batch here.”
+
+Keep the original baseline, preserve unrelated edits and verify changes. Separate independent review from corrections. Require confirmation before staging the reviewed batch. Explicit limits such as “explain only” or “do not stage” take priority.
+
 ## Quick start
 
-1. In the main discussion for a step, send `$prepare-checkpoint` when ready to start. Branch the **conversation** with the resulting assignment. All discussions share the same checkout and Git branch.
-2. In that branch, send `$implement-batches` with the assignment. It implements one batch, runs `$simplify-batch`, prepares tests and documentation, then pauses. Review the application changes and reading guide.
-3. For questions, branch the conversation **before staging**. Send `$batch-questions` and your question, or ask for `$walk-unstaged`. Return to the implementation discussion for corrections or approval.
+1. In the main discussion for a step, send `$prepare-checkpoint` when ready to start. Continue here or branch the **conversation** with the assignment. All discussions share the same checkout and Git branch.
+2. Send `$implement-batches` with the assignment. It implements one batch, runs `$simplify-batch`, prepares tests and documentation, then pauses. Review the application changes and reading guide.
+3. Ask questions or request a walkthrough at any point. Request corrections here when needed.
 4. In the implementation discussion, send **`$finish-batch`** to confirm the reviewed batch, verify it and stage only its changes. This never commits. Send “Next batch” when ready. Repeat until the checkpoint handoff.
 5. In the main step discussion, send `$review-checkpoint` with the handoff. Return any corrections to the implementation discussion. The main discussion accepts checkpoints. The section discussion accepts the complete step.
 
@@ -19,8 +27,8 @@ The skill picker shows the workflow order. Type the short command in the relevan
 | 01 · Prepare Checkpoint | `$prepare-checkpoint` | Main step discussion. Scope one checkpoint and capture its original index tree when starting. |
 | 02 · Implement Batches | `$implement-batches` | Temporary implementation branch. Set the role once and work through one batch at a time. |
 | 03 · Simplify Batch | `$simplify-batch` | Automatic in 02. Invoke again after manual edits to simplify the same unstaged batch without staging. |
-| 04 · Batch Questions | `$batch-questions` | Optional questions branch. Answer in one or two sentences. No edits, staging or approvals. |
-| 05 · Walk Unstaged | `$walk-unstaged` | Optional spoken walkthrough of one production path, including relevant new files. Excludes tests and documentation. |
+| 04 · Batch Questions | `$batch-questions` | Answer briefly by default and handle requested follow-up work here. |
+| 05 · Walk Unstaged | `$walk-unstaged` | Explain an unstaged production path or named files in plain spoken language. |
 | 06 · Finish Batch | `$finish-batch` | Implementation branch. Confirm the reviewed batch, check its scope, update docs and map, verify tests and stage once. |
 | 07 · Review Checkpoint | `$review-checkpoint` | Main step discussion. Review the complete checkpoint against the original tree without editing. |
 | 08 · Hand Off Discussion | `$handoff-discussion` | Any long discussion. Produce a compact handoff to paste into a fresh discussion. |
@@ -34,7 +42,7 @@ The skill picker shows the workflow order. Type the short command in the relevan
 $implement-batches Use the checkpoint assignment above. Start the first batch.
 ```
 
-**Questions branch** while the batch is still unstaged
+**Questions in any conversation**
 
 ```text
 $batch-questions Why do we verify the actor again inside the transaction?
@@ -46,7 +54,7 @@ Follow-up questions stay concise. For an execution trace, ask for one concrete p
 $walk-unstaged Follow the denial path when two tenants have the same local user ID.
 ```
 
-**Back in implementation**
+**Confirm the reviewed batch**
 
 ```text
 $finish-batch

@@ -1,11 +1,11 @@
 ---
 name: simplify-batch
-description: Simplify the latest unstaged CrownFalcon implementation batch in place. Use after each batch or correction to improve PHP, Laravel queries and readability without changing behavior. Skip explanation-only and questions branches.
+description: Simplify the latest unstaged CrownFalcon implementation batch in place. Use after each batch or correction to improve PHP, Laravel queries and readability without changing behavior. Use in any conversation when requested or during implementation.
 ---
 
 **CrownFalcon rule #1 — Keep code simple, explicit and easy to understand.** Prefer a few extra readable lines over a clever shortcut. Remove indirection only when the result is easier to trace and preserves behavior, authorization and isolation. Apply `docs/Simplified Architecture Rules.md` sections 8–11 for PHPDoc, complexity limits, prior approvals and success and failure traces.
 
-Apply only to the implementation conversation's current batch. Follow AGENTS.md and the active decisions. Identify the last batch from its assignment, reading guide or handoff and verify it against the checkout. Compare `git diff --name-status`, `git diff --cached --name-status` and `git ls-files --others --exclude-standard`. Inspect scoped unstaged hunks against the index and relevant new files. Preserve earlier staged work, manual changes and unrelated hunks. If ownership is unclear, ask for the specific missing boundary.
+Apply to the requested change, defaulting to the current batch. Follow AGENTS.md and the active decisions. Identify the last batch from its assignment, reading guide or handoff and verify it against the checkout. Compare `git diff --name-status`, `git diff --cached --name-status` and `git ls-files --others --exclude-standard`. Inspect scoped unstaged hunks against the index and relevant new files. Preserve earlier staged work, manual changes and unrelated hunks. If ownership is unclear, ask for the specific missing boundary.
 
 Trace a realistic input from the entry point through the actual code, callers and tests. Reuse verified Decision 02 research. Investigate uncovered responsibilities in both Aureus repositories before changing them. Check installed PHP and package versions, Boost guidance and relevant official docs for API-dependent changes. Skip unsupported changes and report gaps. No dependency upgrades.
 

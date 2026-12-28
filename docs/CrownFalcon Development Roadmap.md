@@ -6,7 +6,7 @@ Read [Current feature](CURRENT_FEATURE.md) first. The older “Step” headings 
 
 ## Development rules
 
-Follow the [approved decisions](features/step-3-simplified-architecture-and-core-reconstruction/decisions.md) over conflicting older guidance. Plan phases here, sections in the feature README, and steps and just-in-time checkpoints in its implementation plan. Use one discussion per phase, section, step and checkpoint. Plan and implement batches in the checkpoint conversation. Each parent reviews and accepts its children.
+Follow the [approved decisions](features/step-3-simplified-architecture-and-core-reconstruction/decisions.md) over conflicting older guidance. Plan phases here, sections in the feature README, and steps and just-in-time checkpoints in its implementation plan. Use separate discussions for phases, sections, steps and checkpoints when helpful. Plan and implement batches in the checkpoint conversation. Each parent reviews and accepts its children.
 
 Organize future plans around small working capabilities in dependency order. Each section must end with a [developer trial](my%20ai%20assisted%20workflow.md#planning-around-working-capabilities) that can run using the work delivered so far.
 

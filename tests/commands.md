@@ -14,8 +14,8 @@ APP_KEY="base64:$(openssl rand -base64 32)" \
 vendor/bin/pest --compact --fail-on-skipped
 ```
 
-Expect two passing tests and two assertions. The unit example checks a boolean. The feature example requests `/` on the platform host and expects HTTP 200. Keep the URL and platform hostname aligned. Use an uncached configuration and the test defaults in `phpunit.xml`.
+Keep the URL and platform hostname aligned and configuration uncached. Append `tests/Unit` to check map integrity, PHP class metadata, simple JavaScript function declarations and links within and between command guides. External URLs are skipped.
 
-For a focused run append `tests/Feature/ExampleTest.php` or `tests/Unit/ExampleTest.php` to the Pest command above.
+For a focused run append `tests/Unit/CodebaseMapTest.php`, `tests/Feature/ExampleTest.php` or `tests/Unit/ExampleTest.php` to the Pest command above.
 
 This checkout has no isolated testing Compose file or infrastructure script. These examples need no database migrations, workers, frontend build or Docker startup. Reserve infrastructure tests for the guarded testing stack planned in Phase 3.
