@@ -2,7 +2,7 @@
 
 **Phase 3** is the approved successor to [Phase 1](../step-1-tenant-infrastructure/README.md) and [Phase 2](../step-2-core-foundation-and-access-management/README.md). The original implementation stops at [Phase 2 Step 58](../step-2-core-foundation-and-access-management/implementation.md#step-58-completion-record). Phase 3 rebuilds that behavior, then implements the remaining Core requirements once.
 
-**Status.** Steps 01–02 complete. Next is [Step 03 — Build a disposable test environment](implementation.md#step-03--build-a-disposable-test-environment). See the [progress tracker](implementation.md#progress-tracker).
+**Status.** Steps 01–03 complete (including former Step 04). Next is [Step 05 — Register mandatory Core](implementation.md#step-05--register-mandatory-core). See the [progress tracker](implementation.md#progress-tracker).
 
 The [approved decisions](decisions.md) supersede older instructions. Decision 01 governs planning, direct implementation, confirmation and review. Decision 02 requires Aureus ERP research before design and implementation. Simplicity, explicit dependencies and independence from global state take priority over upstream conventions.
 
@@ -32,14 +32,14 @@ The [Simplified Architecture Rules](../../Simplified%20Architecture%20Rules.md) 
 
 ## Plan
 
-The 21 sections contain 48 steps. Each section ends with a developer trial linked below. Tenant welcome pages arrive at Step 13, protected dashboards at Step 22 and operator onboarding at Step 37. Step 30 must pass before new product capabilities begin.
+The 21 sections contain 47 steps. Each section ends with a developer trial linked below. Tenant welcome pages arrive at Step 13, protected dashboards at Step 22 and operator onboarding at Step 37. Step 30 must pass before new product capabilities begin.
 
 The assistant creates and runs focused tests after each batch, broader tests at checkpoint completion and a full coverage audit before closing each step. The developer reviews application behavior and implementation. The assistant reviews test code. Use separate section and step discussions when helpful. Record checkpoints in the plan just before the current step. Implement in the same conversation or a checkpoint branch and stage each batch only after developer confirmation.
 
 | Approved section | Local steps | Developer trial |
 | --- | --- | --- |
 | [3.1 — Simplified foundation](implementation.md#31--simplified-foundation) | 01–02 | [Check platform access without a database](implementation.md#developer-trial--check-platform-access-without-a-database) |
-| [3.2 — Isolated development and testing](implementation.md#32--isolated-development-and-testing) | 03–04 | [Run a disposable two-server environment](implementation.md#developer-trial--run-a-disposable-two-server-environment) |
+| [3.2 — Isolated development and testing](implementation.md#32--isolated-development-and-testing) | 03 | [Run a disposable two-server environment](implementation.md#developer-trial--run-a-disposable-two-server-environment) |
 | [3.3 — Mandatory Core](implementation.md#33--mandatory-core) | 05–06 | [Inspect Core commands and migration paths](implementation.md#developer-trial--inspect-core-commands-and-migration-paths) |
 | [3.4 — Explicit database infrastructure](implementation.md#34--explicit-database-infrastructure) | 07–08 | [Read independently from both servers](implementation.md#developer-trial--read-independently-from-both-servers) |
 | [3.5 — Tenant provisioning](implementation.md#35--tenant-provisioning) | 09–11 | [Create two tenants and retry safely](implementation.md#developer-trial--create-two-tenants-and-retry-safely) |

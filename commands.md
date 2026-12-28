@@ -154,17 +154,11 @@ docker compose exec postgres sh -c 'PGPASSWORD="$PLATFORM_DB_PASSWORD" psql -h 1
 
 ## Tests
 
-Use host PHP 8.4 and OpenSSL. Keep configuration uncached. Only database-free checks are supported until the guarded test stack exists.
-
-Run the full baseline suite with a temporary key.
+Run the [two-server disposable suite with platform and tenant workers](tests/commands.md) from the repository root.
 
 ```bash
-APP_ENV=testing APP_URL=http://localhost PLATFORM_DOMAIN=localhost \
-APP_KEY="base64:$(openssl rand -base64 32)" \
-vendor/bin/pest --compact --fail-on-skipped
+python3 tests/Support/check-infrastructure.py
 ```
-
-Step 03 will replace this temporary command with the [single full-stack command](tests/commands.md#one-command-for-the-full-stack-from-step-03).
 
 Format changed PHP files. This edits files.
 

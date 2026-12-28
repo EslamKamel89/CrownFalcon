@@ -1,25 +1,13 @@
-# Run the rewrite baseline tests
+# Run all CrownFalcon tests
 
-From the rewrite checkout root, use PHP 8.4, Composer and OpenSSL. On a fresh checkout install the locked dependencies including development tools.
-
-```bash
-composer install --no-interaction --prefer-dist --no-plugins --no-scripts
-```
-
-Until Step 03, run all database-free tests from the repository root with this single command. Keep configuration uncached.
+From the checkout root on macOS or Linux, use Python 3.9 or newer, Git and a running local Docker engine with Compose v2 and BuildKit. Allow Docker access to the system temporary directory and network access for image and dependency builds. No host PHP, Composer, Node, development containers or environment file is required.
 
 ```bash
-APP_ENV=testing APP_URL=http://localhost PLATFORM_DOMAIN=localhost \
-APP_KEY="base64:$(openssl rand -base64 32)" \
-vendor/bin/pest --compact --fail-on-skipped
+python3 tests/Support/check-infrastructure.py
 ```
 
-This includes repository checks, the platform homepage and login restrictions. No Docker startup or database is required.
+Each invocation copies tracked and non-ignored untracked source, including pending edits. Rerun after edits to refresh the copy. The runner builds locked dependencies and assets, generates credentials, validates the private Compose project and checks unsafe inputs before starting services. Python uses only the standard library. The container entrypoint independently checks the environment before running application commands. PHP checks preparation, outage and recovery inside the app container. Follow [RUN], [PASS] and [FAIL] messages for progress.
 
-## One command for the full stack from Step 03
+Nginx checks use database sessions on disposable PostgreSQL. The runner checks two independent pgvector servers, a secondary outage, real platform and tenant Redis workers, rejected hosts, platform access, shared assets and persisted sessions and Redis data after container replacement. Pest then runs all configured suites serially with array sessions. Add new checks to the discovered suites or the runner so this command stays complete.
 
-[Step 03](../docs/features/step-3-simplified-architecture-and-core-reconstruction/implementation.md#step-03--build-a-disposable-test-environment) will replace the temporary command above with one repository-root command. The runner will prepare everything needed, run every suite serially, fail on skips and clean up its own resources. Every future test must run through that same command without extra instructions. Optional filters are for debugging only.
-
-## Platform trial before Step 22
-
-The full suite includes this trial. The platform login page renders, but form submission, Livewire updates and protected panel requests return HTTP 403. Foreign hosts return HTTP 404. The checks use the guest `web` guard and require no open database connections. Real Nginx verification belongs to Step 03.
+Failures, warnings and skipped tests return a nonzero status. Read the first failure in the terminal. The runner removes its project containers, network, volumes and temporary copy on normal exit or failure. Docker retains reusable build layers and the test PHP image. Never run this Compose file against development resources.

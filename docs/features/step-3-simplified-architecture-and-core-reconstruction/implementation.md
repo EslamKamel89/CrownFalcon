@@ -2,13 +2,13 @@
 
 ## Status and purpose
 
-**Phase 3 · Approved roadmap · Steps 01–02 complete.** The first pending step is [Step 03](#step-03--build-a-disposable-test-environment). Use the [rewrite checkout](README.md#before-step-01). Transferred documents provide no evidence of implementation or passing checks.
+**Phase 3 · Approved roadmap · Steps 01–03 complete (including former Step 04).** The first pending step is [Step 05](#step-05--register-mandatory-core). Use the [rewrite checkout](README.md#before-step-01). Transferred documents provide no evidence of implementation or passing checks.
 
 [Decisions](decisions.md) · [Phase index and design rules](README.md) · [Roadmap](../../CrownFalcon%20Development%20Roadmap.md) · [Business requirements](../../Business%20Operating%20System%20Spec.md) · [Workflow](../../my%20ai%20assisted%20workflow.md)
 
 ## How to use this plan
 
-Sections 3.1–3.21 implement the approved roadmap in order. Phase 3 has **48 steps with integrated testing**. Use the tracker as the status and evidence index. The detailed steps specify the work and acceptance checks. Steps 01–30 reconstruct and verify the foundation. Steps 31–48 address outstanding requirements and final integration. See the [historical mapping](#historical-coverage-and-evidence) before consulting older files.
+Sections 3.1–3.21 implement the approved roadmap in order. Phase 3 has **47 steps with integrated testing**. Use the tracker as the status and evidence index. The detailed steps specify the work and acceptance checks. Step 04 was merged into Step 03. Existing identifiers 05–48 remain stable. Steps 01–30 reconstruct and verify the foundation. Steps 31–48 address outstanding requirements and final integration. See the [historical mapping](#historical-coverage-and-evidence) before consulting older files.
 
 Apply the [approved decisions](decisions.md) over older instructions. Each section discussion owns its numbered steps. Use separate step and checkpoint discussions when helpful. Roles can change within one conversation. All use the same development branch.
 
@@ -30,9 +30,8 @@ Apply the [approved decisions](decisions.md) over older instructions. Each secti
 | --- | --- | --- | --- |
 | 01 | [Establish the rewrite baseline](#step-01--establish-the-rewrite-baseline) | Complete | [Evidence](#step-01-completion-record) |
 | 02 | [Remove obsolete package integrations](#step-02--remove-obsolete-package-integrations) | Complete | [Evidence](#step-02-completion-record) |
-| 03 | [Build a disposable test environment](#step-03--build-a-disposable-test-environment) | Current, not started | Pending |
-| 04 | [Add the second database server](#step-04--add-the-second-database-server) | Not started | Pending |
-| 05 | [Register mandatory Core](#step-05--register-mandatory-core) | Not started | Pending |
+| 03 | [Build a disposable test environment](#step-03--build-a-disposable-test-environment) | Complete, including Step 04 | [Evidence](#step-03-completion-record) |
+| 05 | [Register mandatory Core](#step-05--register-mandatory-core) | Current, not started | Pending |
 | 06 | [Establish explicit Core resources and migration ownership](#step-06--establish-explicit-core-resources-and-migration-ownership) | Not started | Pending |
 | 07 | [Define the central tenant registry](#step-07--define-the-central-tenant-registry) | Not started | Pending |
 | 08 | [Open and release explicit tenant connections](#step-08--open-and-release-explicit-tenant-connections) | Not started | Pending |
@@ -141,15 +140,15 @@ Recover the safety properties of the previous stack. Keep development resources 
 
 ### Step 03 — Build a disposable test environment
 
-**Work.** Deliver one repository-root command for the complete serial suite. Adapt the archived `tests/Support/check-infrastructure.sh` and `docker-compose.testing.yaml` structure. Include dependency setup, asset builds, temporary keys, source refresh, service startup, readiness checks, all tests and teardown in that command. Replace the temporary instructions in both command references. Later steps must integrate additional servers, Core tests and workers into the same command as they become available.
+**Work.** Deliver one repository-root command for the complete serial suite. Adapt the archived Compose structure in `docker-compose.testing.yaml`. Use Python for orchestration and preflight validation, and PHP for runtime checks. Include dependency setup, asset builds, temporary keys, source refresh, service startup, readiness checks, all tests and teardown in that command. Replace the temporary instructions in both command references. Include both database servers and both workers now. Add future Core suites to this command through test discovery.
 
-Provide independent test Compose projects with copied source, PHP, Nginx, PostgreSQL, pgvector and Redis. Guard environment, hosts, database names, volumes and credentials before application boot. Support fresh startup, source refresh and cleanup on failure. Keep worker services disabled until queues exist.
+Provide independent test Compose projects with copied source, PHP, Nginx, PostgreSQL, pgvector and Redis. Guard environment, hosts, database names, volumes and credentials before application boot. Support fresh startup, source refresh and cleanup on failure. Run a real Redis worker on each of the platform and tenant queues. Confirm separate processes execute test jobs before and after recreation. Business job authorization and retry policy remain in Steps 28–29.
 
 **Immediate verification.** Show a rejected unsafe configuration before any database write. Bring up a uniquely named test project, verify the guard and shared assets, then remove only that project’s resources.
 
 **Required coverage.** Run the command twice from a clean checkout with only documented host prerequisites. Verify automatic discovery, no manual intervention and no skipped tests. Force a test failure and a skip separately. Both runs must exit nonzero, preserve diagnostics and clean up only their own resources. Prove unsafe targets fail closed, including stale copied source and cached deployment configuration. Repeat Step 02’s platform-only and denied-tenant cases through real Nginx. Verify a clean HTTP request, persistence through container recreation, and cleanup after failure. Check that development resources remain untouched.
 
-### Step 04 — Add the second database server
+#### Second database server (merged from Step 04)
 
 **Work.** Give the disposable stack a second independent PostgreSQL instance with separate storage and credentials. Add guarded test support for selecting either server, pausing one, collecting redacted evidence and restoring it.
 
@@ -157,9 +156,18 @@ Provide independent test Compose projects with copied source, PHP, Nginx, Postgr
 
 **Required coverage.** Reject aliased servers, wrong credentials and unsafe cleanup targets. Prove an outage cannot redirect writes, and failed setup cannot drop pre-existing objects. Run these checks in a fresh project.
 
+#### Step 03 completion record
+
+2026-12-28 — Section 3.2 complete, including the former Step 04. The plan retains 47 steps and resumes at Step 05.
+
+- The main review ran `python3 tests/Support/check-infrastructure.py` successfully. All 33 tests passed with 95 assertions, no skips or warnings. The run verified migrations, Nginx boundaries, assets, database sessions, independent pgvector clusters, Redis workers before and after recreation, persistence and cleanup.
+- With the secondary stopped, a write aimed at that server failed. The primary kept exactly its original marker and both servers retained their own rows after recovery. This verifies infrastructure isolation. Tenant placement begins in Step 07.
+- A separate invocation with a pre-created, uniquely labeled disposable database volume refused setup before startup. The volume retained its label and was removed separately by the check that created it.
+- The implementation handoff reported two fresh runs, nonzero exits and cleanup for forced failure and skip, Python type checks and a developer walkthrough.
+
 ### Developer trial — Run a disposable two-server environment
 
-Start a uniquely named test project, open the platform through Nginx and compare the two PostgreSQL server identities. Stop only the secondary. Its health check should fail while the primary and platform remain available. Restart the secondary and tear down the project.
+Run `python3 tests/Support/check-infrastructure.py`. Observe both workers processing test jobs and both servers holding independent data. During the secondary outage the platform and primary remain usable. Check recovery, the serial test result and cleanup.
 
 **Boundary.** There is no tenant registry yet.
 
@@ -443,7 +451,7 @@ Keep queue transport, failed-job history and job execution scope distinct. Pass 
 
 ### Step 28 — Define central and tenant job execution
 
-**Work.** Wire separate queue responsibilities and real worker services. Use small concrete jobs or test fixtures without building a common job framework. Declare central work explicitly. For tenant work, carry a stable tenant identifier, validate it against the intended queue, look up the current assignment and pass an explicit connection to the handler. Keep operational failure records central.
+**Work.** Use the separate worker services established in Step 03 to verify business job routing. Use small concrete jobs or test fixtures without building a common job framework. Declare central work explicitly. For tenant work, carry a stable tenant identifier, validate it against the intended queue, look up the current assignment and pass an explicit connection to the handler. Keep operational failure records central.
 
 **Immediate verification.** Dispatch one central job and one per server. Inspect sanitized payloads and database markers. Reject missing or conflicting identity before application work.
 
@@ -728,5 +736,5 @@ Use these as minimum evidence requirements. Cite the new tests, observed checks 
 - The developer accepts the independent walkthrough and can locate, diagnose and modify a critical operation without AI. Document one example with its expected data flow and actual evidence.
 - Confirm acceptance of each section, including its reproducible developer trial and the review of Aureus research, adaptations and plugin portability. Trace operations using explicit inputs, including successful and failed work in a reused process.
 - No runtime path depends on Stancl Tenancy, Spatie Laravel Permission, Nwidart, global tenant switching or the former Core. Business checks remain visible outside Filament and Livewire.
-- All 48 steps have reviewed diffs, passing evidence and no untested required behavior. The compatibility comparison covers behavioral regressions, preserved data and explained performance differences. Both supported upgrade paths and fresh installation are repeatable in disposable projects.
+- All 47 steps have reviewed diffs, passing evidence and no untested required behavior. The compatibility comparison covers behavioral regressions, preserved data and explained performance differences. Both supported upgrade paths and fresh installation are repeatable in disposable projects.
 - Historical evidence remains in Git and the feature records. The rewrite’s map, operator procedures, architecture and progress agree with that checkout. Record limitations and the exact handoff to [Phase 4](../../CrownFalcon%20Development%20Roadmap.md#resource-registration-and-lifecycle-ownership). Optional activation and production automation have no implementation status here.

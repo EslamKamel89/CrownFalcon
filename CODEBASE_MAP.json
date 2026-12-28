@@ -419,6 +419,9 @@
       }
     ]
   },
+  "docker-compose.testing.yaml": {
+    "summary": "Private test services with two PostgreSQL servers, Nginx, PHP, Redis and two queue workers."
+  },
   "docker-compose.yaml": {
     "summary": "Development PHP, PostgreSQL with pgvector and Nginx services."
   },
@@ -430,6 +433,9 @@
   },
   "docker/php/entrypoint.sh": {
     "summary": "Initializes PHP dependencies and runs central migrations on FPM startup."
+  },
+  "docker/php/test-entrypoint.sh": {
+    "summary": "Guard PHP test processes before Laravel boot and isolate Pest sessions."
   },
   "docker/postgres/10-create-platform.sh": {
     "summary": "Initializes platform PostgreSQL role and database."
@@ -480,7 +486,7 @@
     "summary": "Binding decisions on simplicity, explicit state, working capabilities, developer trials, testing, discussion and Git ownership, and Aureus ERP research."
   },
   "docs/features/step-3-simplified-architecture-and-core-reconstruction/implementation.md": {
-    "summary": "Phase 3 plan with 21 developer trials, 48 steps, integrated coverage, checkpoint planning, acceptance criteria and evidence tracker."
+    "summary": "Phase 3 plan with 21 developer trials, 47 steps, integrated coverage, checkpoint planning, acceptance criteria and evidence tracker."
   },
   "docs/features/tenant-infrastructure/README.md": {
     "summary": "Legacy tenant infrastructure overview."
@@ -545,6 +551,399 @@
   "tests/Feature/PlatformBoundaryTest.php": {
     "summary": "Check platform login rendering, closed access, package removal and database-free boot."
   },
+  "tests/Support/check-infrastructure.py": {
+    "summary": "Copy and verify source, validate disposable Compose resources, run serial tests and clean up.",
+    "classes": [
+      {
+        "name": "Compose",
+        "kind": "class",
+        "extends": "Protocol",
+        "methods": [
+          {
+            "name": "__call__",
+            "parameters": [
+              {
+                "name": "args",
+                "type": "str",
+                "variadic": true
+              },
+              {
+                "name": "capture",
+                "type": "bool"
+              }
+            ],
+            "returns": "Optional[str]"
+          }
+        ]
+      },
+      {
+        "name": "Network",
+        "kind": "class",
+        "extends": "TypedDict",
+        "properties": [
+          {
+            "name": "name",
+            "type": "str"
+          },
+          {
+            "name": "internal",
+            "type": "bool"
+          }
+        ]
+      },
+      {
+        "name": "MountOptions",
+        "kind": "class",
+        "extends": "TypedDict",
+        "properties": [
+          {
+            "name": "read_only",
+            "type": "bool"
+          }
+        ]
+      },
+      {
+        "name": "Mount",
+        "kind": "class",
+        "extends": "MountOptions",
+        "properties": [
+          {
+            "name": "type",
+            "type": "str"
+          },
+          {
+            "name": "source",
+            "type": "str"
+          }
+        ]
+      },
+      {
+        "name": "ServiceOptions",
+        "kind": "class",
+        "extends": "TypedDict",
+        "properties": [
+          {
+            "name": "environment",
+            "type": "dict[str, str]"
+          },
+          {
+            "name": "ports",
+            "type": "list[object]"
+          },
+          {
+            "name": "container_name",
+            "type": "str"
+          }
+        ]
+      },
+      {
+        "name": "Service",
+        "kind": "class",
+        "extends": "ServiceOptions",
+        "properties": [
+          {
+            "name": "networks",
+            "type": "dict[str, object]"
+          },
+          {
+            "name": "volumes",
+            "type": "list[Mount]"
+          }
+        ]
+      },
+      {
+        "name": "Project",
+        "kind": "class",
+        "extends": "TypedDict",
+        "properties": [
+          {
+            "name": "name",
+            "type": "str"
+          },
+          {
+            "name": "networks",
+            "type": "dict[str, Network]"
+          },
+          {
+            "name": "volumes",
+            "type": "dict[str, dict[str, str]]"
+          },
+          {
+            "name": "services",
+            "type": "dict[str, Service]"
+          }
+        ]
+      }
+    ],
+    "functions": [
+      {
+        "name": "require",
+        "parameters": [
+          {
+            "name": "condition",
+            "type": "bool"
+          },
+          {
+            "name": "message",
+            "type": "str"
+          }
+        ],
+        "returns": "None"
+      },
+      {
+        "name": "passed",
+        "parameters": [
+          {
+            "name": "message",
+            "type": "str"
+          }
+        ],
+        "returns": "None"
+      },
+      {
+        "name": "source_files",
+        "returns": "list[Path]"
+      },
+      {
+        "name": "prepare_source",
+        "parameters": [
+          {
+            "name": "root",
+            "type": "Path"
+          }
+        ],
+        "returns": "None"
+      },
+      {
+        "name": "validate_storage",
+        "parameters": [
+          {
+            "name": "model",
+            "type": "Project"
+          },
+          {
+            "name": "project",
+            "type": "str"
+          },
+          {
+            "name": "root",
+            "type": "Path"
+          }
+        ],
+        "returns": "None"
+      },
+      {
+        "name": "validate_environment",
+        "parameters": [
+          {
+            "name": "services",
+            "type": "dict[str, Service]"
+          },
+          {
+            "name": "env",
+            "type": "Mapping[str, str]"
+          }
+        ],
+        "returns": "None"
+      },
+      {
+        "name": "validate_project",
+        "parameters": [
+          {
+            "name": "compose",
+            "type": "Compose"
+          },
+          {
+            "name": "project",
+            "type": "str"
+          },
+          {
+            "name": "root",
+            "type": "Path"
+          },
+          {
+            "name": "env",
+            "type": "Mapping[str, str]"
+          }
+        ],
+        "returns": "None"
+      },
+      {
+        "name": "start_databases",
+        "parameters": [
+          {
+            "name": "compose",
+            "type": "Compose"
+          },
+          {
+            "name": "root",
+            "type": "Path"
+          }
+        ],
+        "returns": "None"
+      },
+      {
+        "name": "run_suite",
+        "parameters": [
+          {
+            "name": "compose",
+            "type": "Compose"
+          },
+          {
+            "name": "root",
+            "type": "Path"
+          }
+        ],
+        "returns": "None"
+      },
+      {
+        "name": "main",
+        "parameters": [
+          {
+            "name": "root",
+            "type": "Path"
+          }
+        ],
+        "returns": "None"
+      }
+    ]
+  },
+  "tests/Support/infrastructure-check.php": {
+    "summary": "Verify HTTP isolation, independent databases, outages, persistence and Redis worker execution.",
+    "functions": [
+      {
+        "name": "verify",
+        "parameters": [
+          {
+            "name": "ok",
+            "type": "bool"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ],
+        "returns": "void"
+      },
+      {
+        "name": "connectDatabase",
+        "parameters": [
+          {
+            "name": "host",
+            "type": "string"
+          },
+          {
+            "name": "password",
+            "type": "string"
+          }
+        ],
+        "returns": "PDO"
+      },
+      {
+        "name": "checkHttp",
+        "parameters": [
+          {
+            "name": "path",
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "type": "int"
+          },
+          {
+            "name": "host",
+            "type": "string"
+          },
+          {
+            "name": "method",
+            "type": "string"
+          }
+        ],
+        "returns": "string"
+      },
+      {
+        "name": "verifyWorkers",
+        "parameters": [
+          {
+            "name": "phase",
+            "type": "string"
+          }
+        ],
+        "returns": "void"
+      },
+      {
+        "name": "checkStorage",
+        "parameters": [
+          {
+            "name": "db",
+            "type": "PDO"
+          },
+          {
+            "name": "label",
+            "type": "string"
+          }
+        ],
+        "returns": "void"
+      },
+      {
+        "name": "prepare",
+        "parameters": [
+          {
+            "name": "primary",
+            "type": "PDO"
+          },
+          {
+            "name": "secondary",
+            "type": "PDO"
+          },
+          {
+            "name": "redis",
+            "type": "Redis"
+          },
+          {
+            "name": "primaryPassword",
+            "type": "string"
+          }
+        ],
+        "returns": "void"
+      },
+      {
+        "name": "outage",
+        "parameters": [
+          {
+            "name": "primary",
+            "type": "PDO"
+          },
+          {
+            "name": "secondaryPassword",
+            "type": "string"
+          }
+        ],
+        "returns": "void"
+      },
+      {
+        "name": "recovery",
+        "parameters": [
+          {
+            "name": "primary",
+            "type": "PDO"
+          },
+          {
+            "name": "secondary",
+            "type": "PDO"
+          },
+          {
+            "name": "redis",
+            "type": "Redis"
+          }
+        ],
+        "returns": "void"
+      }
+    ]
+  },
+  "tests/Support/test.Dockerfile": {
+    "summary": "Install locked test dependencies and export compiled assets into the disposable copy."
+  },
   "tests/TestCase.php": {
     "summary": "Laravel base class for application tests.",
     "namespace": "Tests",
@@ -582,10 +981,10 @@
     ]
   },
   "tests/Unit/MapDeclarationsTest.php": {
-    "summary": "Compare mapped PHP classes and JavaScript function signatures with source."
+    "summary": "Compare mapped PHP classes, PHP functions and JavaScript function signatures with source."
   },
   "tests/commands.md": {
-    "summary": "Current database-free suite command and planned single-command testing stack."
+    "summary": "Run the full disposable suite with Python and Docker and interpret results."
   },
   "vite.config.js": {
     "summary": "Vite build inputs, Laravel integration, fonts and Tailwind."

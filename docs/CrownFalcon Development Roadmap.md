@@ -20,7 +20,7 @@ Apply [Decision 02](features/step-3-simplified-architecture-and-core-reconstruct
 | --- | --- | --- |
 | 1 | [Tenant infrastructure](features/step-1-tenant-infrastructure/README.md) | Completed, historical |
 | 2 | [Core foundation and access management](features/step-2-core-foundation-and-access-management/README.md) | Archived after Step 58, partial |
-| 3 | [Simplified architecture and Core reconstruction](features/step-3-simplified-architecture-and-core-reconstruction/README.md) | Steps 01–02 complete, Step 03 next |
+| 3 | [Simplified architecture and Core reconstruction](features/step-3-simplified-architecture-and-core-reconstruction/README.md) | Steps 01–03 complete (including former Step 04), Step 05 next |
 | 4 | Tenant module management | Planned |
 | 5 | Automated tenant provisioning | Planned |
 | 6 | Plans and subscriptions | Planned |
@@ -48,11 +48,11 @@ The [Simplified Architecture Rules](Simplified%20Architecture%20Rules.md) govern
 
 Keep Laravel, Filament, Livewire, Tailwind, PostgreSQL, Pest and Boost. Retain Redis for justified uses. Remove Stancl Tenancy, Spatie Laravel Permission and Nwidart. Prefer straightforward PHP operations, direct authorization, explicit database and transaction ownership, visible side effects and business logic independent of global state. Pass verified scope, actor and storage explicitly. The default connection stays central. The developer must be able to trace, diagnose and change critical operations independently.
 
-The [detailed plan](features/step-3-simplified-architecture-and-core-reconstruction/implementation.md) contains 48 implementation steps. Each section links to a hands-on trial from the section index. The assistant adds focused batch tests, broader checkpoint coverage and a final step audit. The developer reviews implementation without reviewing tests. Follow the [workflow](my%20ai%20assisted%20workflow.md) one confirmed batch at a time. The [section index](features/step-3-simplified-architecture-and-core-reconstruction/README.md#plan) maps the approved 21 sections to local steps.
+The [detailed plan](features/step-3-simplified-architecture-and-core-reconstruction/implementation.md) contains 47 implementation steps. Step 03 includes the former Step 04. Later step numbers are unchanged. Each section links to a hands-on trial from the section index. The assistant adds focused batch tests, broader checkpoint coverage and a final step audit. The developer reviews implementation without reviewing tests. Follow the [workflow](my%20ai%20assisted%20workflow.md) one confirmed batch at a time. The [section index](features/step-3-simplified-architecture-and-core-reconstruction/README.md#plan) maps the approved 21 sections to local steps.
 
 | Milestone | Sections | Steps | What the developer can try |
 | --- | --- | --- | --- |
-| Run the application | 3.1–3.3 | 01–06 | Check the platform boundary, run two disposable servers and inspect mandatory Core registration. |
+| Run the application | 3.1–3.3 | 01–06 | Check the platform boundary, exercise both database servers and Redis workers in Step 03, then inspect mandatory Core registration in Steps 05–06. |
 | Create and visit tenants | 3.4–3.6 | 07–14 | Provision on either server, retry safely, visit separate workspaces and compare host-only sessions. |
 | Sign in and use the panels | 3.7–3.10 | 15–24 | Bootstrap local administrators, enter protected dashboards at Step 22 and switch languages. |
 | Complete infrastructure | 3.11–3.12 | 25–29 | Upgrade one tenant, isolate cache, locks and files, recover jobs and verify scheduled overlap protection. |

@@ -18,7 +18,24 @@ $member = static function (Stmt\ClassMethod|Stmt\Property $node): array {
     return array_filter(['visibility' => $visibility, 'static' => $node->isStatic()]);
 };
 
-$classMetadata = static function (Stmt\Class_ $class) use ($member): array {
+$signature = static function (Stmt\ClassMethod|Stmt\Function_ $method) use ($member): array {
+    $printer = new Standard;
+    $signature = ['name' => $method->name->name] + ($method instanceof Stmt\ClassMethod ? $member($method) : []);
+    foreach ($method->params as $param) {
+        $input = ['name' => $param->var->name];
+        if ($param->type !== null) {
+            $input['type'] = $printer->prettyPrint([$param->type]);
+        }
+        $signature['parameters'][] = $input;
+    }
+    if ($method->returnType !== null) {
+        $signature['returns'] = $printer->prettyPrint([$method->returnType]);
+    }
+
+    return $signature;
+};
+
+$classMetadata = static function (Stmt\Class_ $class) use ($member, $signature): array {
     $printer = new Standard;
     $data = array_filter([
         'name' => $class->name?->name ?? 'anonymous',
@@ -42,24 +59,13 @@ $classMetadata = static function (Stmt\Class_ $class) use ($member): array {
         }
     }
     foreach ($class->getMethods() as $method) {
-        $signature = ['name' => $method->name->name] + $member($method);
-        foreach ($method->params as $param) {
-            $input = ['name' => $param->var->name];
-            if ($param->type !== null) {
-                $input['type'] = $printer->prettyPrint([$param->type]);
-            }
-            $signature['parameters'][] = $input;
-        }
-        if ($method->returnType !== null) {
-            $signature['returns'] = $printer->prettyPrint([$method->returnType]);
-        }
-        $data['methods'][] = $signature;
+        $data['methods'][] = $signature($method);
     }
 
     return $data;
 };
 
-$phpDeclarations = static function (string $source) use ($classMetadata): array {
+$phpDeclarations = static function (string $source) use ($classMetadata, $signature): array {
     $nodes = (new ParserFactory)->createForHostVersion()->parse($source);
     $finder = new NodeFinder;
     $metadata = [];
@@ -69,6 +75,10 @@ $phpDeclarations = static function (string $source) use ($classMetadata): array 
     }
     foreach ($finder->findInstanceOf($nodes, Stmt\Class_::class) as $class) {
         $metadata['classes'][] = $classMetadata($class);
+    }
+
+    foreach ($finder->findInstanceOf($nodes, Stmt\Function_::class) as $function) {
+        $metadata['functions'][] = $signature($function);
     }
 
     return $metadata;

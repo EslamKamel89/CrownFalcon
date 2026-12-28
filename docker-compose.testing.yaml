@@ -1,0 +1,95 @@
+x-php: &php
+  image: crownfalcon-test-php:step03
+  entrypoint: ["bash", "docker/php/test-entrypoint.sh"]
+  environment:
+    APP_ENV: testing
+    APP_KEY: ${TEST_KEY:?}
+    APP_URL: http://localhost
+    PLATFORM_DOMAIN: localhost
+    DB_CONNECTION: central
+    DB_HOST: postgres
+    DB_DATABASE: crownfalcon_test
+    DB_USERNAME: test_app
+    DB_PASSWORD: ${TEST_PASSWORD:?}
+    DB_SSLMODE: disable
+    SECONDARY_HOST: postgres-secondary
+    SECONDARY_PASSWORD: ${SECONDARY_PASSWORD:?}
+    REDIS_HOST: redis
+    SESSION_DRIVER: database
+    CACHE_STORE: array
+    QUEUE_CONNECTION: redis
+    LOG_CHANNEL: stderr
+  volumes:
+    - source:/var/www/html
+  depends_on:
+    postgres: {condition: service_healthy}
+    postgres-secondary: {condition: service_healthy}
+    redis: {condition: service_healthy}
+
+x-postgres: &postgres
+  image: pgvector/pgvector:0.8.6-pg18-trixie
+  healthcheck:
+    test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+    interval: 2s
+    retries: 40
+
+services:
+  app:
+    <<: *php
+    command: ["php-fpm"]
+    healthcheck:
+      test: ["CMD", "bash", "-c", "true > /dev/tcp/127.0.0.1/9000"]
+      interval: 2s
+      retries: 30
+  tests:
+    <<: *php
+    profiles: [suite]
+    command: ["vendor/bin/pest", "--compact", "--fail-on-skipped", "--fail-on-warning"]
+  worker-central:
+    <<: *php
+    command: ["php", "artisan", "queue:work", "redis", "--queue=platform", "--sleep=1", "--tries=1"]
+  worker-tenant:
+    <<: *php
+    command: ["php", "artisan", "queue:work", "redis", "--queue=tenant", "--sleep=1", "--tries=1"]
+  postgres:
+    <<: *postgres
+    environment:
+      POSTGRES_PASSWORD: ${TEST_ADMIN:?}
+      PLATFORM_DB_DATABASE: crownfalcon_test
+      PLATFORM_DB_USERNAME: test_app
+      PLATFORM_DB_PASSWORD: ${TEST_PASSWORD:?}
+    volumes:
+      - database:/var/lib/postgresql
+      - ./docker/postgres/10-create-platform.sh:/docker-entrypoint-initdb.d/10-create-platform.sh:ro
+  postgres-secondary:
+    <<: *postgres
+    environment:
+      POSTGRES_PASSWORD: ${SECONDARY_ADMIN:?}
+      PLATFORM_DB_DATABASE: crownfalcon_test
+      PLATFORM_DB_USERNAME: test_app
+      PLATFORM_DB_PASSWORD: ${SECONDARY_PASSWORD:?}
+    volumes:
+      - secondary:/var/lib/postgresql
+      - ./docker/postgres/10-create-platform.sh:/docker-entrypoint-initdb.d/10-create-platform.sh:ro
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [cache:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      retries: 30
+  nginx:
+    image: nginx:1.28.0
+    volumes:
+      - source:/var/www/html:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on: [app]
+networks:
+  default:
+    internal: true
+volumes:
+  source:
+  database:
+  secondary:
+  cache:
