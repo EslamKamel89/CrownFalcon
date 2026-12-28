@@ -80,7 +80,7 @@
     ]
   },
   "app/Http/Middleware/EnsurePlatformHost.php": {
-    "summary": "Rejects requests outside the configured platform host with a plain 404.",
+    "summary": "Reject foreign hosts, protected panel paths and Livewire updates during reconstruction.",
     "namespace": "App\\Http\\Middleware",
     "classes": [
       {
@@ -107,7 +107,7 @@
     ]
   },
   "app/Models/User.php": {
-    "summary": "Authenticatable application user with hashed passwords, notifications and Spatie roles.",
+    "summary": "Platform account with hashed passwords and notifications.",
     "namespace": "App\\Models",
     "classes": [
       {
@@ -116,8 +116,7 @@
         "extends": "Authenticatable",
         "traits": [
           "HasFactory",
-          "Notifiable",
-          "HasRoles"
+          "Notifiable"
         ],
         "methods": [
           {
@@ -153,7 +152,7 @@
     ]
   },
   "app/Providers/Filament/AdminPanelProvider.php": {
-    "summary": "Configures the platform admin panel, login, discovery and middleware at /admin.",
+    "summary": "Register the platform login page without dashboard or resource discovery.",
     "namespace": "App\\Providers\\Filament",
     "classes": [
       {
@@ -176,51 +175,6 @@
       }
     ]
   },
-  "app/Providers/TenancyServiceProvider.php": {
-    "summary": "Wires Stancl tenancy events, database lifecycle jobs, tenant routes and middleware ordering.",
-    "namespace": "App\\Providers",
-    "classes": [
-      {
-        "name": "TenancyServiceProvider",
-        "kind": "class",
-        "extends": "ServiceProvider",
-        "properties": [
-          {
-            "name": "controllerNamespace",
-            "visibility": "public",
-            "static": true,
-            "type": "string"
-          }
-        ],
-        "methods": [
-          {
-            "name": "events",
-            "visibility": "public"
-          },
-          {
-            "name": "register",
-            "visibility": "public"
-          },
-          {
-            "name": "boot",
-            "visibility": "public"
-          },
-          {
-            "name": "bootEvents",
-            "visibility": "protected"
-          },
-          {
-            "name": "mapRoutes",
-            "visibility": "protected"
-          },
-          {
-            "name": "makeTenancyMiddlewareHighestPriority",
-            "visibility": "protected"
-          }
-        ]
-      }
-    ]
-  },
   "artisan": {
     "summary": "Laravel command-line entry point."
   },
@@ -231,7 +185,7 @@
     "summary": "Bootstraps web and console routes, health checks, platform host validation and JSON exception rendering."
   },
   "bootstrap/providers.php": {
-    "summary": "Registers application, Filament, tenancy and permission providers."
+    "summary": "Register the application and platform panel providers."
   },
   "commands.md": {
     "summary": "Copyable local development commands for Docker, Laravel, assets, PostgreSQL, tests, troubleshooting and Git."
@@ -272,12 +226,6 @@
   "config/mail.php": {
     "summary": "Mail transports and sender defaults."
   },
-  "config/modules.php": {
-    "summary": "Nwidart module paths, generator settings and scaffolding."
-  },
-  "config/permission.php": {
-    "summary": "Spatie authorization models, tables and cache configuration."
-  },
   "config/queue.php": {
     "summary": "Queue transports, batching and failed job storage."
   },
@@ -286,9 +234,6 @@
   },
   "config/session.php": {
     "summary": "Session storage and cookie policy."
-  },
-  "config/tenancy.php": {
-    "summary": "Stancl tenant models, central domains, bootstrappers and database management settings."
   },
   "database/factories/UserFactory.php": {
     "summary": "Generates application users and unverified factory states.",
@@ -432,7 +377,7 @@
     ]
   },
   "database/migrations/2026_09_07_090946_create_permission_tables.php": {
-    "summary": "Creates Spatie roles, permissions and assignment pivot tables.",
+    "summary": "Preserve the five legacy access tables independently of package configuration.",
     "classes": [
       {
         "name": "anonymous",
@@ -576,9 +521,6 @@
   "routes/console.php": {
     "summary": "Registers the inspire Artisan command."
   },
-  "routes/tenant.php": {
-    "summary": "Commented tenant route example with no active tenant endpoints."
-  },
   "routes/web.php": {
     "summary": "Serves the platform welcome page on the configured domain."
   },
@@ -599,6 +541,9 @@
         ]
       }
     ]
+  },
+  "tests/Feature/PlatformBoundaryTest.php": {
+    "summary": "Check platform login rendering, closed access, package removal and database-free boot."
   },
   "tests/TestCase.php": {
     "summary": "Laravel base class for application tests.",
@@ -640,24 +585,7 @@
     "summary": "Compare mapped PHP classes and JavaScript function signatures with source."
   },
   "tests/commands.md": {
-    "summary": "Database-free baseline test setup and Pest commands."
-  },
-  "vite-module-loader.js": {
-    "summary": "Nwidart helper collecting enabled module asset paths.",
-    "functions": [
-      {
-        "name": "collectModuleAssetsPaths",
-        "async": true,
-        "parameters": [
-          {
-            "name": "paths"
-          },
-          {
-            "name": "modulesPath"
-          }
-        ]
-      }
-    ]
+    "summary": "Current database-free suite command and planned single-command testing stack."
   },
   "vite.config.js": {
     "summary": "Vite build inputs, Laravel integration, fonts and Tailwind."

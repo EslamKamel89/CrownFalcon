@@ -2,7 +2,7 @@
 
 ## Status and purpose
 
-**Phase 3 · Approved roadmap · Step 01 complete.** The first pending step is [Step 02](#step-02--remove-obsolete-package-integrations). Use the [rewrite checkout](README.md#before-step-01). Transferred documents provide no evidence of implementation or passing checks.
+**Phase 3 · Approved roadmap · Steps 01–02 complete.** The first pending step is [Step 03](#step-03--build-a-disposable-test-environment). Use the [rewrite checkout](README.md#before-step-01). Transferred documents provide no evidence of implementation or passing checks.
 
 [Decisions](decisions.md) · [Phase index and design rules](README.md) · [Roadmap](../../CrownFalcon%20Development%20Roadmap.md) · [Business requirements](../../Business%20Operating%20System%20Spec.md) · [Workflow](../../my%20ai%20assisted%20workflow.md)
 
@@ -29,8 +29,8 @@ Apply the [approved decisions](decisions.md) over older instructions. Each secti
 | Step | Output | Status | Evidence |
 | --- | --- | --- | --- |
 | 01 | [Establish the rewrite baseline](#step-01--establish-the-rewrite-baseline) | Complete | [Evidence](#step-01-completion-record) |
-| 02 | [Remove obsolete package integrations](#step-02--remove-obsolete-package-integrations) | Not started | Pending |
-| 03 | [Build a disposable test environment](#step-03--build-a-disposable-test-environment) | Not started | Pending |
+| 02 | [Remove obsolete package integrations](#step-02--remove-obsolete-package-integrations) | Complete | [Evidence](#step-02-completion-record) |
+| 03 | [Build a disposable test environment](#step-03--build-a-disposable-test-environment) | Current, not started | Pending |
 | 04 | [Add the second database server](#step-04--add-the-second-database-server) | Not started | Pending |
 | 05 | [Register mandatory Core](#step-05--register-mandatory-core) | Not started | Pending |
 | 06 | [Establish explicit Core resources and migration ownership](#step-06--establish-explicit-core-resources-and-migration-ownership) | Not started | Pending |
@@ -125,11 +125,15 @@ Map legacy `server_id`, `tenancy_db_name`, `tenancy_db_username` and `tenancy_db
 
 **Required coverage.** Check provider boot, route caching and the platform-only boundary without an external database. Assert removed dependencies stay absent and boot never tries to open a tenant connection. Test the host boundary in a database-free request. Step 03 verifies it through real Nginx once the isolated stack exists.
 
+#### Step 02 completion record
+
+2026-12-28 — Developer approved. Removed the three obsolete packages, four transitive dependencies and 82 stubs. Preserved migration names and the legacy permission schema. The full database-free suite passed 33 tests with 94 assertions and no skips after the verification corrections. Pint passed. Prior checks covered clean installation, route caching and asset build. Real PostgreSQL, session persistence and Nginx checks remain for Step 03.
+
 ### Developer trial — Check platform access without a database
 
 Use the database-free request checks to open the platform homepage and login page. Both should render. Try submitting the login form and confirm no session becomes authenticated. Request the homepage on a tenant host and expect rejection.
 
-**Boundary.** Real Nginx traffic begins in 3.2. Protected pages stay closed.
+**Boundary.** PHPUnit uses the in-memory `array` session driver. Development Compose uses `database` and needs the central `sessions` table. The database-free trial does not establish that login renders before migration. Verify persistent sessions through Nginx in Step 03. Protected pages stay closed.
 
 ## 3.2 — Isolated development and testing
 
@@ -137,11 +141,13 @@ Recover the safety properties of the previous stack. Keep development resources 
 
 ### Step 03 — Build a disposable test environment
 
-**Work.** Provide independent test Compose projects with copied source, PHP, Nginx, PostgreSQL, pgvector and Redis. Guard environment, hosts, database names, volumes and credentials before application boot. Support fresh startup, source refresh and cleanup on failure. Keep worker services disabled until queues exist.
+**Work.** Deliver one repository-root command for the complete serial suite. Adapt the archived `tests/Support/check-infrastructure.sh` and `docker-compose.testing.yaml` structure. Include dependency setup, asset builds, temporary keys, source refresh, service startup, readiness checks, all tests and teardown in that command. Replace the temporary instructions in both command references. Later steps must integrate additional servers, Core tests and workers into the same command as they become available.
+
+Provide independent test Compose projects with copied source, PHP, Nginx, PostgreSQL, pgvector and Redis. Guard environment, hosts, database names, volumes and credentials before application boot. Support fresh startup, source refresh and cleanup on failure. Keep worker services disabled until queues exist.
 
 **Immediate verification.** Show a rejected unsafe configuration before any database write. Bring up a uniquely named test project, verify the guard and shared assets, then remove only that project’s resources.
 
-**Required coverage.** Prove unsafe targets fail closed, including stale copied source and cached deployment configuration. Repeat Step 02’s platform-only and denied-tenant cases through real Nginx. Verify a clean HTTP request, persistence through container recreation, and cleanup after failure. Check that development resources remain untouched.
+**Required coverage.** Run the command twice from a clean checkout with only documented host prerequisites. Verify automatic discovery, no manual intervention and no skipped tests. Force a test failure and a skip separately. Both runs must exit nonzero, preserve diagnostics and clean up only their own resources. Prove unsafe targets fail closed, including stale copied source and cached deployment configuration. Repeat Step 02’s platform-only and denied-tenant cases through real Nginx. Verify a clean HTTP request, persistence through container recreation, and cleanup after failure. Check that development resources remain untouched.
 
 ### Step 04 — Add the second database server
 

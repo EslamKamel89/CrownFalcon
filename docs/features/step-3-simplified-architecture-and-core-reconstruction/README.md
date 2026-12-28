@@ -2,7 +2,7 @@
 
 **Phase 3** is the approved successor to [Phase 1](../step-1-tenant-infrastructure/README.md) and [Phase 2](../step-2-core-foundation-and-access-management/README.md). The original implementation stops at [Phase 2 Step 58](../step-2-core-foundation-and-access-management/implementation.md#step-58-completion-record). Phase 3 rebuilds that behavior, then implements the remaining Core requirements once.
 
-**Status.** Planning only. The rewrite checkout contains the transferred references. Implementation and testing remain pending. First pending work is [Step 01 — Establish the rewrite baseline](implementation.md#step-01--establish-the-rewrite-baseline). Follow the [progress tracker](implementation.md#progress-tracker) and [shared workflow](../../my%20ai%20assisted%20workflow.md).
+**Status.** Steps 01–02 complete. Next is [Step 03 — Build a disposable test environment](implementation.md#step-03--build-a-disposable-test-environment). See the [progress tracker](implementation.md#progress-tracker).
 
 The [approved decisions](decisions.md) supersede older instructions. Decision 01 governs planning, direct implementation, confirmation and review. Decision 02 requires Aureus ERP research before design and implementation. Simplicity, explicit dependencies and independence from global state take priority over upstream conventions.
 

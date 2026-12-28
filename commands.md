@@ -164,11 +164,7 @@ APP_KEY="base64:$(openssl rand -base64 32)" \
 vendor/bin/pest --compact --fail-on-skipped
 ```
 
-Run repository checks only. See [test setup](tests/commands.md) for focused runs.
-
-```bash
-vendor/bin/pest --compact --fail-on-skipped tests/Unit
-```
+Step 03 will replace this temporary command with the [single full-stack command](tests/commands.md#one-command-for-the-full-stack-from-step-03).
 
 Format changed PHP files. This edits files.
 
