@@ -30,6 +30,21 @@ Use documented public APIs for the installed versions. Confirm versions and chec
 - A required framework callback or contract implementation may translate inputs, call the operation and translate its result. Show registration and invocation. Keep authorization and writes inside the operation. Never depend on undocumented hook order.
 - Keep one explicitly registered Core. Remove the inherited Stancl Tenancy, Spatie Laravel Permission and Nwidart integrations at the planned removal step. Do not build new behavior on them or recreate their implicit machinery. Obtain approval before changing dependencies. Explain the benefit, maintenance burden, upgrade risk and removal path.
 
+### Core package layout
+
+Keep one mandatory package at `plugins/islamdev/core/`. Map `IslamDev\Core\` to `src/` in the root Composer manifest. Register `src/CoreServiceProvider.php` once in `bootstrap/providers.php`. It extends Spatie's `PackageServiceProvider` and names the package `core`.
+
+| Package path | Responsibility |
+| --- | --- |
+| `src/{Localization,Security,Settings,Tenancy}/` | Give each feature its own directory. Add subdirectories such as `Actions/` or `Policies/` as the feature needs them. |
+| `database/migrations/central/` and `database/migrations/tenant/` | Separate migrations by database owner. Central discovery must exclude tenant migrations. |
+| `resources/lang/` and `resources/views/` | Keep translations and views with Core. |
+| `routes/` | Keep platform and tenant routes in separate files named `platform.php` and `tenant.php` when introduced. |
+| `tests/Feature/` | Mirror the feature directories under `src/`. Use the shared Laravel test case. |
+| `tests/Unit/` | Run isolated tests without booting Laravel. |
+
+Each plugin owns its tests under its own `tests/` directory. Register each plugin suite explicitly in PHPUnit. Core owns the host and infrastructure checks. Its PHPUnit suite discovers both feature and unit tests. Reserve the repository's root test directory for shared tooling, bootstrap, base classes and instructions. Keep a single empty `.gitkeep` in each otherwise empty directory and remove it when adding the first file. Register resources explicitly as they become available.
+
 ## 5. Select storage explicitly
 
 Require an explicit platform or verified tenant target for every operation. Resolve tenant identity and placement through the trusted central registry. Treat hosts, route values, form fields, command arguments and job payloads as untrusted inputs. Reject missing, ambiguous, unavailable or inconsistent targets before accessing protected data.

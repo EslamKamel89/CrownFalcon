@@ -85,7 +85,7 @@ $phpDeclarations = static function (string $source) use ($classMetadata, $signat
 };
 
 test('mapped PHP declarations match source without loading application files', function () use ($phpDeclarations): void {
-    $root = dirname(__DIR__, 2);
+    $root = dirname(__DIR__, 5);
     $map = json_decode(file_get_contents($root.'/CODEBASE_MAP.json'), true, flags: JSON_THROW_ON_ERROR);
 
     foreach ($map as $path => $entry) {
@@ -111,7 +111,7 @@ test('a stale method signature is detectable without executing the source', func
 });
 
 test('mapped JavaScript function signatures match their declarations', function (): void {
-    $root = dirname(__DIR__, 2);
+    $root = dirname(__DIR__, 5);
     $map = json_decode(file_get_contents($root.'/CODEBASE_MAP.json'), true, flags: JSON_THROW_ON_ERROR);
     foreach ($map as $path => $entry) {
         if (str_starts_with($path, 'docs/') || ! str_ends_with($path, '.js')) {

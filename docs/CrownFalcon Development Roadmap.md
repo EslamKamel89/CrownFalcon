@@ -20,7 +20,7 @@ Apply [Decision 02](features/step-3-simplified-architecture-and-core-reconstruct
 | --- | --- | --- |
 | 1 | [Tenant infrastructure](features/step-1-tenant-infrastructure/README.md) | Completed, historical |
 | 2 | [Core foundation and access management](features/step-2-core-foundation-and-access-management/README.md) | Archived after Step 58, partial |
-| 3 | [Simplified architecture and Core reconstruction](features/step-3-simplified-architecture-and-core-reconstruction/README.md) | Steps 01–03 complete (including former Step 04), Step 05 next |
+| 3 | [Simplified architecture and Core reconstruction](features/step-3-simplified-architecture-and-core-reconstruction/README.md) | Steps 01–05 complete (Step 04 merged into Step 03), Step 06 next |
 | 4 | Tenant module management | Planned |
 | 5 | Automated tenant provisioning | Planned |
 | 6 | Plans and subscriptions | Planned |

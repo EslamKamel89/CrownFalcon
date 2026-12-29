@@ -2,7 +2,7 @@
 
 **Phase 3** is the approved successor to [Phase 1](../step-1-tenant-infrastructure/README.md) and [Phase 2](../step-2-core-foundation-and-access-management/README.md). The original implementation stops at [Phase 2 Step 58](../step-2-core-foundation-and-access-management/implementation.md#step-58-completion-record). Phase 3 rebuilds that behavior, then implements the remaining Core requirements once.
 
-**Status.** Steps 01–03 complete (including former Step 04). Next is [Step 05 — Register mandatory Core](implementation.md#step-05--register-mandatory-core). See the [progress tracker](implementation.md#progress-tracker).
+**Status.** Steps 01–05 complete (Step 04 merged into Step 03). Next is [Step 06 — Establish explicit Core resources and migration ownership](implementation.md#step-06--establish-explicit-core-resources-and-migration-ownership). See the [progress tracker](implementation.md#progress-tracker).
 
 The [approved decisions](decisions.md) supersede older instructions. Decision 01 governs planning, direct implementation, confirmation and review. Decision 02 requires Aureus ERP research before design and implementation. Simplicity, explicit dependencies and independence from global state take priority over upstream conventions.
 

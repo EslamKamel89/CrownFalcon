@@ -3,6 +3,7 @@ x-php: &php
   entrypoint: ["bash", "docker/php/test-entrypoint.sh"]
   environment:
     APP_ENV: testing
+    CF_TEST_PROJECT: ${COMPOSE_PROJECT_NAME:?}
     APP_KEY: ${TEST_KEY:?}
     APP_URL: http://localhost
     PLATFORM_DOMAIN: localhost

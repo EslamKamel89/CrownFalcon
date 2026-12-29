@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature;
+namespace IslamDev\Core\Tests\Feature;
 
 // use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

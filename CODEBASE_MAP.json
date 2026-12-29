@@ -185,13 +185,13 @@
     "summary": "Bootstraps web and console routes, health checks, platform host validation and JSON exception rendering."
   },
   "bootstrap/providers.php": {
-    "summary": "Register the application and platform panel providers."
+    "summary": "Register the application, mandatory Core and platform panel providers."
   },
   "commands.md": {
     "summary": "Copyable local development commands for Docker, Laravel, assets, PostgreSQL, tests, troubleshooting and Git."
   },
   "composer.json": {
-    "summary": "PHP requirements, Composer autoload mappings and lifecycle scripts."
+    "summary": "PHP requirements including Spatie Laravel Package Tools, Core and application autoload mappings and lifecycle scripts."
   },
   "composer.lock": {
     "summary": "Locked PHP package versions."
@@ -462,7 +462,7 @@
     "summary": "Flexible workflow skills, optional conversation branches, batch approval, testing and handoffs."
   },
   "docs/Simplified Architecture Rules.md": {
-    "summary": "Mandatory Phase 3 and later rules on explicit operations, storage, PHPDoc, complexity limits, exceptions and acceptance evidence."
+    "summary": "Mandatory Phase 3 and later rules on Core layout, explicit operations, storage, PHPDoc, complexity limits, exceptions and acceptance evidence."
   },
   "docs/features/step-1-tenant-infrastructure/README.md": {
     "summary": "Historical tenant infrastructure overview."
@@ -504,7 +504,38 @@
     "summary": "Frontend dependencies and Vite scripts."
   },
   "phpunit.xml": {
-    "summary": "Unit and Feature suite discovery and isolated test defaults."
+    "summary": "Guard test startup and discover feature and unit tests within Core."
+  },
+  "plugins/islamdev/core/src/CoreServiceProvider.php": {
+    "summary": "Name the mandatory Core package through Spatie without database or optional module dependencies.",
+    "namespace": "IslamDev\\Core",
+    "classes": [
+      {
+        "name": "CoreServiceProvider",
+        "kind": "class",
+        "final": true,
+        "extends": "PackageServiceProvider",
+        "methods": [
+          {
+            "name": "configurePackage",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "package",
+                "type": "Package"
+              }
+            ],
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/tests/Feature/CoreBootTest.php": {
+    "summary": "Verify the Spatie provider, Core package name and database-free boot."
+  },
+  "plugins/islamdev/core/tests/Unit/CoreUnitIsolationTest.php": {
+    "summary": "Verify Core unit tests run without inheriting the Laravel test case."
   },
   "public/.htaccess": {
     "summary": "Apache rewrite and request forwarding rules."
@@ -530,9 +561,12 @@
   "routes/web.php": {
     "summary": "Serves the platform welcome page on the configured domain."
   },
-  "tests/Feature/ExampleTest.php": {
+  "plugins/islamdev/core/tests/Feature/CoreServiceProviderTest.php": {
+    "summary": "Verify a single Core declaration, runtime registration, source path and database-free boot."
+  },
+  "plugins/islamdev/core/tests/Feature/ExampleTest.php": {
     "summary": "Checks that GET / returns HTTP 200.",
-    "namespace": "Tests\\Feature",
+    "namespace": "IslamDev\\Core\\Tests\\Feature",
     "classes": [
       {
         "name": "ExampleTest",
@@ -548,11 +582,14 @@
       }
     ]
   },
-  "tests/Feature/PlatformBoundaryTest.php": {
+  "plugins/islamdev/core/tests/Feature/PlatformBoundaryTest.php": {
     "summary": "Check platform login rendering, closed access, package removal and database-free boot."
   },
+  "tests/Pest.php": {
+    "summary": "Bind Core feature tests to the shared Laravel test case."
+  },
   "tests/Support/check-infrastructure.py": {
-    "summary": "Copy and verify source, validate disposable Compose resources, run serial tests and clean up.",
+    "summary": "Validate disposable Compose resources, check Core before migrations, run serial tests and clean up.",
     "classes": [
       {
         "name": "Compose",
@@ -742,6 +779,10 @@
           {
             "name": "env",
             "type": "Mapping[str, str]"
+          },
+          {
+            "name": "project",
+            "type": "str"
           }
         ],
         "returns": "None"
@@ -783,6 +824,16 @@
         "returns": "None"
       },
       {
+        "name": "check_core_boot",
+        "parameters": [
+          {
+            "name": "compose",
+            "type": "Compose"
+          }
+        ],
+        "returns": "None"
+      },
+      {
         "name": "run_suite",
         "parameters": [
           {
@@ -808,8 +859,8 @@
       }
     ]
   },
-  "tests/Support/infrastructure-check.php": {
-    "summary": "Verify HTTP isolation, independent databases, outages, persistence and Redis worker execution.",
+  "plugins/islamdev/core/tests/Support/infrastructure-check.php": {
+    "summary": "Verify cached Core boot, HTTP isolation, independent databases, outages, persistence and Redis workers.",
     "functions": [
       {
         "name": "verify",
@@ -886,6 +937,16 @@
         "returns": "void"
       },
       {
+        "name": "verifyCachedCore",
+        "parameters": [
+          {
+            "name": "primary",
+            "type": "PDO"
+          }
+        ],
+        "returns": "void"
+      },
+      {
         "name": "prepare",
         "parameters": [
           {
@@ -945,26 +1006,33 @@
     "summary": "Install locked test dependencies and export compiled assets into the disposable copy."
   },
   "tests/TestCase.php": {
-    "summary": "Laravel base class for application tests.",
+    "summary": "Share Laravel feature test helpers across the host and Core.",
     "namespace": "Tests",
     "classes": [
       {
         "name": "TestCase",
         "kind": "class",
         "abstract": true,
-        "extends": "BaseTestCase"
+        "extends": "BaseTestCase",
+        "methods": [
+          {
+            "name": "assertNoDatabaseConnections",
+            "visibility": "protected",
+            "returns": "void"
+          }
+        ]
       }
     ]
   },
-  "tests/Unit/CodebaseMapTest.php": {
-    "summary": "Check map integrity and PHP file coverage in app and tests, excluding docs paths."
+  "plugins/islamdev/core/tests/Unit/CodebaseMapTest.php": {
+    "summary": "Check map integrity and PHP coverage in app, tests and mandatory Core, excluding docs paths."
   },
-  "tests/Unit/CommandLinksTest.php": {
+  "plugins/islamdev/core/tests/Unit/CommandLinksTest.php": {
     "summary": "Check links within and between the two command guides."
   },
-  "tests/Unit/ExampleTest.php": {
+  "plugins/islamdev/core/tests/Unit/ExampleTest.php": {
     "summary": "Example unit assertion independent of the application.",
-    "namespace": "Tests\\Unit",
+    "namespace": "IslamDev\\Core\\Tests\\Unit",
     "classes": [
       {
         "name": "ExampleTest",
@@ -980,8 +1048,14 @@
       }
     ]
   },
-  "tests/Unit/MapDeclarationsTest.php": {
+  "plugins/islamdev/core/tests/Unit/MapDeclarationsTest.php": {
     "summary": "Compare mapped PHP classes, PHP functions and JavaScript function signatures with source."
+  },
+  "plugins/islamdev/core/tests/Unit/TestBootstrapTest.php": {
+    "summary": "Check unsafe bootstrap rejection, Core discovery and absence of root test cases."
+  },
+  "tests/bootstrap.php": {
+    "summary": "Reject unsafe Pest and PHPUnit targets before Laravel boot."
   },
   "tests/commands.md": {
     "summary": "Run the full disposable suite with Python and Docker and interpret results."

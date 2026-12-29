@@ -29,7 +29,7 @@ $entryError = static function (string $root, string $path, mixed $metadata): ?st
 };
 
 test('the codebase map describes existing repository files', function () use ($entryError): void {
-    $root = dirname(__DIR__, 2);
+    $root = dirname(__DIR__, 5);
     $map = json_decode(file_get_contents($root.'/CODEBASE_MAP.json'), flags: JSON_THROW_ON_ERROR);
 
     expect($map)->toBeInstanceOf(stdClass::class);
@@ -51,7 +51,7 @@ test('the codebase map describes existing repository files', function () use ($e
 });
 
 test('invalid map entries explain the failure', function (string $path, mixed $metadata, string $reason) use ($entryError): void {
-    expect($entryError(dirname(__DIR__, 2), $path, $metadata))->toBe($reason);
+    expect($entryError(dirname(__DIR__, 5), $path, $metadata))->toBe($reason);
 })->with([
     'parent traversal' => ['../composer.json', null, 'Invalid path'],
     'absolute path' => ['/composer.json', null, 'Invalid path'],
@@ -90,7 +90,7 @@ $duplicateKey = static function (string $json): ?string {
 };
 
 test('map keys are unique within each object', function () use ($duplicateKey): void {
-    expect($duplicateKey(file_get_contents(dirname(__DIR__, 2).'/CODEBASE_MAP.json')))->toBeNull();
+    expect($duplicateKey(file_get_contents(dirname(__DIR__, 5).'/CODEBASE_MAP.json')))->toBeNull();
 });
 
 test('duplicate detection compares decoded keys in the same object', function (string $json, ?string $key) use ($duplicateKey): void {
@@ -107,11 +107,11 @@ test('invalid JSON cannot pass duplicate detection', function () use ($duplicate
 });
 
 test('every application and test PHP file has a map entry', function (): void {
-    $root = dirname(__DIR__, 2);
+    $root = dirname(__DIR__, 5);
     $map = json_decode(file_get_contents($root.'/CODEBASE_MAP.json'), true, flags: JSON_THROW_ON_ERROR);
     $missing = [];
 
-    foreach (['app', 'tests'] as $directory) {
+    foreach (['app', 'tests', 'plugins/islamdev/core'] as $directory) {
         $files = new RecursiveDirectoryIterator($root.'/'.$directory, FilesystemIterator::SKIP_DOTS);
         foreach (new RecursiveIteratorIterator($files) as $file) {
             $path = substr($file->getPathname(), strlen($root) + 1);

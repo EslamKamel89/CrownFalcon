@@ -114,12 +114,12 @@ def validate_storage(model: Project, project: str, root: Path) -> None:
         require(volumes == [mounts[name]], f"Wrong storage for {name}")
 
 
-def validate_environment(services: dict[str, Service], env: Mapping[str, str]) -> None:
+def validate_environment(services: dict[str, Service], env: Mapping[str, str], project: str) -> None:
     for name, prefix in [("postgres", "TEST"), ("postgres-secondary", "SECONDARY")]:
         expected = dict(POSTGRES_PASSWORD=env[prefix + "_ADMIN"], PLATFORM_DB_DATABASE="crownfalcon_test",
                         PLATFORM_DB_USERNAME="test_app", PLATFORM_DB_PASSWORD=env[prefix + "_PASSWORD"])
         require(services[name].get("environment") == expected, f"Unsafe environment for {name}")
-    expected = dict(APP_ENV="testing", APP_KEY=env["TEST_KEY"], APP_URL="http://localhost",
+    expected = dict(APP_ENV="testing", CF_TEST_PROJECT=project, APP_KEY=env["TEST_KEY"], APP_URL="http://localhost",
                     PLATFORM_DOMAIN="localhost", DB_CONNECTION="central", DB_HOST="postgres",
                     DB_DATABASE="crownfalcon_test", DB_USERNAME="test_app", DB_SSLMODE="disable",
                     DB_PASSWORD=env["TEST_PASSWORD"], SECONDARY_HOST="postgres-secondary",
@@ -135,8 +135,9 @@ def validate_project(compose: Compose, project: str, root: Path, env: Mapping[st
         raise RuntimeError("Missing Compose configuration")
     model: Project = json.loads(config)
     validate_storage(model, project, root)
-    validate_environment(model["services"], env)
-    for key in ["APP_ENV", "DB_HOST", "DB_DATABASE", "DB_PASSWORD", "PLATFORM_DOMAIN", "SECONDARY_HOST", "volume"]:
+    validate_environment(model["services"], env, project)
+    for key in ["CF_TEST_PROJECT", "APP_ENV", "DB_HOST", "DB_DATABASE", "DB_PASSWORD", "PLATFORM_DOMAIN",
+                "SECONDARY_HOST", "volume"]:
         unsafe = deepcopy(model)
         if key == "volume":
             unsafe["volumes"]["database"]["name"] = "development"
@@ -147,7 +148,7 @@ def validate_project(compose: Compose, project: str, root: Path, env: Mapping[st
             environment[key] = "postgres" if key == "SECONDARY_HOST" else "unsafe"
         try:
             validate_storage(unsafe, project, root)
-            validate_environment(unsafe["services"], env)
+            validate_environment(unsafe["services"], env, project)
         except RuntimeError:
             continue
         raise RuntimeError(f"Guard accepted unsafe {key}")
@@ -174,12 +175,27 @@ def start_databases(compose: Compose, root: Path) -> None:
     passed("Independent PostgreSQL clusters and Redis ready")
 
 
+def check_core_boot(compose: Compose) -> None:
+    run = ["run", "--rm", "-T", "--no-deps", "tests"]
+    compose(*run, "vendor/bin/pest", "--testsuite=Core", "--filter=CoreBootTest",
+            "--fail-on-empty-test-suite", "--fail-on-skipped", "--fail-on-warning")
+    # Keep generated caches in this one container, outside the shared source volume.
+    compose(*run, "bash", "-ec", """
+        export APP_CONFIG_CACHE=/tmp/core-config.php
+        export APP_ROUTES_CACHE=/tmp/core-routes.php
+        php artisan config:cache --no-interaction
+        php artisan route:cache --no-interaction
+        php plugins/islamdev/core/tests/Support/infrastructure-check.php core
+    """)
+
+
 def run_suite(compose: Compose, root: Path) -> None:
     start_databases(compose, root)
+    check_core_boot(compose)
     compose("run", "--rm", "-T", "--no-deps", "tests", "php", "artisan", "migrate",
             "--database=central", "--no-interaction")
     passed("Central migrations completed")
-    check = ["exec", "-T", "app", "php", "tests/Support/infrastructure-check.php"]
+    check = ["exec", "-T", "app", "php", "plugins/islamdev/core/tests/Support/infrastructure-check.php"]
     compose("up", "-d", "--wait", "--wait-timeout", "120")
     compose(*check, "prepare")
     compose("stop", "postgres-secondary")

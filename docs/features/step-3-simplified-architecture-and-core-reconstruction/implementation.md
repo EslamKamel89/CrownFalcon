@@ -2,7 +2,7 @@
 
 ## Status and purpose
 
-**Phase 3 · Approved roadmap · Steps 01–03 complete (including former Step 04).** The first pending step is [Step 05](#step-05--register-mandatory-core). Use the [rewrite checkout](README.md#before-step-01). Transferred documents provide no evidence of implementation or passing checks.
+**Phase 3 · Approved roadmap · Steps 01–05 complete (Step 04 merged into Step 03).** The first pending step is [Step 06](#step-06--establish-explicit-core-resources-and-migration-ownership). Use the [rewrite checkout](README.md#before-step-01). Transferred documents provide no evidence of implementation or passing checks.
 
 [Decisions](decisions.md) · [Phase index and design rules](README.md) · [Roadmap](../../CrownFalcon%20Development%20Roadmap.md) · [Business requirements](../../Business%20Operating%20System%20Spec.md) · [Workflow](../../my%20ai%20assisted%20workflow.md)
 
@@ -31,8 +31,8 @@ Apply the [approved decisions](decisions.md) over older instructions. Each secti
 | 01 | [Establish the rewrite baseline](#step-01--establish-the-rewrite-baseline) | Complete | [Evidence](#step-01-completion-record) |
 | 02 | [Remove obsolete package integrations](#step-02--remove-obsolete-package-integrations) | Complete | [Evidence](#step-02-completion-record) |
 | 03 | [Build a disposable test environment](#step-03--build-a-disposable-test-environment) | Complete, including Step 04 | [Evidence](#step-03-completion-record) |
-| 05 | [Register mandatory Core](#step-05--register-mandatory-core) | Current, not started | Pending |
-| 06 | [Establish explicit Core resources and migration ownership](#step-06--establish-explicit-core-resources-and-migration-ownership) | Not started | Pending |
+| 05 | [Register mandatory Core](#step-05--register-mandatory-core) | Complete | [Evidence](#step-05-completion-record) |
+| 06 | [Establish explicit Core resources and migration ownership](#step-06--establish-explicit-core-resources-and-migration-ownership) | Current, not started | Pending |
 | 07 | [Define the central tenant registry](#step-07--define-the-central-tenant-registry) | Not started | Pending |
 | 08 | [Open and release explicit tenant connections](#step-08--open-and-release-explicit-tenant-connections) | Not started | Pending |
 | 09 | [Provision restricted database resources](#step-09--provision-restricted-database-resources) | Not started | Pending |
@@ -177,11 +177,20 @@ Keep one mandatory package. The host application wires it explicitly. Package lo
 
 ### Step 05 — Register mandatory Core
 
-**Work.** Establish `plugins/islamdev/core/`, the `IslamDev\Core` namespace, explicit Composer autoloading and one Laravel provider registration. Keep feature code and feature tests together. Wire Pest discovery, shared helpers and a guarded test bootstrap. Preserve a separate root infrastructure suite.
+**Work.** Establish `plugins/islamdev/core/`, the `IslamDev\Core` namespace, explicit Composer autoloading and one Laravel provider registration. Keep feature code and feature tests together. Wire Pest discovery, shared helpers and a guarded test bootstrap. Keep all test cases inside their owning plugin. Core owns host and infrastructure checks. Keep shared test tooling at the root.
 
 **Immediate verification.** Show one provider registration, a clean boot with no optional tables, correct autoload paths and separate test discovery. Rebuild cached configuration and routes.
 
-**Required coverage.** Use a minimal fixture to verify registration exactly once, correct package resolution, separation of root and package tests, and Core boot with empty application tables and no optional modules.
+**Required coverage.** Use a minimal fixture to verify registration exactly once, correct package resolution, Core feature and unit discovery without root test cases, and Core boot with empty application tables and no optional modules.
+
+#### Step 05 completion record
+
+2026-12-29 — Mandatory Core registration complete. Composer maps `IslamDev\Core\` to `plugins/islamdev/core/src/`. The host registers `CoreServiceProvider` once in `bootstrap/providers.php`. It names the package `core` through Spatie Laravel Package Tools 1.93.2, now a direct dependency. Registration requires no optional module state.
+
+- Core owns feature, unit and infrastructure checks. The root provides the guarded bootstrap, shared Laravel test case and disposable runner. Only feature tests inherit the Laravel test case.
+- `python3 tests/Support/check-infrastructure.py` passed the pre-migration boot check (1 test, 5 assertions). Rebuilt configuration and routes loaded one provider and the platform route, with no open application database connections or tables created.
+- The serial suite passed 41 tests with 136 assertions and no skips or warnings. Checks covered provider resolution, test discovery, unsafe bootstrap rejection, independent PostgreSQL storage, outage recovery, Redis workers, HTTP boundaries and cleanup.
+- Resource registration, migration ownership and the Section 3.3 developer trial remain for Step 06.
 
 ### Step 06 — Establish explicit Core resources and migration ownership
 

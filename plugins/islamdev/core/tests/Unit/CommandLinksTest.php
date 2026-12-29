@@ -75,7 +75,7 @@ $brokenLinks = static function (string $document, string $markdown) use ($headin
 };
 
 test('command guide links resolve', function () use ($brokenLinks): void {
-    $root = dirname(__DIR__, 2);
+    $root = dirname(__DIR__, 5);
     foreach ([$root.'/commands.md', $root.'/tests/commands.md'] as $document) {
         expect($brokenLinks($document, file_get_contents($document)))->toBe([]);
     }
@@ -92,5 +92,5 @@ test('broken links report missing paths and headings while ignoring examples', f
 ~~~
 MD;
 
-    expect($brokenLinks(dirname(__DIR__, 2).'/commands.md', $markdown))->toBe(['missing.md', '#absent']);
+    expect($brokenLinks(dirname(__DIR__, 5).'/commands.md', $markdown))->toBe(['missing.md', '#absent']);
 });

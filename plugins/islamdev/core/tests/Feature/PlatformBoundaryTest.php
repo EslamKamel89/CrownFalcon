@@ -3,16 +3,13 @@
 declare(strict_types=1);
 
 use Composer\InstalledVersions;
-use Tests\TestCase;
-
-uses(TestCase::class);
 
 test('platform boot has no obsolete packages or open database connections', function (): void {
     foreach (['stancl/tenancy', 'spatie/laravel-permission', 'nwidart/laravel-modules'] as $package) {
         expect(InstalledVersions::isInstalled($package))->toBeFalse();
     }
 
-    expect($this->app['db']->getConnections())->toBe([]);
+    $this->assertNoDatabaseConnections();
 });
 
 test('only the platform renders the login form and no credentials are processed', function (): void {
@@ -28,15 +25,15 @@ test('only the platform renders the login form and no credentials are processed'
         ]],
     ], ['X-Livewire' => 'true'])->assertForbidden();
     $this->assertGuest('web');
-    expect($this->app['db']->getConnections())->toBe([]);
+    $this->assertNoDatabaseConnections();
 });
 
 test('protected panel routes are closed before session or database access', function (string $path): void {
     $this->get($path)->assertForbidden();
-    expect($this->app['db']->getConnections())->toBe([]);
+    $this->assertNoDatabaseConnections();
 })->with(['/admin', '/admin/users', '/filament/exports/1/download']);
 
 test('foreign hosts are denied before panel or database access', function (string $path): void {
     $this->get('http://other.invalid'.$path)->assertNotFound()->assertContent('Not Found');
-    expect($this->app['db']->getConnections())->toBe([]);
+    $this->assertNoDatabaseConnections();
 })->with(['/', '/admin/login', '/admin', '/workspace']);

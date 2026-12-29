@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Contracts\Queue\Factory;
+use Illuminate\Foundation\Application;
 use Illuminate\Queue\CallQueuedClosure;
+use IslamDev\Core\CoreServiceProvider;
 
 function verify(bool $ok, string $message): void
 {
@@ -52,6 +54,32 @@ function checkStorage(PDO $db, string $label): void
 {
     verify($db->query("select extname from pg_extension where extname='vector'")->fetchColumn() === 'vector', "Missing pgvector on $label");
     verify($db->query('select label from stack_marker')->fetchAll(PDO::FETCH_COLUMN) === [$label], "Shared or lost storage on $label");
+}
+
+/**
+ * Verify cached Core boot before the runner migrates the disposable primary.
+ *
+ * @param  PDO  $primary  Independent connection for inspecting the empty schema.
+ * @return void Reports success after checking the route, provider and storage.
+ *
+ * @throws RuntimeException If the cached application fails an isolation check.
+ */
+function verifyCachedCore(PDO $primary): void
+{
+    $emptySchemaSql = "select not exists (select 1 from pg_tables where schemaname = 'public')";
+    verify($primary->query($emptySchemaSql)->fetchColumn() === true, 'Expected an empty central schema');
+
+    require 'vendor/autoload.php';
+    /** @var Application $app */
+    $app = require 'bootstrap/app.php';
+    $app->make(Kernel::class)->bootstrap();
+
+    verify($app->configurationIsCached() && $app->routesAreCached(), 'Missing rebuilt caches');
+    verify($app['router']->has('platform.home'), 'Missing cached platform route');
+    verify(count($app->getProviders(CoreServiceProvider::class)) === 1, 'Expected one cached Core provider');
+    verify($app['db']->getConnections() === [], 'Cached boot opened a database');
+    verify($primary->query($emptySchemaSql)->fetchColumn() === true, 'Core boot created tables');
+    echo "[PASS] Cached configuration, platform route and mandatory Core on an empty schema\n";
 }
 
 function prepare(PDO $primary, PDO $secondary, Redis $redis, string $primaryPassword): void
@@ -113,6 +141,11 @@ $phase = $argv[1] ?? '';
 $primaryPassword = getenv('DB_PASSWORD');
 $secondaryPassword = getenv('SECONDARY_PASSWORD');
 $primary = connectDatabase('postgres', $primaryPassword);
+if ($phase === 'core') {
+    verifyCachedCore($primary);
+    exit;
+}
+
 checkHttp('/', 200);
 if ($phase === 'outage') {
     outage($primary, $secondaryPassword);
