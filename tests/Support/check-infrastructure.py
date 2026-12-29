@@ -181,10 +181,13 @@ def check_core_boot(compose: Compose) -> None:
             "--fail-on-empty-test-suite", "--fail-on-skipped", "--fail-on-warning")
     # Keep generated caches in this one container, outside the shared source volume.
     compose(*run, "bash", "-ec", """
+        php artisan route:list --name=platform.home --json > /tmp/platform-before.json
         export APP_CONFIG_CACHE=/tmp/core-config.php
         export APP_ROUTES_CACHE=/tmp/core-routes.php
         php artisan config:cache --no-interaction
         php artisan route:cache --no-interaction
+        php artisan route:list --name=platform.home --json > /tmp/platform-after.json
+        diff /tmp/platform-before.json /tmp/platform-after.json
         php plugins/islamdev/core/tests/Support/infrastructure-check.php core
     """)
 
@@ -192,19 +195,24 @@ def check_core_boot(compose: Compose) -> None:
 def run_suite(compose: Compose, root: Path) -> None:
     start_databases(compose, root)
     check_core_boot(compose)
-    compose("run", "--rm", "-T", "--no-deps", "tests", "php", "artisan", "migrate",
-            "--database=central", "--no-interaction")
+
+    run = ["run", "--rm", "-T", "--no-deps", "tests"]
+    compose(*run, "php", "artisan", "core:migrate-central", "--no-interaction")
+    compose(*run, "php", "artisan", "migrate:status", "--database=central", "--no-interaction")
     passed("Central migrations completed")
+
     check = ["exec", "-T", "app", "php", "plugins/islamdev/core/tests/Support/infrastructure-check.php"]
-    compose("up", "-d", "--wait", "--wait-timeout", "120")
+    start_services = ["up", "-d", "--wait", "--wait-timeout", "120"]
+    compose(*start_services)
     compose(*check, "prepare")
     compose("stop", "postgres-secondary")
     compose(*check, "outage")
     compose("down")
-    compose("up", "-d", "--wait", "--wait-timeout", "120")
+    compose(*start_services)
     compose(*check, "recovery")
+
     print("[RUN] Serial Pest suite", flush=True)
-    compose("run", "--rm", "-T", "--no-deps", "tests")
+    compose(*run)
     passed("All suites completed without skips or warnings")
 
 

@@ -102,6 +102,14 @@ npm run build
 
 ## Laravel
 
+Run the CLI playground in the running local app container.
+
+```bash
+docker compose exec app php playground.php
+```
+
+Add temporary PHP below the bootstrap in `playground.php`. Laravel is ready through `$app`. Use `prd($value, 'Label')` for labeled terminal output or `pr($value, 'Label')` to write the value, type and caller to `storage/logs/laravel.log` and return the value unchanged. Keep secrets out of logs and remove experiments before committing. Use the disposable project for storage and isolation checks.
+
 Show the application environment.
 
 ```bash
@@ -140,10 +148,10 @@ Check central migration status.
 docker compose exec app php artisan migrate:status --database=central
 ```
 
-Apply pending central migrations to the running development stack.
+Apply pending central migrations to the running development stack. Use the Core command for central setup. It pins the connection to `central` and the source to `plugins/islamdev/core/database/migrations/central`. Artisan rejects `--path` on this command. Laravel’s generic `migrate --path` still accepts arbitrary paths.
 
 ```bash
-docker compose exec app php artisan migrate --database=central
+docker compose exec app php artisan core:migrate-central
 ```
 
 List central tables using the application account.

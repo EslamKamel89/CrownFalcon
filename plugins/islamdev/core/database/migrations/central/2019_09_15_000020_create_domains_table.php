@@ -9,9 +9,9 @@ use Illuminate\Support\Facades\Schema;
 class CreateDomainsTable extends Migration
 {
     /**
-     * Run the migrations.
+     * Create the domains table schema.
      *
-     * @return void
+     * @return void Applies the migration on the selected connection.
      */
     public function up(): void
     {
@@ -26,9 +26,9 @@ class CreateDomainsTable extends Migration
     }
 
     /**
-     * Reverse the migrations.
+     * Roll back the domains table schema.
      *
-     * @return void
+     * @return void Drops the tables created by this migration.
      */
     public function down(): void
     {

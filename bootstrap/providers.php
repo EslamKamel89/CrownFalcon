@@ -1,8 +1,8 @@
 <?php
 
 use App\Providers\AppServiceProvider;
-use App\Providers\Filament\AdminPanelProvider;
 use IslamDev\Core\CoreServiceProvider;
+use IslamDev\Core\Providers\Filament\AdminPanelProvider;
 
 return [
     AppServiceProvider::class,

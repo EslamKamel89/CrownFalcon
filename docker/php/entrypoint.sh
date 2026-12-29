@@ -12,7 +12,7 @@ if [[ "${1:-}" == "php-fpm" ]]; then
 
     php-fpm -t
 
-    php artisan migrate --database=central --no-interaction
+    php artisan core:migrate-central --no-interaction
 fi
 
 exec docker-php-entrypoint "$@"

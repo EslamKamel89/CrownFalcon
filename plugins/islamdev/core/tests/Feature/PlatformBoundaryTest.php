@@ -3,6 +3,15 @@
 declare(strict_types=1);
 
 use Composer\InstalledVersions;
+use IslamDev\Core\Providers\Filament\AdminPanelProvider;
+
+test('the host registers the Core admin panel provider exactly once', function (): void {
+    $providers = require base_path('bootstrap/providers.php');
+
+    expect(array_keys($providers, AdminPanelProvider::class, true))->toHaveCount(1);
+    expect($this->app->getProviders(AdminPanelProvider::class))->toHaveCount(1);
+    $this->assertNoDatabaseConnections();
+});
 
 test('platform boot has no obsolete packages or open database connections', function (): void {
     foreach (['stancl/tenancy', 'spatie/laravel-permission', 'nwidart/laravel-modules'] as $package) {

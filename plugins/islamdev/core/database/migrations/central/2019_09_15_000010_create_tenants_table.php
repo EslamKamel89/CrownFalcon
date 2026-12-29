@@ -9,16 +9,14 @@ use Illuminate\Support\Facades\Schema;
 class CreateTenantsTable extends Migration
 {
     /**
-     * Run the migrations.
+     * Create the tenants table schema.
      *
-     * @return void
+     * @return void Applies the migration on the selected connection.
      */
     public function up(): void
     {
         Schema::create('tenants', function (Blueprint $table) {
             $table->string('id')->primary();
-
-            // your custom columns may go here
 
             $table->timestamps();
             $table->json('data')->nullable();
@@ -26,9 +24,9 @@ class CreateTenantsTable extends Migration
     }
 
     /**
-     * Reverse the migrations.
+     * Roll back the tenants table schema.
      *
-     * @return void
+     * @return void Drops the tables created by this migration.
      */
     public function down(): void
     {

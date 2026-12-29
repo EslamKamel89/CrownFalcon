@@ -173,7 +173,7 @@ Apply the simplicity and explicit state requirements above and the [design rules
 
 ### 8. Teach through the reading guide
 
-Document significant classes and every application method under the architecture rules, including typed PHPDoc for parameters, results, exceptions, properties and non-obvious locals as applicable. Follow [Contract-Based Method Documentation](../../Contract-Based%20Method%20Documentation.md). Explain inputs, external conditions, outputs, side effects and failures in proportion to complexity. Reserve inline comments for unusually difficult decisions. Put educational examples in the discussion, using consistent fictional values and actual variable names. Never include credentials or personal data.
+Document significant classes and every application method under the architecture rules, including typed PHPDoc for parameters, results, exceptions, properties and non-obvious locals as applicable. Explain inputs, external conditions, outputs, side effects and failures in proportion to complexity. Reserve inline comments for unusually difficult decisions. Put educational examples in the discussion, using consistent fictional values and actual variable names. Never include credentials or personal data.
 
 After every batch, provide a concise guide in this format. Replace all placeholders with verified details from the current checkout.
 
@@ -251,7 +251,7 @@ Report the actual state. The temporary discussion cannot accept its own checkpoi
 
 ### 12. Main discussion — independently review and accept
 
-Review in read-only mode using the [Agent Code Review Framework](../../Agent%20Code%20Review%20Framework%20%28ACRF%29.md) where useful. Treat the handoff as supporting context.
+Review in read-only mode using the [Simplified Architecture Rules](../../Simplified%20Architecture%20Rules.md). Treat the handoff as supporting context.
 
 1. Inspect `git diff --cached "$baseline_tree" --` for the entire staged checkpoint. Inspect `git diff` and relevant untracked files separately. Compare with the recorded starting state, verify earlier work was preserved and inspect affected callers, tests and map entries.
 2. Check the contract against the assignment. Identify inputs, external conditions, results, side effects and failures.

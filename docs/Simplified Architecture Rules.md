@@ -76,7 +76,7 @@ Use native PHP types and `declare(strict_types=1)` where compatible with the int
 - Use `@var` on properties and immediately above non-obvious local assignments, especially query results, external values after validation, transformed data and collections. Include the local variable name. Do not invent a narrower type or repeat obvious scalar assignments mechanically.
 - Specify array keys and values. Use shapes for structured records, `list<T>` for sequential lists and `array<TKey, TValue>` for maps. In `array{id: int, email: string, phone?: string|null}`, phone may be absent or explicitly null. Document nested shapes too.
 - Identify the real builder, collection class, key and value types. Query Builder rows are typically `stdClass` objects. Distinguish loaded Eloquent models from plain rows and lazy iteration from materialized results. Document missing rows and conversions. Avoid unqualified `array`, `object`, `Collection` and unexplained `mixed` when a precise type is known.
-- Update annotations with every behavior or type change. Missing, misleading or stale contracts block acceptance. See [method documentation](Contract-Based%20Method%20Documentation.md) for explanatory examples.
+- Update annotations with every behavior or type change. Missing, misleading or stale contracts block acceptance.
 
 Illustrative annotations for different values, each belonging above its own declaration or assignment
 

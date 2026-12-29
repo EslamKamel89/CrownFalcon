@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\User;
+use IslamDev\Core\Security\Models\User;
 
 return [
 

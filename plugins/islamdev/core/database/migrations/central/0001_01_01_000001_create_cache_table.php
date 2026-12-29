@@ -7,7 +7,9 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Create the cache and cache locks tables.
+     *
+     * @return void Applies the migration on the selected connection.
      */
     public function up(): void
     {
@@ -25,7 +27,9 @@ return new class extends Migration
     }
 
     /**
-     * Reverse the migrations.
+     * Roll back the cache and cache locks tables.
+     *
+     * @return void Drops the tables created by this migration.
      */
     public function down(): void
     {

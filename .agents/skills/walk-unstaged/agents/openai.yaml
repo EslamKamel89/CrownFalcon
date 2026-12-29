@@ -1,4 +1,4 @@
 interface:
   display_name: "05 · Walk Unstaged"
-  short_description: "Explain one unstaged execution path in plain spoken language"
-  default_prompt: "Use $walk-unstaged to walk me through the last unstaged CrownFalcon batch in execution order."
+  short_description: "Follow CrownFalcon data through calls and returns by ear"
+  default_prompt: "Use $walk-unstaged to guide me through the latest production changes in VS Code, tracing a realistic CrownFalcon example from entry point through calls and returns."

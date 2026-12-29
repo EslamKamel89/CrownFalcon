@@ -2,7 +2,7 @@
 
 **Phase 3** is the approved successor to [Phase 1](../step-1-tenant-infrastructure/README.md) and [Phase 2](../step-2-core-foundation-and-access-management/README.md). The original implementation stops at [Phase 2 Step 58](../step-2-core-foundation-and-access-management/implementation.md#step-58-completion-record). Phase 3 rebuilds that behavior, then implements the remaining Core requirements once.
 
-**Status.** Steps 01–05 complete (Step 04 merged into Step 03). Next is [Step 06 — Establish explicit Core resources and migration ownership](implementation.md#step-06--establish-explicit-core-resources-and-migration-ownership). See the [progress tracker](implementation.md#progress-tracker).
+**Status.** Steps 01–06 complete (Step 04 merged into Step 03). Next is [Step 07 — Define the central tenant registry](implementation.md#step-07--define-the-central-tenant-registry). See the [progress tracker](implementation.md#progress-tracker).
 
 The [approved decisions](decisions.md) supersede older instructions. Decision 01 governs planning, direct implementation, confirmation and review. Decision 02 requires Aureus ERP research before design and implementation. Simplicity, explicit dependencies and independence from global state take priority over upstream conventions.
 
@@ -32,32 +32,34 @@ The [Simplified Architecture Rules](../../Simplified%20Architecture%20Rules.md) 
 
 ## Plan
 
-The 21 sections contain 47 steps. Each section ends with a developer trial linked below. Tenant welcome pages arrive at Step 13, protected dashboards at Step 22 and operator onboarding at Step 37. Step 30 must pass before new product capabilities begin.
+Follow the rows below in delivery order. The 21 sections and 47 steps retain their identifiers. Step 42 moves into Section 3.14 so you can try role changes as soon as auditing is available. Try each step’s immediate check as it lands, then use the linked trial to exercise the whole section.
+
+Tenant welcome pages arrive at Step 13. Try isolated authentication at Step 16 and protected dashboards at Step 22. After Step 30 acceptance, audit work leads directly to roles and settings. Tenant holds and account recovery precede the user screens. Create platform users before onboarding owners and transferring ownership.
 
 The assistant creates and runs focused tests after each batch, broader tests at checkpoint completion and a full coverage audit before closing each step. The developer reviews application behavior and implementation. The assistant reviews test code. Use separate section and step discussions when helpful. Record checkpoints in the plan just before the current step. Implement in the same conversation or a checkpoint branch and stage each batch only after developer confirmation.
 
-| Approved section | Local steps | Developer trial |
+| Approved section | Steps in delivery order | Developer trial |
 | --- | --- | --- |
 | [3.1 — Simplified foundation](implementation.md#31--simplified-foundation) | 01–02 | [Check platform access without a database](implementation.md#developer-trial--check-platform-access-without-a-database) |
 | [3.2 — Isolated development and testing](implementation.md#32--isolated-development-and-testing) | 03 | [Run a disposable two-server environment](implementation.md#developer-trial--run-a-disposable-two-server-environment) |
 | [3.3 — Mandatory Core](implementation.md#33--mandatory-core) | 05–06 | [Inspect Core commands and migration paths](implementation.md#developer-trial--inspect-core-commands-and-migration-paths) |
 | [3.4 — Explicit database infrastructure](implementation.md#34--explicit-database-infrastructure) | 07–08 | [Read independently from both servers](implementation.md#developer-trial--read-independently-from-both-servers) |
-| [3.5 — Tenant provisioning](implementation.md#35--tenant-provisioning) | 09–11 | [Create two tenants and retry safely](implementation.md#developer-trial--create-two-tenants-and-retry-safely) |
+| [3.5 — Tenant provisioning](implementation.md#35--tenant-provisioning) | 09–11 | [Provision two tenants and check migration status](implementation.md#developer-trial--provision-two-tenants-and-check-migration-status) |
 | [3.6 — Tenant HTTP access](implementation.md#36--tenant-http-access) | 12–14 | [Visit separate workspaces with isolated sessions](implementation.md#developer-trial--visit-separate-workspaces-with-isolated-sessions) |
 | [3.7 — Platform and tenant authentication](implementation.md#37--platform-and-tenant-authentication) | 15–16 | [Authenticate matching local identities](implementation.md#developer-trial--authenticate-matching-local-identities) |
 | [3.8 — Explicit roles and permissions](implementation.md#38--explicit-roles-and-permissions) | 17–20 | [Grant administrator access in one scope](implementation.md#developer-trial--grant-administrator-access-in-one-scope) |
 | [3.9 — Filament and Livewire](implementation.md#39--filament-and-livewire) | 21–22 | [Sign in to both panels and revoke access](implementation.md#developer-trial--sign-in-to-both-panels-and-revoke-access) |
 | [3.10 — Localization](implementation.md#310--localization) | 23–24 | [Switch languages and save a preference](implementation.md#developer-trial--switch-languages-and-save-a-preference) |
-| [3.11 — Tenant maintenance and storage](implementation.md#311--tenant-maintenance-and-storage) | 25–27 | [Upgrade one tenant and isolate files and cache](implementation.md#developer-trial--upgrade-one-tenant-and-isolate-files-and-cache) |
+| [3.11 — Tenant maintenance and storage](implementation.md#311--tenant-maintenance-and-storage) | 25–27 | [Recover a bulk upgrade and isolate files and cache](implementation.md#developer-trial--recover-a-bulk-upgrade-and-isolate-files-and-cache) |
 | [3.12 — Queues and scheduling](implementation.md#312--queues-and-scheduling) | 28–29 | [Recover failed work in a reused worker](implementation.md#developer-trial--recover-failed-work-in-a-reused-worker) |
 | [3.13 — Historical compatibility](implementation.md#313--historical-compatibility) | 30 | [Rehearse fresh setup and a legacy upgrade](implementation.md#developer-trial--rehearse-fresh-setup-and-a-legacy-upgrade) |
-| [3.14 — Scoped audit history](implementation.md#314--scoped-audit-history) | 31–32 | [Resume a partially audited operation](implementation.md#developer-trial--resume-a-partially-audited-operation) |
-| [3.15 — Tenant access controls](implementation.md#315--tenant-access-controls) | 33–34 | [Block a workspace with an active session](implementation.md#developer-trial--block-a-workspace-with-an-active-session) |
-| [3.16 — Tenant ownership and onboarding](implementation.md#316--tenant-ownership-and-onboarding) | 35–37 | [Onboard an owner through Artisan](implementation.md#developer-trial--onboard-an-owner-through-artisan) |
-| [3.17 — Account lifecycle](implementation.md#317--account-lifecycle) | 38–39 | [Invalidate sessions and recover an account](implementation.md#developer-trial--invalidate-sessions-and-recover-an-account) |
-| [3.18 — Administration interfaces](implementation.md#318--administration-interfaces) | 40–42 | [Manage users and roles in both panels](implementation.md#developer-trial--manage-users-and-roles-in-both-panels) |
-| [3.19 — Ownership transfer](implementation.md#319--ownership-transfer) | 43 | [Transfer ownership to a verified successor](implementation.md#developer-trial--transfer-ownership-to-a-verified-successor) |
+| [3.14 — Scoped audit history and role management](implementation.md#314--scoped-audit-history-and-role-management) | 31–32, 42 | [Resume bootstrap and audit a role change](implementation.md#developer-trial--resume-bootstrap-and-audit-a-role-change) |
 | [3.20 — Core settings](implementation.md#320--core-settings) | 44–45 | [Compare branding, languages and timezones](implementation.md#developer-trial--compare-branding-languages-and-timezones) |
+| [3.15 — Tenant access controls](implementation.md#315--tenant-access-controls) | 33–34 | [Block a workspace with an active session](implementation.md#developer-trial--block-a-workspace-with-an-active-session) |
+| [3.17 — Account lifecycle](implementation.md#317--account-lifecycle) | 38–39 | [Invalidate sessions and recover an account](implementation.md#developer-trial--invalidate-sessions-and-recover-an-account) |
+| [3.18 — Administration interfaces](implementation.md#318--administration-interfaces) | 40–41 | [Manage users and roles in both panels](implementation.md#developer-trial--manage-users-and-roles-in-both-panels) |
+| [3.16 — Tenant ownership and onboarding](implementation.md#316--tenant-ownership-and-onboarding) | 35–37 | [Onboard an owner through Artisan](implementation.md#developer-trial--onboard-an-owner-through-artisan) |
+| [3.19 — Ownership transfer](implementation.md#319--ownership-transfer) | 43 | [Transfer ownership to a verified successor](implementation.md#developer-trial--transfer-ownership-to-a-verified-successor) |
 | [3.21 — Core integration and verification](implementation.md#321--core-integration-and-verification) | 46–48 | [Run the full operator and administrator journey](implementation.md#developer-trial--run-the-full-operator-and-administrator-journey) |
 
 ## Reference policy and exclusions

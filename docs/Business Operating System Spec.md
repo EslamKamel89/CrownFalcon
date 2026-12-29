@@ -939,7 +939,7 @@ Business modules
 
 The exact division between platform-level and tenant-level module state must be carefully designed.
 
-Add tables only when their features require them. During Core access management, create dedicated tenant authentication migrations for `users` and, if database-backed password reset is enabled, `password_reset_tokens`. Add roles, permissions, relationships, and settings with their features. Apply new migrations to both existing and new tenants; verify authentication and password-reset isolation when introduced.
+Add tables only when their features require them. Provision the tenant `users` table in Step 11. Connect the user model and introduce controlled accounts in Step 15. Add `password_reset_tokens` only if database-backed password reset is enabled. Add roles, permissions, relationships, and settings with their features. Apply new migrations to both existing and new tenants; verify authentication and password-reset isolation when introduced.
 
 Do not copy central migrations wholesale. The default users migration also creates `sessions`; Redis sessions do not need that tenant table. Redis cache/locks and queue transport do not require tenant `cache`, `cache_locks`, or `jobs` tables. In the Phase 3 design, `failed_jobs` and `job_batches` remain central. Preserve existing platform migrations and their identities during supported upgrades.
 

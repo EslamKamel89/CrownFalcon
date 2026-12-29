@@ -20,7 +20,7 @@ Apply [Decision 02](features/step-3-simplified-architecture-and-core-reconstruct
 | --- | --- | --- |
 | 1 | [Tenant infrastructure](features/step-1-tenant-infrastructure/README.md) | Completed, historical |
 | 2 | [Core foundation and access management](features/step-2-core-foundation-and-access-management/README.md) | Archived after Step 58, partial |
-| 3 | [Simplified architecture and Core reconstruction](features/step-3-simplified-architecture-and-core-reconstruction/README.md) | Steps 01–05 complete (Step 04 merged into Step 03), Step 06 next |
+| 3 | [Simplified architecture and Core reconstruction](features/step-3-simplified-architecture-and-core-reconstruction/README.md) | Steps 01–06 complete (Step 04 merged into Step 03), Step 07 next |
 | 4 | Tenant module management | Planned |
 | 5 | Automated tenant provisioning | Planned |
 | 6 | Plans and subscriptions | Planned |
@@ -48,17 +48,18 @@ The [Simplified Architecture Rules](Simplified%20Architecture%20Rules.md) govern
 
 Keep Laravel, Filament, Livewire, Tailwind, PostgreSQL, Pest and Boost. Retain Redis for justified uses. Remove Stancl Tenancy, Spatie Laravel Permission and Nwidart. Prefer straightforward PHP operations, direct authorization, explicit database and transaction ownership, visible side effects and business logic independent of global state. Pass verified scope, actor and storage explicitly. The default connection stays central. The developer must be able to trace, diagnose and change critical operations independently.
 
-The [detailed plan](features/step-3-simplified-architecture-and-core-reconstruction/implementation.md) contains 47 implementation steps. Step 03 includes the former Step 04. Later step numbers are unchanged. Each section links to a hands-on trial from the section index. The assistant adds focused batch tests, broader checkpoint coverage and a final step audit. The developer reviews implementation without reviewing tests. Follow the [workflow](my%20ai%20assisted%20workflow.md) one confirmed batch at a time. The [section index](features/step-3-simplified-architecture-and-core-reconstruction/README.md#plan) maps the approved 21 sections to local steps.
+The [detailed plan](features/step-3-simplified-architecture-and-core-reconstruction/implementation.md) contains 47 implementation steps. Step 03 includes the former Step 04. Identifiers remain stable. Follow the rows in delivery order, including after the Step 30 review. Each section links to a hands-on trial from the section index. The assistant adds focused batch tests, broader checkpoint coverage and a final step audit. The developer reviews implementation without reviewing tests. Follow the [workflow](my%20ai%20assisted%20workflow.md) one confirmed batch at a time. The [section index](features/step-3-simplified-architecture-and-core-reconstruction/README.md#plan) maps the approved 21 sections to local steps.
 
 | Milestone | Sections | Steps | What the developer can try |
 | --- | --- | --- | --- |
 | Run the application | 3.1–3.3 | 01–06 | Check the platform boundary, exercise both database servers and Redis workers in Step 03, then inspect mandatory Core registration in Steps 05–06. |
-| Create and visit tenants | 3.4–3.6 | 07–14 | Provision on either server, retry safely, visit separate workspaces and compare host-only sessions. |
-| Sign in and use the panels | 3.7–3.10 | 15–24 | Bootstrap local administrators, enter protected dashboards at Step 22 and switch languages. |
-| Complete infrastructure | 3.11–3.12 | 25–29 | Upgrade one tenant, isolate cache, locks and files, recover jobs and verify scheduled overlap protection. |
+| Create and visit tenants | 3.4–3.6 | 07–14 | Provision on either server, check the tenant users table, migrate one tenant, inspect status, retry safely, visit separate workspaces and compare host-only sessions. |
+| Sign in and use the panels | 3.7–3.10 | 15–24 | Try authentication at Step 16. Upgrade tenant permissions, bootstrap local administrators and enter protected dashboards at Step 22. Apply language migrations and save a preference. |
+| Complete infrastructure | 3.11–3.12 | 25–29 | Recover an interrupted bulk upgrade, roll back one disposable migration, isolate cache, locks and files, retry tenant jobs while the separate platform worker continues and verify scheduled overlap protection. |
 | Accept reconstruction | 3.13 | 30 | Rehearse upgrades and outages, compare performance and independently diagnose a failure. Block new capabilities until acceptance. |
-| Operate Core | 3.14–3.17 | 31–39 | Reconcile audits, block access, onboard an owner through Artisan at Step 37, suspend accounts and recover credentials. |
-| Administer workspaces | 3.18–3.20 | 40–45 | Manage users and roles, transfer ownership to a prepared successor and compare the three scoped settings. |
+| Audit changes and configure access | 3.14, 3.20 | 31–32, 42, 44–45 | Resume an interrupted bootstrap, edit roles in both panels, revoke settings access and compare local defaults. |
+| Control access and prepare accounts | 3.15, 3.17, 3.18 | 33–34, 38–41 | Block one workspace, suspend and recover accounts, then use both user screens to prepare accounts safely. |
+| Onboard and transfer ownership | 3.16, 3.19 | 35–37, 43 | Onboard an existing platform owner through Artisan, resume an interruption and transfer ownership to a verified successor. |
 | Verify Core | 3.21 | 46–48 | Repeat fresh setup, supported legacy upgrades, complete journeys and operator recovery before Phase 4. |
 
 ### Required High-Value Integration Checks
