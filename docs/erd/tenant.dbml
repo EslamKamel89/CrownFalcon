@@ -1,0 +1,16 @@
+Project CrownFalconTenant {
+  database_type: 'PostgreSQL'
+  Note: '''
+    One tenant database, regardless of its physical server. Primary and secondary are
+    placement choices for the same schema. Each provisioned tenant owns its own data.
+
+    Core currently declares no tenant tables in plugins/islamdev/core/database/migrations/tenant/.
+    There is no migrated tenant database to inspect yet. The central tenants and domains
+    tables, credentials and migration ledger belong in central.dbml. For example, the
+    label falcon-trading resolves through central even if its database lives on secondary.
+
+    Add tables here when tenant migrations create them. Group each plugin separately
+    and identify optional groups. Document central identifiers in notes only. PostgreSQL
+    foreign keys stay inside this database.
+  '''
+}

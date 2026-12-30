@@ -10,7 +10,7 @@ Each invocation copies tracked and non-ignored untracked source, including pendi
 
 Before migrations, the runner exercises Core on an empty database. It rebuilds configuration and route caches inside a temporary container and verifies that the cached application loads Core exactly once. The runner compares the cached and uncached `platform.home` route listings. Removing the container clears its temporary caches.
 
-The runner calls `core:migrate-central` and prints central migration status. The Core suite temporarily adds a tenant migration inside the disposable copy. It verifies that central setup leaves the tenant table absent and that the central ledger and status exclude the tenant migration. It removes the fixture even after a failed assertion.
+The runner calls `core:migrate-central` and prints central migration status. The Core suite temporarily adds a tenant migration inside the disposable copy. It verifies that central setup leaves the tenant table absent and that the central ledger and status exclude the tenant migration. It removes the fixture even after a failed assertion. Registry tests exercise the real central schema, validate placement, recover encrypted runtime credentials using the disposable key and verify that rejected registrations leave no partial rows. No development credentials are required.
 
 Nginx checks use database sessions on disposable PostgreSQL. The runner checks two independent pgvector servers, a secondary outage, real platform and tenant Redis workers, rejected hosts, platform access, shared assets and persisted sessions and Redis data after container replacement.
 

@@ -13,7 +13,7 @@ It is intended to be consumed by an LLM acting as:
 - implementation planner
 - technical instructor
 
-Treat **DECIDED** requirements as constraints. The [approved decisions](features/step-3-simplified-architecture-and-core-reconstruction/decisions.md) supersede conflicting older guidance throughout development. Raise unresolved ambiguities before dependent work.
+Treat **DECIDED** requirements as constraints. The [approved decisions](features/step-3-simplified-architecture-and-core-reconstruction/decisions.md) supersede conflicting older guidance throughout development. Ask only when an unresolved decision prevents correct work. Continue independent work.
 
 The system is intended to evolve into a reusable, modular, multi-tenant SaaS platform capable of hosting multiple business-management capabilities.
 
@@ -98,23 +98,21 @@ User registration
     ↓
 Plan selection
     ↓
-Payment
+Trial or paid subscription confirmed
     ↓
-Tenant creation
+Tenant creation with onboarding hold
     ↓
 Tenant database provisioning
     ↓
 Core initialization
     ↓
-Requested module activation
+Resolve required modules and dependencies
     ↓
-Module migrations
-    ↓
-Module initialization
+Migrate and initialize each module before activation
     ↓
 Tenant ready
     ↓
-User immediately accesses the platform
+User enters the workspace when all holds are clear
 ```
 
 There should be **no manual administrator intervention** required for normal customer onboarding.
@@ -128,13 +126,13 @@ There should be **no manual administrator intervention** required for normal cus
 The application is intended to use:
 
 - Laravel
-- Filament
+- Livewire and free Flux UI components for administration and tenant workspaces
 - relational database
 - queue/background jobs where appropriate
 - Redis where appropriate
 - Docker for development/deployment where appropriate
 
-Phase 3 retains PHP, Laravel, Filament, Livewire, Tailwind CSS, PostgreSQL, Pest and Boost. Use Redis for concrete isolation and queue needs. Remove Stancl Tenancy, Spatie Laravel Permission and Nwidart Laravel Modules. Prefer Laravel Query Builder for visible data access and use Eloquent selectively. Keep Laravel’s authentication, validation, hashing and encryption facilities. Check the installed versions on the actual checkout.
+Phase 3 retains PHP, Laravel, Livewire, Tailwind CSS, PostgreSQL, Pest and Boost. Use Redis for concrete isolation and queue needs. Phase 3 Step 02 removed Stancl Tenancy, Spatie Laravel Permission and Nwidart Laravel Modules. Follow [Decision 03](features/step-3-simplified-architecture-and-core-reconstruction/decisions.md#03--feature-ownership-data-access-and-ui) for database ownership. Use feature operations, purpose-specific repositories with explicit Query Builder connections and typed DTOs. Follow [section 44](#44-user-interface-and-module-integration) for screen ownership. The current Filament login is transitional. Verify the new UI approach in Step 08 before considering removal. Keep Laravel’s authentication, validation, hashing and encryption facilities. Check the installed versions on the actual checkout.
 
 Apply the mandatory [Simplified Architecture Rules](Simplified%20Architecture%20Rules.md) from Phase 3 onward. Follow the [explicit design rules](features/step-3-simplified-architecture-and-core-reconstruction/README.md#design-rules). Write ordinary PHP methods with visible dependencies and side effects. Resolve a trusted scope before selecting storage, pass the connection and identity explicitly, and check authorization before mutation. Keep transaction boundaries and cleanup visible. Prohibit implicit tenant switching, package method overrides for business logic, hidden listeners and unnecessary abstractions. New dependencies require an explicit justification and approval. A solo developer must be able to trace and debug each critical operation independently.
 
@@ -144,9 +142,9 @@ For example, a user ID of 7 can exist in two databases. An operation receives th
 
 ## 3.2 Aureus ERP Reference
 
-Aureus ERP is the mandatory primary architectural and business-domain reference. Apply [Decision 02](features/step-3-simplified-architecture-and-core-reconstruction/decisions.md#02--aureus-erp--mandatory-architectural-reference) before design or implementation, including configuration, infrastructure, tests, integrations, refactoring and fixes. Inspect relevant [source](https://github.com/aureuserp/aureuserp) and [developer documentation](https://github.com/aureuserp/dev-docs). Reuse verified research while applicable. Report absent equivalents or unavailable evidence accurately.
+Aureus ERP is the mandatory reference for business behavior, applicable database structures and plugin organization. Apply [Decision 02](features/step-3-simplified-architecture-and-core-reconstruction/decisions.md#02--aureus-erp-as-a-business-and-plugin-reference) before design or implementation, including configuration, infrastructure, tests, integrations, refactoring and fixes. Inspect relevant [source](https://github.com/aureuserp/aureuserp) and [developer documentation](https://github.com/aureuserp/dev-docs). Reuse verified research while applicable. Report absent equivalents or unavailable evidence accurately.
 
-Keep compatible package structure, names, terminology and workflows familiar. Explain the classification, adaptations and effect on future plugin portability in the discussion. When approaches meet the same requirements equally well, prefer the one that is easier to adapt from Aureus. Avoid speculative compatibility layers. Check versions, licensing and database ownership before reuse.
+Adopt or adapt the business model, database relationships, workflows and plugin boundaries where applicable. Explain those choices and significant differences in the discussion. CrownFalcon owns its screens, execution flow and implementation. Avoid speculative compatibility layers. Check versions, licensing and database ownership before reuse.
 
 The selected first pair comes from Aureus's Website (`website`) and Blog (`blogs`) plugins. Its [Blog provider](https://github.com/aureuserp/aureuserp/blob/master/plugins/webkul/blogs/src/BlogServiceProvider.php) declares Website as a dependency, and its [provider documentation](https://devdocs.aureuserp.com/master/plugins/service-provider.html) explains dependency-first installation and blocked removal. CrownFalcon adapts these as tenant-activated modules; application-wide plugin installation alone is insufficient.
 
@@ -260,11 +258,11 @@ Use `islamdev` as CrownFalcon’s package vendor: Composer names such as `islamd
 
 Each package owns its Composer manifest, source, migrations, resources, routes, and tests. Website and Blog follow the same package convention as they are introduced. Modules are the product concept; packages are their code organization.
 
-Phase 3 uses explicit Composer autoload mappings and one deliberate registration path per package. Verify clean installs, test discovery, route caching and duplicate registration protection. Manifest merging and inheritance from a package-tools provider were choices of the historical implementation and are not required.
+Phase 3 uses explicit Composer autoload mappings and one deliberate registration path per package. Verify clean installs, test discovery, route caching and duplicate registration protection. Core uses a package-tools provider for explicit registration. This does not require a manifest merger or automatic discovery for optional plugins.
 
 Deployment makes code available. Activation never invokes Composer. Phase 4 owns tenant-specific module availability independent of provider registration.
 
-**Resource registration.** Keep provider declarations separate from Filament contributions. Register routes, views, assets, commands and translations consistently across tenants. Check optional availability at execution independently of permissions. Select eligible tenant migration paths explicitly for every run. Jobs and scheduled operations carry explicit scopes, release their resources and define retry behavior. See the [ownership contract](CrownFalcon%20Development%20Roadmap.md#resource-registration-and-lifecycle-ownership) for Phase 3 Core, Phase 4 optional lifecycle and Phase 5 production automation.
+**Resource registration.** Separate stable provider declarations from the screens and navigation a verified user may access. Register routes, views, assets, commands and translations consistently across tenants. Check optional availability at execution independently of permissions. Select eligible tenant migration paths explicitly for every run. Jobs and scheduled operations carry explicit scopes, release their resources and define retry behavior. See the [ownership contract](CrownFalcon%20Development%20Roadmap.md#resource-registration-and-lifecycle-ownership) for Phase 3 Core, Phase 4 optional lifecycle and Phase 5 production automation.
 
 The important invariant is:
 
@@ -594,7 +592,7 @@ Every business module must declare its dependency on Core explicitly.
 
 Core should contain platform capabilities that make sense independently of business domains.
 
-Required Core ownership includes tenant identification, isolation, registry, provisioning, platform administration, platform and tenant authentication, users, roles, permissions, shared settings, and module coordination. Their commands, jobs, middleware, migrations, Filament resources, and application tests belong with Core.
+Required Core ownership includes tenant identification, isolation, registry, provisioning, platform administration, platform and tenant authentication, users, roles, permissions, shared settings, and module coordination. Their commands, jobs, middleware, migrations, Livewire screens, views and application tests belong with Core.
 
 Core capabilities, introduced as their features require them:
 
@@ -705,7 +703,7 @@ Module
 ├── Navigation
 ├── Explicit operations
 ├── Services
-├── Filament integration
+├── Livewire screens and Blade views
 └── Extension points
 ```
 
@@ -717,9 +715,9 @@ The implementation should be designed so every module behaves consistently.
 
 # 18. Module Extension System
 
-This is a critical architectural requirement.
+Industry plugins may depend on general ERP plugins. General plugins must remain usable independently of every industry plugin. For example, Products can gain support for multiple barcodes while Automotive owns vehicle compatibility and the rules for matching parts to vehicles.
 
-Modules should be able to extend other modules without modifying their source code.
+Reuse existing operations first. A general plugin may change to support a reusable capability or to expose a narrow extension point required by a current consumer. Introduce the extension point only alongside its first real use. Follow the [general ERP and industry plugin rules](Simplified%20Architecture%20Rules.md#general-erp-and-industry-plugins).
 
 Example:
 
@@ -764,7 +762,7 @@ if (Accounting::active()) { ... }
 
 because this creates tight coupling.
 
-Use explicit registration and ordinary calls to named operations. Introduce a contract or registry only for a demonstrated integration. Keep documented Filament callbacks limited to UI integration.
+Use explicit registration and ordinary calls to named operations. Introduce a contract or registry only for a demonstrated integration. Keep Livewire callbacks focused on input, explicit operation calls and display.
 
 The exact mechanism should be chosen based on the concrete use case.
 
@@ -779,7 +777,7 @@ Preferred:
 ```text
 Sales
    ↓
-Inventory contract/service
+Inventory reservation operation
    ↓
 Inventory
 ```
@@ -789,18 +787,18 @@ Avoid:
 ```text
 Sales
    ↓
-Inventory internal model implementation
+Inventory internal repository
    ↓
 Inventory internal database details
 ```
 
-Modules should expose stable APIs/services when another module needs their functionality.
+Call a named operation or published query on the owning module. Supply verified scope, actor and the owning connection as applicable. Keep repository implementations and tables private to the owner. Introduce a separate interface only when a concrete consumer needs it.
 
 ---
 
 # 20. Permissions
 
-Phase 3 uses application-owned roles and permissions in each owning database. Explicit checks require local panel access and the requested capability, including direct actions. Keep grants uncached unless measured need justifies a separate design. Preserve historic assignments, prevent self-escalation and serialize changes so that a usable administrator remains. Module availability is an additional requirement in Phase 4.
+Phase 3 uses application-owned roles and permissions in each owning database. For administration, require local admission (`core.panel.access`) and the requested capability, including on direct actions. Keep grants uncached unless measured need justifies a separate design. Preserve valid assignments during supported forward migrations, prevent self-escalation and serialize changes so that a usable administrator remains. Module availability is an additional requirement in Phase 4.
 
 Core owns the authorization infrastructure. Module availability and user permission are separate checks: activation never grants every tenant user access.
 
@@ -869,7 +867,7 @@ Module location does not determine database ownership. Keep the default connecti
 
 ## Database-scoped user identities and references
 
-Core Security owns a shared user representation. Bind any Eloquent user lookup or write explicitly to its owning database. The platform database and each tenant database own separate `users` tables and records managed by their respective migration paths.
+Core Security owns the account contract. Return typed user data from explicit local queries. Restrict Eloquent to justified framework adapters such as authentication, and verify their connection and guard. The platform database and each tenant database own separate `users` tables and records managed by their respective migration paths.
 
 Resolve the platform or tenant context before looking up or authorizing a user. Platform authentication resolves users centrally, and tenant authentication resolves users in the active tenant database. Matching IDs or emails across databases never establish shared identity or access.
 
@@ -939,7 +937,7 @@ Business modules
 
 The exact division between platform-level and tenant-level module state must be carefully designed.
 
-Add tables only when their features require them. Provision the tenant `users` table in Step 11. Connect the user model and introduce controlled accounts in Step 15. Add `password_reset_tokens` only if database-backed password reset is enabled. Add roles, permissions, relationships, and settings with their features. Apply new migrations to both existing and new tenants; verify authentication and password-reset isolation when introduced.
+Add tables only when their features require them. Provision the tenant `users` table in Step 11. Connect local account queries and introduce controlled accounts in Step 15. Add `password_reset_tokens` only if database-backed password reset is enabled. Add roles, permissions, relationships, and settings with their features. Apply new migrations to both existing and new tenants; verify authentication and password-reset isolation when introduced.
 
 Do not copy central migrations wholesale. The default users migration also creates `sessions`; Redis sessions do not need that tenant table. Redis cache/locks and queue transport do not require tenant `cache`, `cache_locks`, or `jobs` tables. In the Phase 3 design, `failed_jobs` and `job_batches` remain central. Preserve existing platform migrations and their identities during supported upgrades.
 
@@ -967,11 +965,11 @@ Derive context from verified inputs at the boundary. Resolve central placement f
 
 # 25. Tenant Provisioning
 
-The customer experience should be fully automated. The platform records the tenant’s owner and initiating user as explicit references to platform accounts. In self-service, the initiating user is the owner. When an operator acts on behalf of another user, retain both identities. The owner’s tenant administrator account is a separate user record in the tenant database. For a new tenant it is the first local user. Existing tenants and accounts require explicit owner assignment and adoption. An authorized operator can transfer ownership to an explicitly designated platform owner and an eligible tenant-local administrator. Preserve the original creator and audit the change. The [ownership transfer operation](features/step-3-simplified-architecture-and-core-reconstruction/implementation.md#319--ownership-transfer) follows user and role administration. Separate tenant-local role grants continue to follow local access policy.
+The customer experience should be fully automated. The platform records the tenant’s owner and initiating user as explicit references to platform accounts. In self-service, the initiating user is the owner. When an operator acts on behalf of another user, retain both identities. The owner’s tenant administrator account is a separate user record in the tenant database. For a new tenant it is the first local user. Existing tenants and accounts in the supported Step 07 registry require explicit owner assignment and adoption. Historical registry imports are outside this workflow. An authorized operator can transfer ownership to an explicitly designated platform owner and an eligible tenant-local administrator. Preserve the original creator and audit the change. The [ownership transfer operation](features/step-3-simplified-architecture-and-core-reconstruction/implementation.md#319--ownership-transfer) follows user and role administration. Separate tenant-local role grants continue to follow local access policy.
 
 Core foundation delivers the reusable owner setup operation and its Artisan operator entry point. The operation composes server-aware provisioning, platform ownership, tenant-local account setup, and the local administrator grant. It supports resuming partial setup without changing the owner, server assignment, or existing credentials. Newly onboarded tenants begin under an onboarding hold. The owning flow clears it when the required setup is complete. See the [Core onboarding plan](features/step-3-simplified-architecture-and-core-reconstruction/implementation.md#316--tenant-ownership-and-onboarding).
 
-The eventual customer flow combines Phases 5–8. Phase 3 supplies the operator workflow and reusable Core operations.
+The customer flow combines Phases 5–8. Phase 3 supplies the operator workflow and reusable Core operations. Phase 5 automates an authorized provisioning request. Phase 6 owns eligibility for a trial or subscription. Phase 7 verifies payments. Phase 8 connects these operations to registration. Under the [launch offer](CrownFalcon%20Launch%20Pricing.md), every plan includes three months without a credit card. Converting to paid service keeps the same tenant, owner, data and placement.
 
 ```text
 User
@@ -980,34 +978,28 @@ Register
  ↓
 Select subscription plan
  ↓
-Complete payment
+Confirm trial eligibility or paid access
  ↓
-Tenant created
- ↓
-Subdomain generated
+Register tenant, subdomain, platform owner and creator under the onboarding hold
  ↓
 Tenant database created
  ↓
 Core migrations executed
  ↓
-Platform owner recorded and tenant-local administrator created
+First tenant-local administrator created
  ↓
-Required modules activated
- ↓
-Module migrations executed
- ↓
-Initial tenant data seeded
+Migrate, initialize and activate the required modules in dependency order
  ↓
 Owner credential setup or invitation prepared
  ↓
-Tenant marked READY and onboarding hold cleared
+Readiness verified and only the onboarding hold cleared
  ↓
 User redirected when tenant access is open
 ```
 
 No human intervention should be required for successful normal provisioning.
 
-Reuse Core’s server-aware provisioner and owner onboarding operation from authorized production Filament actions and background jobs. Keep the local/testing command for infrastructure fixtures. Phase 5 handles execution scheduling, credential invitations, module initialization, and production readiness.
+Reuse Core’s server-aware provisioner and owner onboarding operation from authorized platform Livewire actions and background jobs. Keep the local/testing command for infrastructure fixtures. Phase 5 handles execution scheduling, credential invitations, module initialization, and production readiness.
 
 Preserve separate databases and restricted logins, pgvector, required migrations, safe repeated/concurrent attempts, and cleanup that preserves pre-existing resources. Add authorized production access, credential handling, status/failure reporting, controlled retries, initial tenant setup, and readiness checks before access. Reuse the explicit Core operations and test every production entry point.
 
@@ -1044,11 +1036,11 @@ In Phase 5, run automated provisioning outside the customer HTTP request. Phase 
 Preferred:
 
 ```text
-Payment confirmed
+Authorized setup request recorded
     ↓
 ProvisionTenant job/workflow
     ↓
-Create tenant
+Register tenant and ownership under the onboarding hold
     ↓
 Create database
     ↓
@@ -1168,7 +1160,7 @@ Enterprise
 └── Accounting
 ```
 
-The exact pricing and limits are not yet specified.
+The [CrownFalcon launch pricing](CrownFalcon%20Launch%20Pricing.md) sets the four founding prices and trial terms. Plan limits and module allocations remain proposals.
 
 ---
 
@@ -1189,6 +1181,16 @@ archived
 Billing state must not be scattered throughout business modules.
 
 Subscription/billing state belongs to platform-level infrastructure.
+
+## Payment providers
+
+Phase 7 will use **Paddle** as the first payment provider for CrownFalcon subscriptions. This decision applies only to payments from tenants to CrownFalcon.
+
+**Provider independence is mandatory.** Only the payment adapters and their explicit configuration and wiring may know which providers are in use. All other CrownFalcon code, including billing, UI, jobs and tenant modules, must use CrownFalcon’s own payment terms and types. It must never branch on a provider name or depend on a provider’s SDK, identifiers, payloads, statuses or errors.
+
+Platform billing calls a small, injected payment interface limited to the operations it needs. Each adapter maps CrownFalcon references to external identifiers, calls the provider, verifies incoming notifications and translates results into CrownFalcon payment outcomes. Platform billing alone decides how verified outcomes affect subscriptions and access.
+
+**Phase 7 acceptance check.** Replace the Paddle adapter with a test adapter through wiring alone. Run the same checkout, renewal and failed payment scenarios without changing application code or its expected outcomes. Verify that an invalid notification cannot change billing state or grant access.
 
 ---
 
@@ -1258,7 +1260,7 @@ This is NOT required to be fully implemented in the first milestone, but the ini
 
 # 35. Module Migrations
 
-Each package owns its database schema. Keep separate `database/migrations/central/` and `database/migrations/tenant/` directories. Phase 3 establishes one explicit eligibility decision for provisioning, maintenance, pending checks and recovery. Central setup must never discover tenant paths. In Phase 3 only Core tenant migrations are eligible in production. Phase 4 adds eligible optional paths and controlled activation setup. Cover both new tenants and supported legacy upgrades.
+Each package owns its database schema. Keep separate `database/migrations/central/` and `database/migrations/tenant/` directories. Phase 3 establishes one explicit eligibility decision for provisioning, maintenance, pending checks and recovery. Central setup must never discover tenant paths. In Phase 3 only Core tenant migrations are eligible in production. Phase 4 adds eligible optional paths and controlled activation setup. Cover new tenants and supported forward migrations from the Step 07 registry.
 
 Run central migrations only on the central connection. Run tenant migrations explicitly for the intended tenant on its assigned database server. Preserve migration filenames/identities when moving existing migrations so they are not executed again. Optional package migrations must obey tenant activation state, not Aureus’s application-wide installation state.
 
@@ -1271,7 +1273,7 @@ Run dependency migrations/setup and mark dependency active
     ↓
 Run target migrations/setup
     ↓
-Register target functionality and mark target active
+Mark target active for this tenant after setup succeeds
 ```
 
 Migration ownership must remain clear.
@@ -1469,7 +1471,7 @@ Core audits tenant access changes and reasons, owner onboarding and transfer, ac
 
 Coordinate business steps with ordinary calls. For example, when confirming an order requires reserving stock, the order operation calls the inventory operation explicitly and handles refusal before reporting success. Never hide stock changes behind an event or observer.
 
-For deferred provisioning, explicitly schedule a named job when the payment is durable. Show how a failed dispatch is recovered. Verify the target and payment again at execution, handle duplicate delivery safely and record the outcome. Audit events are stored facts and must never trigger implicit business actions.
+Schedule provisioning explicitly after the authorized request is durable. Recover a failed dispatch. At execution, recheck the target and the authority for that request. For customer signup, verify the trial or paid subscription. A duplicate delivery or later payment must never provision a second tenant. Record the outcome. Audit events are stored facts and must never trigger implicit business actions.
 
 ---
 
@@ -1495,40 +1497,29 @@ The platform provides mechanisms for coordinating cross-module behavior.
 
 Avoid turning the Core module into a giant business workflow engine unless a real requirement emerges.
 
+## Feature execution
+
+A protected Livewire request must establish scope and local identity before loading protected data. Treat every field, identifier and action argument as untrusted. Validate inputs and pass explicit values into the same feature operation used by other authorized callers. The operation checks permission, owns the transaction and coordinates changes, locks and audit. Repositories use Laravel Query Builder on the supplied connection and map rows to native typed data transfer objects (DTOs). Keep connections, secrets and private DTO fields out of browser state.
+
+For example, editing a Blog post requires an active Blog module and local edit permission. If permission is revoked after the editor opens, reject the next save and preserve the post. A visitor reading the published post has a separate public path.
+
 ---
 
-# 44. Filament Integration
+# 44. User interface and module integration
 
-Filament is expected to be the primary administrative UI framework. Follow Aureus’s separation between a package service provider and a Filament plugin. Register platform and tenant administration explicitly according to panel, host, authentication context, and database; Aureus’s `admin` and `customer` identities are not substitutes for these boundaries. Keep the platform admin entry point. Core first establishes scoped authentication, then connects the platform and tenant panels to it. Local permission-based admission precedes user and role administration. Register panel contributions explicitly. Automated tenant onboarding and production provisioning actions follow in Phase 5 and reuse the shared provisioning service.
+**DECIDED — Administrative screens.** Use Livewire with Blade, Tailwind CSS and free Flux UI components for both platform administration and tenant workspaces. The initial product must work without any paid UI components or Flux Pro license. Build missing controls with Blade, Tailwind or Livewire. Verify the free component set and implementation effort in Step 08. Package changes require separate approval.
+
+**Shared layout.** Core owns one administrative layout with the header, sidebar, language selector and page structure. Each area supplies its own authorized navigation, content and actions. Keep the platform entry at `/admin` on the platform host and the tenant entry at `/workspace` on each verified tenant host. Sharing markup never shares sessions, guards, grants, account identity or database connections. A reused worker or cached view must not retain another scope's navigation.
+
+**Public pages.** Website and Blog render published content with Blade and Tailwind by default. Each product may have a distinct public design. Add Livewire interaction where it helps visitors. Public pages do not require the administrative layout or editing privileges. Verify the tenant host, module availability and publication state before serving content.
+
+**Module contributions.** Each plugin explicitly registers its own routes, views, translations and components. Modules can contribute navigation, pages, widgets, tables, forms, filters and actions. Check activation and permission at execution, including on direct requests and subsequent Livewire updates. Keep business decisions in the owning operation. Core provides the layout and navigation structure without importing optional business modules.
+
+**Delivery.** Core establishes scoped authentication before enabling interactive sign-in and protected screens in Phase 3 Step 22. User and role management require local admission and feature grants. Phase 5 automates production provisioning through the same authorized operations. Phase 8 connects registration, trial or paid eligibility and provisioning for customer onboarding.
+
+## Interface localization
 
 For interface localization, adopt Aureus ERP's structure: one `app.supported_locales` registry keyed by locale identifier with display/native names (`label`, `native`), optional `flag`, and explicit boolean `rtl`; environment-backed application default and translation fallback locales; package-owned `resources/lang/{locale}/` PHP catalogues with namespaced functional keys; and explicit translation registration. Core owns the shared localization foundation, initially shipping Arabic and English while allowing more configured languages. Shared presentation derives direction from metadata. Follow Aureus's supported query `lang` → session `locale` → current-user `language` → default resolution, with registry-driven current-URL query links, ignored unsupported query values, and session-only persistence of query choices. A separate self-service profile operation saves the current user's supported preference and synchronizes the session when changed. Later scoped defaults apply after query/session/user preferences and before the application default. Preserve CrownFalcon's mandatory Core ownership, platform/tenant session boundaries, deployment-configuration validation, and request/worker locale restoration. Record content translation remains later Website/Blog scope. The [feature’s pinned Aureus research and adoption record](features/step-2-core-foundation-and-access-management/implementation.md#aureus-localization-research-and-adoption) explains the upstream implementation and CrownFalcon adaptations. Phase 3 [section 3.10](features/step-3-simplified-architecture-and-core-reconstruction/implementation.md#310--localization) restores localization and profile preferences. Section 3.20 implements the three scoped settings, administration display name, default locale and display timezone. A tenant never inherits platform customizations. Display formatting must preserve stored timestamps and scheduling semantics.
-
-Modules should be able to provide:
-
-```text
-Resources
-Pages
-Widgets
-Actions
-Navigation items
-Tables
-Forms
-Filters
-```
-
-The Core/Module infrastructure should provide controlled registration points.
-
-A module should not have to modify a central giant Filament file.
-
-Preferred conceptual model:
-
-```text
-Module
-   ↓
-Service Provider / Registration
-   ↓
-Filament registration
-```
 
 ---
 
@@ -1639,29 +1630,25 @@ The MVP validates the Business Operating System through the small Website/Blog p
 ```text
 Customer registers
        ↓
-Selects plan
+Selects a plan and starts a trial without a credit card
        ↓
-Pays
-       ↓
-Tenant created
-       ↓
-Subdomain created
+Tenant, subdomain, owner and creator registered under the onboarding hold
        ↓
 Tenant database created
        ↓
-Core initialized
+Core initialized and local administrator created
        ↓
-Requested modules activated
+Website, then Blog migrated, initialized and activated
        ↓
-Module migrations completed
+Readiness confirmed, onboarding hold cleared and remaining holds checked
        ↓
-Owner account created
-       ↓
-Customer redirected to tenant
+Eligible customer enters the workspace
        ↓
 Customer publishes website and blog content
        ↓
-Tenant-specific module dependencies and access rules hold
+Customer converts to paid access on the same tenant
+       ↓
+Published content, tenant-specific dependencies and access rules remain intact
 ```
 
 No human operator should be required for normal onboarding. Validate this workflow when Website and Blog are ready, including tenant isolation, module migration and activation behavior, dependency enforcement, permissions, failure recovery, and operational readiness. The BOS MVP ends at this platform validation; broader domain products and their release checks follow only when separately selected.
@@ -1714,7 +1701,7 @@ Store platform accounts, billing, tenant provisioning and platform-wide informat
 
 ## Principle 9 — Provisioning is automated
 
-A successful payment should eventually lead to a ready-to-use tenant without human intervention.
+A valid trial or paid signup should lead to a ready-to-use tenant without human intervention. A payment for an existing tenant updates its subscription.
 
 ## Principle 10 — Make operations retryable
 
@@ -1725,6 +1712,8 @@ Provisioning, activation, and background workflows should be designed for failur
 Do not build a runtime marketplace, package downloader, automatic balancing, or sophisticated plugin ecosystem before the core use case requires it. Use explicit package registration and verify multi-server placement in Phase 3.
 
 ## Principle 12 — Build vertical slices
+
+Group each plugin by the operations users perform. Keep input validation, typed data and screens near their feature. Share a calculation, repository or rule within its owning plugin when features need the same behavior. A UI change in one feature should not require editing unrelated features.
 
 Every major milestone should produce working software. Arrange sections in dependency order so the developer can try a useful outcome after each one. Include a [developer trial](my%20ai%20assisted%20workflow.md#planning-around-working-capabilities) with a successful path and a safe failure.
 
@@ -1780,7 +1769,7 @@ When an LLM is asked to implement this project:
 12. Do not put tenant business data in the platform database.
 13. Do not put platform billing/account data in tenant databases unless there is a deliberate reason.
 14. Make provisioning idempotent and retryable.
-15. Prefer Laravel-native mechanisms where appropriate.
+15. Apply Decision 03 and section 44. Use explicit operations, Query Builder repositories, typed DTOs and the appropriate administrative or public UI.
 16. Do not introduce unnecessary packages when the functionality is simple enough to implement cleanly.
 17. Explain architectural decisions before implementing complex infrastructure.
 18. When changing an existing subsystem, preserve unrelated behavior.
@@ -1796,18 +1785,13 @@ When an LLM is asked to implement this project:
 
 # 54. Important Future Considerations
 
-These are expected future concerns but are NOT first-milestone requirements:
+The [roadmap](CrownFalcon%20Development%20Roadmap.md) already assigns tenant migrations, holds and restore rehearsals to Phase 3, trials to Phase 6 and billing notifications to Phase 7. Additional work beyond those requirements may include the following.
 
 - module upgrades
 - module version compatibility
-- tenant migration orchestration
 - subscription plan changes
-- billing webhooks
-- trial periods
-- tenant suspension
 - tenant cancellation
-- backups
-- tenant restoration
+- production backup scheduling and tenant restoration
 - custom domains
 - module marketplace
 - external module packages
@@ -1913,4 +1897,4 @@ Production provisioning, subscriptions, billing, and onboarding follow the roadm
 
 The long-term objective is:
 
-> **A reusable Laravel/Filament Business Operating System in which business capabilities can be composed per tenant, while platform infrastructure, tenant isolation, billing, provisioning, authorization, and module lifecycle remain centralized and reusable.**
+> **A reusable Laravel Business Operating System in which business capabilities can be composed per tenant, while platform infrastructure, tenant isolation, billing, provisioning, authorization, and module lifecycle remain centralized and reusable.**

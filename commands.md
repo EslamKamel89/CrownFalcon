@@ -1,6 +1,14 @@
 # CrownFalcon commands
 
-Run each block from the project root on your Mac. Start Docker Desktop first.
+## Bash functions
+
+Start Docker Desktop and open Bash in the project root. Paste this block once per terminal session.
+
+```bash
+cfdev() {
+    docker compose -f docker-compose.yaml -f docker-compose.dev.yaml "$@"
+}
+```
 
 [Daily use](#daily-use) · [First setup](#first-setup) · [Frontend](#frontend) · [Laravel](#laravel) · [Database](#database) · [Tests](#tests) · [Troubleshooting](#troubleshooting) · [Git](#git)
 
@@ -8,14 +16,16 @@ Run each block from the project root on your Mac. Start Docker Desktop first.
 
 Start or resume the existing development stack. Startup installs PHP dependencies and applies pending central migrations.
 
+**Step 07 requires a fresh registry.** Before starting an older development stack, check which database it uses. If the historical registry or Spatie permission tables are present, preserve that database and use separate empty storage. The new migrations do not upgrade or remove historical tables.
+
 ```bash
-docker compose up -d
+cfdev up -d
 ```
 
-Check the three services. PostgreSQL should be healthy.
+Check the five services. The central, primary and secondary PostgreSQL servers should all be healthy.
 
 ```bash
-docker compose ps -a
+cfdev ps -a
 ```
 
 Open the platform in your browser.
@@ -27,13 +37,13 @@ open http://localhost:8000
 Follow startup logs. Press Ctrl+C to leave the logs.
 
 ```bash
-docker compose logs --tail=60 -f app
+cfdev logs --tail=60 -f app
 ```
 
 Stop for the day. Keep containers and data.
 
 ```bash
-docker compose stop
+cfdev stop
 ```
 
 ## First setup
@@ -43,7 +53,7 @@ docker compose stop
 Check existing projects and volumes first.
 
 ```bash
-docker compose ls -a
+cfdev ls -a
 ```
 
 ```bash
@@ -56,13 +66,14 @@ Create a local environment file without overwriting one.
 cp -n .env.example .env
 ```
 
-Generate two passwords and an application key. Keep the output private.
+Generate four passwords and an application key. Keep the output private.
 
 ```bash
-openssl rand -hex 32 && openssl rand -hex 32 && echo "base64:$(openssl rand -base64 32)"
+for i in 1 2 3 4; do openssl rand -hex 32; done
+echo "base64:$(openssl rand -base64 32)"
 ```
 
-Set `POSTGRES_PASSWORD`, `DB_PASSWORD` and `APP_KEY` in that order. Keep them stable after setup.
+Set `POSTGRES_PASSWORD`, `DB_PASSWORD`, `PRIMARY_POSTGRES_PASSWORD`, `SECONDARY_POSTGRES_PASSWORD` and `APP_KEY` in that order. Keep them stable after setup.
 
 ```bash
 open -t .env
@@ -71,13 +82,13 @@ open -t .env
 Validate Compose without printing secrets.
 
 ```bash
-docker compose config --quiet
+cfdev config --quiet
 ```
 
 Build and start. Then follow [Daily use](#daily-use).
 
 ```bash
-docker compose up -d --build
+cfdev up -d --build
 ```
 
 ## Frontend
@@ -105,7 +116,7 @@ npm run build
 Run the CLI playground in the running local app container.
 
 ```bash
-docker compose exec app php playground.php
+cfdev exec app php playground.php
 ```
 
 Add temporary PHP below the bootstrap in `playground.php`. Laravel is ready through `$app`. Use `prd($value, 'Label')` for labeled terminal output or `pr($value, 'Label')` to write the value, type and caller to `storage/logs/laravel.log` and return the value unchanged. Keep secrets out of logs and remove experiments before committing. Use the disposable project for storage and isolation checks.
@@ -113,51 +124,53 @@ Add temporary PHP below the bootstrap in `playground.php`. Laravel is ready thro
 Show the application environment.
 
 ```bash
-docker compose exec app php artisan about
+cfdev exec app php artisan about
 ```
 
 List application routes.
 
 ```bash
-docker compose exec app php artisan route:list --except-vendor
+cfdev exec app php artisan route:list --except-vendor
 ```
 
 Find panel routes.
 
 ```bash
-docker compose exec app php artisan route:list --path=admin
+cfdev exec app php artisan route:list --path=admin
 ```
 
 List available Artisan commands.
 
 ```bash
-docker compose exec app php artisan list
+cfdev exec app php artisan list
 ```
 
 Open a shell inside PHP. Type `exit` to return.
 
 ```bash
-docker compose exec app sh
+cfdev exec app sh
 ```
 
 ## Database
 
+The base service `postgres` owns the central registry. The development override provides `postgres-primary` and `postgres-secondary` as placement choices. Registration records a stable server ID and encrypted credentials. It does not create tenant databases. The single-tenant migration commands are planned for Step 11.
+
 Check central migration status.
 
 ```bash
-docker compose exec app php artisan migrate:status --database=central
+cfdev exec app php artisan migrate:status --database=central
 ```
 
 Apply pending central migrations to the running development stack. Use the Core command for central setup. It pins the connection to `central` and the source to `plugins/islamdev/core/database/migrations/central`. Artisan rejects `--path` on this command. Laravel’s generic `migrate --path` still accepts arbitrary paths.
 
 ```bash
-docker compose exec app php artisan core:migrate-central
+cfdev exec app php artisan core:migrate-central
 ```
 
 List central tables using the application account.
 
 ```bash
-docker compose exec postgres sh -c 'PGPASSWORD="$PLATFORM_DB_PASSWORD" psql -h 127.0.0.1 -U "$PLATFORM_DB_USERNAME" -d "$PLATFORM_DB_DATABASE" -c "\dt"'
+cfdev exec postgres sh -c 'PGPASSWORD="$PLATFORM_DB_PASSWORD" psql -h 127.0.0.1 -U "$PLATFORM_DB_USERNAME" -d "$PLATFORM_DB_DATABASE" -c "\dt"'
 ```
 
 ## Tests
@@ -179,7 +192,7 @@ vendor/bin/pint --dirty --format agent
 **Startup fails or returns 502** — Check PHP, Nginx and PostgreSQL logs.
 
 ```bash
-docker compose logs --tail=80 app nginx postgres
+cfdev logs --tail=80 app nginx postgres postgres-primary postgres-secondary
 ```
 
 **Port 8000 is busy** — Identify the listener.
@@ -191,23 +204,23 @@ lsof -nP -iTCP:8000 -sTCP:LISTEN
 **Changed .env** — Recreate services with the updated environment. Existing database passwords stay unchanged in PostgreSQL.
 
 ```bash
-docker compose up -d --force-recreate
+cfdev up -d --force-recreate
 ```
 
 **Changed Dockerfile or PHP entrypoint** — Rebuild the image.
 
 ```bash
-docker compose up -d --build
+cfdev up -d --build
 ```
 
 **Stale routes or views** — Clear only the affected cache.
 
 ```bash
-docker compose exec app php artisan route:clear
+cfdev exec app php artisan route:clear
 ```
 
 ```bash
-docker compose exec app php artisan view:clear
+cfdev exec app php artisan view:clear
 ```
 
 **Tenant host returns 404** — Expected while the platform-only host check is active.

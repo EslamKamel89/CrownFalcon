@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace IslamDev\Core;
 
+use Illuminate\Contracts\Foundation\Application;
 use IslamDev\Core\Console\MigrateCentral;
+use IslamDev\Core\Tenancy\TenantRegistry;
+use IslamDev\Core\Tenancy\TenantServers;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
 
@@ -24,6 +27,22 @@ final class CoreServiceProvider extends PackageServiceProvider
             ->hasConsoleCommands([MigrateCentral::class])
             ->hasViews()
             ->hasTranslations();
+    }
+
+    /**
+     * Resolve registry dependencies only when a caller requests the operation.
+     *
+     * @return void Binds the central connection without opening it during boot.
+     */
+    public function packageRegistered(): void
+    {
+        $this->app->bind(TenantRegistry::class, static function (Application $app): TenantRegistry {
+            return new TenantRegistry(
+                $app['db']->connection('central'),
+                new TenantServers($app['config']->get('tenant_servers', [])),
+                $app['encrypter'],
+            );
+        });
     }
 
     /**

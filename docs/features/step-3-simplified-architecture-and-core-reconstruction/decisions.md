@@ -1,18 +1,22 @@
 # Phase 3 decisions
 
-These decisions govern CrownFalcon from the Phase 3 rewrite onward. The [Simplified Architecture Rules](../../Simplified%20Architecture%20Rules.md) are mandatory for design, code, documentation, tests and reviews. The decisions govern workflow and research. Never use them to relax architecture limits or PHPDoc requirements. They take precedence over conflicting older plans, guides, project instructions and generic framework examples. Preserve product requirements, security, isolation and verification guarantees. The selected checkout determines what actually exists.
+These decisions govern CrownFalcon from the Phase 3 rewrite onward. The [Simplified Architecture Rules](../../Simplified%20Architecture%20Rules.md) are mandatory for design, code, documentation, tests and reviews. The decisions govern workflow, Aureus research, feature design, data access and UI boundaries. Never use them to relax architecture limits or PHPDoc requirements. They take precedence over conflicting older plans, guides, project instructions and generic framework examples. Preserve product requirements, security, isolation and verification guarantees. The selected checkout determines what actually exists.
 
 **CrownFalcon rule #1 — Keep code simple, explicit and easy to understand.** Apply this to every task and carry it into every assignment and handoff. Choose the smallest clear implementation that satisfies the requirement. A developer should be able to follow one operation from its caller to its result, see what can change and identify who releases each resource. Prefer direct calls and descriptive names. Add a helper or layer only when it makes a real responsibility easier to understand, test or reuse.
 
 **Business logic must not depend on global state.** Resolve trusted inputs at the HTTP, CLI, job or framework boundary. Pass only what the operation needs, such as the verified actor identity, scope and connection. Inject stable collaborators explicitly. Never discover the current user, tenant, permissions or database through a global helper, mutable singleton, static property, container lookup or process default. Keep unavoidable framework state at the boundary, restore it on every exit and test reuse after success and failure.
 
+Use [Decision 02](#02--aureus-erp-as-a-business-and-plugin-reference) to decide what to learn from Aureus and [Decision 03](#03--feature-ownership-data-access-and-ui) to decide how CrownFalcon implements it.
+
 ## 01 — Development hierarchy and discussion ownership
 
-**Decision.** Use the roles below as guidance across all nine skills. Separate conversations are optional. Switch roles, combine requested activities or group related work into a single reviewable batch here. Apply the responsibilities of each role to its task, including independent review. Keep original baselines, isolation, verification and explicit authorization boundaries. Require one developer confirmation per batch, including the final batch and corrections.
+**Decision.** Use the roles below as guidance across all nine skills. Separate conversations are optional. Switch roles, combine requested activities or group related work into a single reviewable batch here. Apply the responsibilities of each role to its task, including independent review. Keep original baselines, isolation, verification and explicit authorization boundaries. Require one developer confirmation per implementation batch, including the final batch and corrections.
 
 **Why.** The developer should be able to trace a real operation, explain its effects, diagnose failures and change a business rule without AI. Small batches give the developer time to read and edit the code. Independent review keeps each checkpoint aligned with the approved plan.
 
 **Scope and authorization.** A developer-assigned checkpoint authorizes direct implementation and verification in its temporary discussion. Keep planning, independent review and implementation separate. Planning authorizes no application edits. Reviews are read-only. The [shared workflow](../../my%20ai%20assisted%20workflow.md) covers task boundaries, verification and direct implementation.
+
+**Blocking decisions.** Before a batch, ask only when a missing decision prevents a correct, authorized change. Reuse settled answers and continue independent work. For requested documentation batches, follow the [question workflow](../../my%20ai%20assisted%20workflow.md#blocking-decisions). Record choices and answers in [questions.md](../../questions.md), apply them in the owning documents, verify the result and clear only resolved items. Continue authorized documentation without a routine diff review. This grants no permission to change application code, accept a step or stage files.
 
 ### 1. Start from the correct checkout
 
@@ -60,7 +64,7 @@ Accept each checkpoint before advancing. Require the complete step coverage audi
 
 ### 3. Main discussion — plan the current step
 
-Immediately before starting the step, inspect the implementation, callers, tests and Git state. Apply [Decision 02](#02--aureus-erp--mandatory-architectural-reference) before design. Summarize the relevant Aureus behavior and intended alignment in the discussion. Define the step’s checkpoints and acceptance criteria in the feature plan when authorized. Prepare one assignment at a time. Leave batch planning to the temporary discussion.
+Immediately before starting the step, inspect the implementation, callers, tests and Git state. Apply [Decision 02](#02--aureus-erp-as-a-business-and-plugin-reference) before design. Summarize the relevant Aureus behavior and intended alignment in the discussion. Define the step’s checkpoints and acceptance criteria in the feature plan when authorized. Prepare one assignment at a time. Leave batch planning to the temporary discussion.
 
 Use this assignment in the branched discussion.
 
@@ -71,7 +75,7 @@ Use this assignment in the branched discussion.
 - Position — phase, section, numbered step and checkpoint
 - Objective — one observable outcome
 - References — relevant CrownFalcon documents and source paths
-- Aureus ERP — direct source and documentation links, revision where useful, decisions, deviations and portability impact
+- Aureus ERP — direct source and documentation links, revision where useful, business rules, schema choices, plugin dependencies and adaptations
 - Starting behavior — what exists and which prerequisites passed
 - Entry point — caller, realistic input and expected execution path
 - Scope — included changes and explicit exclusions
@@ -140,14 +144,14 @@ Use the [workflow skills](../../CrownFalcon%20Workflow%20Skills.md) for the impl
 
 ### 6. Implement in execution order
 
-Start at the real entry point, such as a Filament action, Livewire method, command, job or Core operation. Explain what invokes it with one fictional input. Outline the flow in numbered order. Use temporary numbered TODOs only when safe, otherwise keep the outline in the discussion.
+Start at the real entry point, such as a Livewire action, command, job or Core operation. Explain what invokes it with one fictional input. Outline the flow in numbered order. Use temporary numbered TODOs only when safe, otherwise keep the outline in the discussion.
 
 Implement the first operation, follow each new helper down to its smallest meaningful operations, then return to the caller. Introduce imports, configuration, migrations and dependencies when first needed. Keep intermediate changes safe and remove all temporary placeholders before acceptance.
 
-For example, trace a tenant administrator creating a user through a Filament action. The following is an illustrative reading order. Verify the actual method names and resource owners in source.
+For example, trace a tenant administrator creating a user through a Livewire action. The following is an illustrative reading order. Verify the actual method names and resource owners in source.
 
 ```text
-Filament action
+Livewire action on the verified workspace
 └── Core user creation operation
     ├── Validate input and verify tenant scope
     ├── Resolve the local actor
@@ -165,11 +169,11 @@ Filament action
 Apply the simplicity and explicit state requirements above and the [design rules](README.md#design-rules) throughout each batch.
 
 - Prefer ordinary PHP methods, explicit inputs, constructor dependencies and composition. Add a layer only for a concrete need. Avoid hidden queries, speculative abstractions and container lookups in business logic.
-- Keep one mandatory Core under `plugins/islamdev/core/` with explicit autoloading, registration and separate panel contributions. Keep Security, Tenancy, Localization and Settings inside Core. Reserve optional module coordination for Phase 4.
+- Keep one mandatory Core under `plugins/islamdev/core/` with explicit autoloading, registration and separate platform and workspace entry points. Keep Security, Tenancy, Localization and Settings inside Core. Reserve optional module coordination for Phase 4.
 - Keep the default database central. Resolve identity from a trusted input and placement centrally. Pass verified scope and a restricted connection explicitly. Never use fallback servers, global tenant switches or mutable tenant singletons.
 - Recheck actor scope before using local IDs. Enforce authorization on every protected operation, including direct Livewire calls. Preserve administrator invariants and show what remains unchanged on denial.
 - Make queries, transaction ownership, rollback, audit effects and cleanup visible. Release owned resources on success and failure.
-- Keep framework adapters small. Prefer visible Query Builder operations and use Eloquent selectively with explicit ownership. Follow installed framework versions and applicable Boost guidance. Obtain approval before changing dependencies.
+- Keep framework adapters small. Apply Decision 03 to feature boundaries, repositories, typed data and Livewire. Follow installed framework versions and applicable Boost guidance. Obtain approval before changing dependencies.
 
 ### 8. Teach through the reading guide
 
@@ -240,7 +244,7 @@ After the final batch and checkpoint checks, return this handoff to the main dis
 - Files changed — paths and responsibilities
 - Execution flow — caller, decisions, effects, failure and cleanup
 - Architecture — database ownership, authorization and transactions
-- Decisions — rationale, Aureus evidence, deviations and plugin portability impact
+- Decisions — rationale, Aureus evidence, adaptations and effects on plugin boundaries
 - Verification — commands, results, counts, skips, gaps and cleanup
 - Codebase map — affected entries and validation
 - Open issues — unresolved concerns
@@ -269,11 +273,11 @@ Never use, restore or recreate `implementations/` or generate standalone manual 
 
 A plan, handoff or historical test result cannot close a checkpoint. After all checkpoints pass, submit the verified step to its section discussion for acceptance. Follow the commit and tag sequence in section 4. Advance only after all required coverage passes and the accepted step is committed.
 
-## 02 — Aureus ERP — Mandatory Architectural Reference
+## 02 — Aureus ERP as a business and plugin reference
 
-Aureus ERP is the primary architectural and business-domain reference for CrownFalcon.
+**Decision.** Study Aureus ERP to understand how an ERP works and how its plugins fit together. Preserve applicable business terminology, data relationships, workflows, dependency direction and lifecycle responsibilities. CrownFalcon owns its PHP implementation, interface and user journey. Earlier guidance prioritizing the ability to port upstream code is superseded.
 
-The long-term objective is to make Aureus ERP plugins as easy as possible to understand, adapt, and integrate into CrownFalcon while preserving CrownFalcon's architectural principles.
+A useful result of research is a trace of the business operation. Identify its preconditions, actor, state changes, data owner, effects on other plugins and failure cases. Explain what CrownFalcon will keep or change and why. A familiar package layout can help navigation. Source compatibility is not an acceptance criterion.
 
 ### 1. Official reference repositories
 
@@ -293,7 +297,7 @@ Before designing or implementing any application code, infrastructure, configura
 3. Inspect relevant files, classes, methods, dependencies, and execution paths.
 4. Understand the purpose and rationale behind the implementation.
 5. Evaluate its compatibility with CrownFalcon.
-6. Align CrownFalcon's implementation with Aureus ERP wherever practical.
+6. Compare the applicable business rules, schema and plugin responsibilities with CrownFalcon's requirements.
 7. Identify and explain significant deviations before implementing them.
 
 Apply this requirement to new development, refactoring, architectural decisions, and corrections.
@@ -304,58 +308,24 @@ If no corresponding implementation exists, explicitly identify that finding and 
 
 If the reference repositories are inaccessible, report the limitation. Never claim to have inspected source code or documentation that was not actually available.
 
-### 3. Compatibility-first development
+### 3. What to adopt or adapt
 
-Prefer alignment with Aureus ERP in the following areas whenever compatible with CrownFalcon's requirements:
+| Area | CrownFalcon decision |
+| --- | --- |
+| Business model | Trace entities, rules, calculations, states, exceptions and outcomes. Keep applicable behavior and explain intentional changes to the flow. |
+| Database structure | Study migrations, columns, relationships, constraints, indexes and precision. Reuse a design where it fits the owning database. Check central versus tenant placement, local keys, isolation, audit and lifecycle before adopting it. |
+| Plugin system | Study package names, boundaries, dependencies, registration, installation, initialization, upgrades and availability. Follow compatible conventions with one mandatory Core, explicit registration and declared dependencies. |
+| UX and PHP | Design CrownFalcon screens and actions for the actual operator. Implement the behavior under Decision 03. Upstream UI components, ORM models, events and service resolution are research evidence, never required implementation patterns. |
 
-- Plugin directory structure.
-- Package organization.
-- Namespaces and naming conventions.
-- Composer package structure.
-- Service provider responsibilities.
-- Plugin registration conventions.
-- Filament integration.
-- Plugin dependency declarations.
-- Plugin installation and initialization.
-- Plugin lifecycle operations.
-- Database migrations.
-- Models and relationships.
-- Configuration organization.
-- Translation files.
-- Route organization.
-- Views and assets.
-- Permissions and authorization concepts.
-- Business terminology.
-- Business entities and workflows.
-- Testing organization.
+### 4. Example — confirming a sales order
 
-Avoid introducing alternative conventions without a concrete architectural or maintainability benefit.
+The Aureus [plugin guide](https://github.com/aureuserp/dev-docs/blob/6a174ce69c8062394425dc661ccec63f10312844/src/master/architecture/plugins.md) describes module boundaries. Compare the [sales order migration](https://github.com/aureuserp/aureuserp/blob/7625e8c4954b396a6f44305e4a487b85044882fb/plugins/webkul/sales/database/migrations/2025_02_05_053212_create_sales_orders_table.php) with [OrderWorkflow](https://github.com/aureuserp/aureuserp/blob/7625e8c4954b396a6f44305e4a487b85044882fb/plugins/webkul/sales/src/Services/OrderWorkflow.php). Confirmation changes the order and invoicing states, requests procurement, applies a locking preference and recalculates totals.
 
-When two approaches satisfy CrownFalcon's requirements equally well, prefer the approach that makes future Aureus plugin adaptation easier.
-
-### 4. Plugin portability as a design objective
-
-Design CrownFalcon's plugin infrastructure with future Aureus ERP plugin adaptation in mind.
-
-Before introducing a plugin-system convention or architectural mechanism, consider:
-
-- How does Aureus ERP handle this responsibility?
-- Can CrownFalcon follow the same convention?
-- Would this decision simplify or complicate adapting an Aureus plugin?
-- Which parts of an Aureus plugin could remain structurally unchanged?
-- Which parts would require adaptation?
-- Can necessary differences be isolated within a small, explicit integration boundary?
-- Would this decision require repetitive modifications across every future plugin?
-
-Prefer solutions that minimize repetitive adaptation work across future plugins.
-
-Avoid unnecessarily changing familiar package structures, naming conventions, and integration patterns.
-
-Do not introduce compatibility layers, adapters, abstractions, or replacement engines speculatively. Introduce them only when demonstrated adaptation requirements justify their existence.
+**Adapt** the state transitions and relationships that the product needs. **Replace** hidden service lookups and event-driven business steps with explicit calls. Decide which plugin owns each effect and how failures are handled. For instance, Sales could call an Inventory operation to reserve stock. Sales must not write Inventory tables directly. This example illustrates research and creates no new product scope.
 
 ### 5. Architectural compatibility assessment
 
-Classify significant Aureus ERP implementation decisions using the following categories:
+Classify each significant finding separately. A useful database relationship and the code that loads it can receive different decisions.
 
 | Classification | Meaning |
 |---|---|
@@ -366,7 +336,7 @@ Classify significant Aureus ERP implementation decisions using the following cat
 | Defer | Relevant to a future development phase |
 | Exclude | Unnecessary for CrownFalcon |
 
-Prefer adoption and minimal adaptation whenever practical.
+When alternatives meet the same requirements, prefer the simpler operation with clearer ownership. Preserve familiar business vocabulary where it helps.
 
 ### 6. CrownFalcon architectural priorities
 
@@ -389,15 +359,14 @@ The following requirements take precedence when a conflict exists:
 
 Do not reproduce an upstream architectural decision that violates these principles merely to maintain compatibility.
 
-Preserve compatible external conventions wherever possible while adapting internal execution behavior.
+Avoid building a compatibility layer to imitate Aureus internals.
 
 ### 7. Framework and version compatibility
 
 Before adopting an Aureus implementation:
 
 - Verify the Laravel version used by both projects.
-- Verify the Filament version.
-- Verify the Livewire version.
+- Verify the relevant UI package versions when the feature depends on them. Distinguish upstream packages, installed CrownFalcon packages and proposed dependencies.
 - Verify relevant PHP and package versions.
 - Identify deprecated or incompatible APIs.
 - Confirm compatibility with CrownFalcon's database architecture.
@@ -425,7 +394,7 @@ Before implementing a significant feature, checkpoint, or architectural decision
 - What we will adapt.
 - What we will simplify or replace.
 - Reasons for significant deviations.
-- Impact on future plugin compatibility.
+- Effects on plugin boundaries, database ownership and the ability to reproduce the required business behavior.
 
 Keep the summary proportional to the complexity of the task.
 
@@ -440,14 +409,14 @@ Apply Aureus ERP research throughout the approved development hierarchy.
 #### Phase discussion
 
 - Study relevant high-level Aureus architecture.
-- Identify major compatibility objectives.
+- Identify required business outcomes and plugin dependencies.
 - Identify architectural differences that require deliberate decisions.
 
 #### Section discussion
 
 - Study the relevant Aureus subsystems.
 - Identify relationships between packages and responsibilities.
-- Plan steps that preserve plugin adaptability.
+- Plan steps that preserve business responsibilities and isolate plugin dependencies.
 
 #### Main discussion — Step
 
@@ -460,15 +429,15 @@ Apply Aureus ERP research throughout the approved development hierarchy.
 
 - Review the supplied Aureus references.
 - Inspect additional relevant source before implementation.
-- Follow compatible upstream conventions.
+- Follow compatible domain and plugin conventions.
 - Explain necessary deviations.
-- Verify that implementation decisions preserve future plugin adaptability.
+- Verify the required behavior and ownership boundaries independently of the UI.
 
 #### Batch
 
 - Use the verified checkpoint research.
 - Inspect additional Aureus code whenever introducing a responsibility that has not yet been researched.
-- Avoid introducing unnecessary architectural differences.
+- Explain changes to business outcomes, schema and dependency direction.
 
 ### 10. Future business plugin development
 
@@ -478,12 +447,12 @@ Before implementing any business plugin inspired by Aureus ERP:
 2. Inspect its package structure and dependencies.
 3. Understand its database schema and relationships.
 4. Trace its registration and initialization.
-5. Study its Filament integration.
+5. Inspect its screens and actions for business inputs, decisions and user feedback.
 6. Identify its business rules and execution paths.
 7. Inspect its permissions and authorization behavior.
 8. Study its tests and failure handling.
 9. Identify dependencies on other Aureus plugins.
-10. Determine the minimum adaptations required for CrownFalcon.
+10. Design the CrownFalcon feature flow and verification cases using Decision 03.
 
 Preserve useful business terminology, workflows, relationships, and structural conventions wherever practical.
 
@@ -491,36 +460,30 @@ Adapt database ownership, tenant isolation, authorization and resource managemen
 
 ### 11. Mandatory review criteria
 
-During architectural and implementation reviews, verify:
+- Did the review check both repositories or identify concrete gaps in the available evidence?
+- Which business rules, schema constraints and plugin responsibilities were preserved, adapted or omitted? Do the changes have a reason?
+- Can the developer follow the operation through authorization, data access, side effects, failure and cleanup?
+- Are ownership, installation boundaries, tenant isolation and tests clear? Does a general plugin still work independently of industry plugins?
+- Has similarity to upstream code introduced an unnecessary dependency, abstraction or automatic action?
 
-- Was the relevant Aureus source code inspected?
-- Was the relevant Aureus documentation inspected?
-- Does the implementation follow compatible upstream conventions?
-- Are significant deviations justified?
-- Does the implementation unnecessarily complicate future plugin adaptation?
-- Could closer alignment reduce future development effort?
-- Are CrownFalcon's architectural and security requirements preserved?
-- Has unnecessary abstraction been introduced in the name of compatibility?
-
-Treat unexplained architectural divergence and unnecessary incompatibility as review findings.
+Flag unexplained business differences, unsafe ownership and needless complexity. A different UI or PHP structure alone is expected.
 
 ### 12. Long-term objective
 
-CrownFalcon should remain structurally familiar to developers who understand Aureus ERP.
+A developer should be able to study an Aureus plugin, explain its business behavior and build the corresponding CrownFalcon features using the same small set of project conventions.
 
-The goal is to make adapting an Aureus plugin primarily a matter of adjusting its integration with CrownFalcon Core, tenant ownership, authorization, and explicit execution model.
+## 03 — Feature ownership, data access and UI
 
-Minimize unnecessary changes to plugin structure, business terminology, workflows, and framework integration.
+**Decision.** Build CrownFalcon as a modular monolith. Each business plugin groups code by feature. Use explicit PHP operations, purpose-specific repositories built with Laravel Query Builder, native typed DTOs and Livewire screens with free Flux UI components for administration and workspaces. This replaces the former preference for Eloquent business models and Filament resources. It applies to new design and supersedes contrary framework preferences in older plans and examples.
 
-Use Aureus ERP as a continuously consulted architectural reference throughout the project's lifetime.
+**Why.** A tenant and the platform can each have a user with ID 42. A model restored from a browser update or a query started by a UI resource must never choose which account to read. Passing a verified connection to the query makes that choice visible. Returning a typed value lets the caller use the result without triggering another database read. Designing the screens locally also lets CrownFalcon change the user journey without changing the business operation.
 
-### Core principle
+**Responsibilities.** Follow the [feature rules](../../Simplified%20Architecture%20Rules.md#feature-ownership) and [data access rules](../../Simplified%20Architecture%20Rules.md#repositories-and-typed-data). The entry point establishes trusted scope, actor and storage. The feature owns the decision, transaction and effects. The repository owns SQL and row conversion. The UI presents results. HTTP, CLI and job callers reuse the operation. Keep shared rules in their owning plugin.
 
-Always study Aureus ERP before implementing corresponding functionality.
+**Framework exceptions.** Eloquent may remain in a narrowly justified framework adapter such as authentication. Verify its connection, guard, model lifetime and failure behavior. Never route business queries through an ambient resolver or return a live model from a repository. Existing framework code is evidence of the current checkout, not a requirement to use that pattern in new features.
 
-Adopt where possible.
-Adapt where necessary.
-Simplify where beneficial.
-Deviate only for a clear reason.
+**Presentation.** [Specification section 44](../../Business%20Operating%20System%20Spec.md#44-user-interface-and-module-integration) defines the shared Core layout and separate navigation and actions. Use Blade and Tailwind for public Website and Blog pages, adding interaction where useful. The initial product must work without paid UI components. Fill gaps with Blade, Tailwind or Livewire.
 
-Every significant architectural decision should consider its impact on the future portability of Aureus ERP plugins into CrownFalcon.
+**Transition and evidence.** The current login shell uses Filament. Flux is a proposed dependency. Before removing Filament, use [Step 08](implementation.md#step-08--open-and-release-explicit-tenant-connections) to evaluate a representative Livewire screen with the same isolation requirements, including the effort needed for filtering, pagination, validation, related records and authorization. Verify that selected components are free, check version and license compatibility and measure the work needed for missing controls. Obtain approval before adding or removing packages. Keep protected access closed until Step 22.
+
+Step 08 must prove the explicit connection, repository and DTO path, including failure and cleanup. Record missing capabilities, the amount of custom UI work and any proposed exception for review. Do not build a generic CRUD framework to recover lost automation. Earlier requirements to prove Filament and Eloquent as the default business stack are superseded. Any retained adapter must still pass its applicable isolation checks.

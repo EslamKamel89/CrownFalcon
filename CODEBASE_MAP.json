@@ -1,12 +1,12 @@
 {
   ".agents/skills/batch-questions/SKILL.md": {
-    "summary": "Answer batch questions briefly and handle requested follow-ups in the same conversation."
+    "summary": "Answer developer questions and manage blocking decisions and answers in docs/questions.md."
   },
   ".agents/skills/batch-questions/agents/openai.yaml": {
     "summary": "Picker label and invocation prompt for Batch Questions."
   },
   ".agents/skills/finish-batch/SKILL.md": {
-    "summary": "Check the reviewed batch, update docs and map, then stage."
+    "summary": "Verify the batch, architecture, diagrams, docs and map before staging confirmed changes."
   },
   ".agents/skills/finish-batch/agents/openai.yaml": {
     "summary": "Picker label and invocation prompt for Finish Batch."
@@ -18,13 +18,13 @@
     "summary": "Picker label and invocation prompt for Hand Off Discussion."
   },
   ".agents/skills/implement-batches/SKILL.md": {
-    "summary": "Work through one CrownFalcon checkpoint, a batch at a time."
+    "summary": "Implement one checkpoint in confirmed batches with explicit feature operations, typed data and matching ERDs."
   },
   ".agents/skills/implement-batches/agents/openai.yaml": {
     "summary": "Picker label and invocation prompt for Implement Batches."
   },
   ".agents/skills/prepare-checkpoint/SKILL.md": {
-    "summary": "Prepare a scoped assignment and Git tree baseline."
+    "summary": "Prepare a scoped assignment, Aureus evidence, feature boundaries, schema verification and original Git tree baseline."
   },
   ".agents/skills/prepare-checkpoint/agents/openai.yaml": {
     "summary": "Picker label and invocation prompt for Prepare Checkpoint."
@@ -36,13 +36,13 @@
     "summary": "Picker label and invocation prompt for Resume Discussion."
   },
   ".agents/skills/review-checkpoint/SKILL.md": {
-    "summary": "Independently review the checkpoint against its tree."
+    "summary": "Review a checkpoint independently against its tree, feature ownership, isolation evidence and migrated schemas."
   },
   ".agents/skills/review-checkpoint/agents/openai.yaml": {
     "summary": "Picker label and invocation prompt for Review Checkpoint."
   },
   ".agents/skills/simplify-batch/SKILL.md": {
-    "summary": "Simplify the latest batch without changing its behavior."
+    "summary": "Simplify feature operations and data access while preserving behavior, isolation and schema diagram accuracy."
   },
   ".agents/skills/simplify-batch/agents/openai.yaml": {
     "summary": "Picker label and invocation prompt for Simplify Batch."
@@ -57,7 +57,7 @@
     "summary": "Shared Boost source for CrownFalcon agent rules, decision precedence and development boundaries."
   },
   ".env.example": {
-    "summary": "Example environment variable names and development defaults."
+    "summary": "Example development settings with central database defaults, explicit tenant server endpoints and blank tenant server passwords."
   },
   "AGENTS.md": {
     "summary": "Agent instructions for project decisions, explicit operations, Aureus research, checkpoints, verification and map maintenance."
@@ -143,7 +143,7 @@
     "summary": "Register the application, mandatory Core and platform panel providers."
   },
   "commands.md": {
-    "summary": "Copyable local development commands for Docker, Laravel, assets, PostgreSQL, tests, troubleshooting and Git."
+    "summary": "Development Compose helper for the central and two tenant servers, setup, Laravel, assets, isolated tests, troubleshooting and Git."
   },
   "composer.json": {
     "summary": "PHP dependencies, Core and factory autoloading, legacy user alias, debug helpers and lifecycle scripts."
@@ -256,57 +256,47 @@
       }
     ]
   },
-  "plugins/islamdev/core/database/migrations/central/2019_09_15_000010_create_tenants_table.php": {
-    "summary": "Creates the legacy central tenant registry.",
-    "classes": [
-      {
-        "name": "CreateTenantsTable",
-        "kind": "class",
-        "extends": "Migration",
-        "methods": [
-          {
-            "name": "up",
-            "visibility": "public",
-            "returns": "void"
-          },
-          {
-            "name": "down",
-            "visibility": "public",
-            "returns": "void"
-          }
-        ]
-      }
-    ]
-  },
-  "plugins/islamdev/core/database/migrations/central/2019_09_15_000020_create_domains_table.php": {
-    "summary": "Creates the tenant domain mapping table.",
-    "classes": [
-      {
-        "name": "CreateDomainsTable",
-        "kind": "class",
-        "extends": "Migration",
-        "methods": [
-          {
-            "name": "up",
-            "visibility": "public",
-            "returns": "void"
-          },
-          {
-            "name": "down",
-            "visibility": "public",
-            "returns": "void"
-          }
-        ]
-      }
-    ]
-  },
-  "plugins/islamdev/core/database/migrations/central/2026_09_07_090946_create_permission_tables.php": {
-    "summary": "Preserve the five legacy access tables independently of package configuration.",
+  "plugins/islamdev/core/database/migrations/central/2026_12_30_100003_create_central_tenants_table.php": {
+    "summary": "Create the central UUID registry with immutable placement, unique database names and paired encrypted credentials.",
     "classes": [
       {
         "name": "anonymous",
         "kind": "class",
         "extends": "Migration",
+        "properties": [
+          {
+            "name": "connection",
+            "visibility": "protected"
+          }
+        ],
+        "methods": [
+          {
+            "name": "up",
+            "visibility": "public",
+            "returns": "void"
+          },
+          {
+            "name": "down",
+            "visibility": "public",
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/database/migrations/central/2026_12_30_100004_create_central_domains_table.php": {
+    "summary": "Create unique DNS labels linked to central tenant UUIDs with cascading ownership and label checks.",
+    "classes": [
+      {
+        "name": "anonymous",
+        "kind": "class",
+        "extends": "Migration",
+        "properties": [
+          {
+            "name": "connection",
+            "visibility": "protected"
+          }
+        ],
         "methods": [
           {
             "name": "up",
@@ -343,6 +333,9 @@
       }
     ]
   },
+  "docker-compose.dev.yaml": {
+    "summary": "Development override adding private primary and secondary PostgreSQL servers with separate persistent volumes."
+  },
   "docker-compose.testing.yaml": {
     "summary": "Private test services with two PostgreSQL servers, Nginx, PHP, Redis and two queue workers."
   },
@@ -368,19 +361,28 @@
     "summary": "PostgreSQL initialization guidance."
   },
   "docs/Business Operating System Spec.md": {
-    "summary": "BOS product requirements, one shared codebase for independently deployable products, explicit data ownership, architecture and plugin portability constraints."
+    "summary": "BOS requirements, plugin ownership, administrative and public UI, trial and paid onboarding, provisioning and provider-independent billing."
   },
   "docs/CURRENT_FEATURE.md": {
     "summary": "Read first for active feature, next prerequisite, pending step and binding decisions."
   },
   "docs/CrownFalcon Development Roadmap.md": {
-    "summary": "Approved phase sequence, hands-on milestones, development hierarchy and resource ownership boundaries."
+    "summary": "Approved phase order, Step 08 isolation trial, Livewire login transition, module lifecycle and trial-to-paid customer onboarding."
+  },
+  "docs/CrownFalcon Launch Pricing.md": {
+    "summary": "Approved founding subscription prices and trial terms, proposed package limits and trial experience, and first-year revenue examples."
   },
   "docs/CrownFalcon Workflow Skills.md": {
-    "summary": "Flexible workflow skills, optional conversation branches, batch approval, testing and handoffs."
+    "summary": "Nine workflow skills, blocking decisions, ERD synchronization, implementation approval, verification and handoffs."
   },
   "docs/Simplified Architecture Rules.md": {
-    "summary": "Mandatory Phase 3 and later rules on Core layout, explicit operations, storage, PHPDoc, complexity limits, exceptions and acceptance evidence."
+    "summary": "Mandatory rules for plugin and feature boundaries, typed DTOs, explicit Query Builder repositories, UI, tenant isolation, migrations, ERDs, PHPDoc, complexity and acceptance."
+  },
+  "docs/erd/central.dbml": {
+    "summary": "Central PostgreSQL schema with the UUID tenant registry, domain ownership, Laravel accounts and framework tables."
+  },
+  "docs/erd/tenant.dbml": {
+    "summary": "Shared per-tenant PostgreSQL schema across server placements. Documents the empty tenant migration scope until tables exist."
   },
   "docs/features/step-1-tenant-infrastructure/README.md": {
     "summary": "Historical tenant infrastructure overview."
@@ -398,13 +400,13 @@
     "summary": "Historical Core steps, verification through Step 58 and outstanding requirements mapped into Phase 3."
   },
   "docs/features/step-3-simplified-architecture-and-core-reconstruction/README.md": {
-    "summary": "Phase 3 rewrite handoff, architecture rules, section ranges, developer trial links and exclusions."
+    "summary": "Phase 3 handoff, feature and database ownership, Livewire transition, section ranges, trial links and scope exclusions."
   },
   "docs/features/step-3-simplified-architecture-and-core-reconstruction/decisions.md": {
-    "summary": "Binding decisions on simplicity, explicit state, working capabilities, developer trials, testing, discussion and Git ownership, and Aureus ERP research."
+    "summary": "Binding decisions on implementation review, blocking questions, Aureus research, feature ownership, explicit data access and administrative UI."
   },
   "docs/features/step-3-simplified-architecture-and-core-reconstruction/implementation.md": {
-    "summary": "Phase 3 plan with 21 developer trials, 47 steps, integrated coverage, checkpoint planning, acceptance criteria and evidence tracker."
+    "summary": "Phase 3 delivery order, 47 steps and 21 trials, Step 08 isolation fixtures, Steps 21–22 Livewire transition, access checks and supported Core upgrades."
   },
   "docs/features/tenant-infrastructure/README.md": {
     "summary": "Legacy tenant infrastructure overview."
@@ -413,7 +415,7 @@
     "summary": "Legacy tenant infrastructure implementation and verification plan."
   },
   "docs/my ai assisted workflow.md": {
-    "summary": "Planning by working capability, developer trials, checkpoint implementation, batch approval, testing, review, direct implementation and map maintenance."
+    "summary": "Scope, blocking questions, developer trials, checkpoint approval, testing, independent review, ERD verification and map maintenance."
   },
   "package-lock.json": {
     "summary": "Locked frontend package versions."
@@ -425,7 +427,7 @@
     "summary": "Guard test startup and discover feature and unit tests within Core."
   },
   "plugins/islamdev/core/src/CoreServiceProvider.php": {
-    "summary": "Explicitly register Core platform routes, views, translations, console commands and central migration discovery.",
+    "summary": "Register Core resources, central migration discovery and the lazy tenant registry binding.",
     "namespace": "IslamDev\\Core",
     "classes": [
       {
@@ -443,6 +445,11 @@
                 "type": "Package"
               }
             ],
+            "returns": "void"
+          },
+          {
+            "name": "packageRegistered",
+            "visibility": "public",
             "returns": "void"
           },
           {
@@ -975,7 +982,7 @@
     "summary": "Compare mapped PHP classes, PHP functions and JavaScript function signatures with source."
   },
   "plugins/islamdev/core/tests/Unit/TestBootstrapTest.php": {
-    "summary": "Check unsafe bootstrap rejection, Core discovery and absence of root test cases."
+    "summary": "Check disposable test guards, Core test discovery and blank development database password placeholders."
   },
   "tests/bootstrap.php": {
     "summary": "Reject unsafe Pest and PHPUnit targets before Laravel boot."
@@ -1034,7 +1041,7 @@
     ]
   },
   "plugins/islamdev/core/tests/Feature/CoreResourcesTest.php": {
-    "summary": "Check Core resources, migration identities, path rejection and tenant sentinel isolation."
+    "summary": "Check Core resources, central migrations, absence of retired permission tables, path rejection and tenant sentinel isolation."
   },
   "plugins/islamdev/core/tests/Fixtures/2099_01_01_000000_create_core_tenant_sentinel.php.stub": {
     "summary": "Disposable tenant-only migration used to detect central leakage."
@@ -1105,6 +1112,9 @@
   "plugins/islamdev/core/tests/Feature/DebugHelperTest.php": {
     "summary": "Verify pr logging, prd console output, caller context and unchanged return values."
   },
+  "docs/questions.md": {
+    "summary": "Temporary blocking decisions and developer answers. Clear resolved items after applying and verifying them in the owning documents."
+  },
   "docs/todo.md": {
     "summary": "Developer task inbox."
   },
@@ -1172,5 +1182,129 @@
   },
   "plugins/islamdev/core/tests/Feature/Security/UserCompatibilityTest.php": {
     "summary": "Verify legacy and Core user identity, factory states, morph type and central web authentication."
+  },
+  "config/tenant_servers.php": {
+    "summary": "Explicit PostgreSQL endpoints keyed by stable server IDs without provisioning secrets."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/TenantRegistryTest.php": {
+    "summary": "Verify central-only registration, placement and endpoint validation, credential protection, rollback, UUID and domain constraints."
+  },
+  "plugins/islamdev/core/src/Tenancy/TenantRegistry.php": {
+    "summary": "Register a normalized tenant and domain atomically with encrypted runtime credentials.",
+    "namespace": "IslamDev\\Core\\Tenancy",
+    "classes": [
+      {
+        "name": "TenantRegistry",
+        "kind": "class",
+        "final": true,
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "central",
+                "type": "Connection"
+              },
+              {
+                "name": "servers",
+                "type": "TenantServers"
+              },
+              {
+                "name": "encrypter",
+                "type": "StringEncrypter"
+              }
+            ]
+          },
+          {
+            "name": "register",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "id",
+                "type": "string"
+              },
+              {
+                "name": "label",
+                "type": "string"
+              },
+              {
+                "name": "serverId",
+                "type": "string"
+              },
+              {
+                "name": "password",
+                "type": "string"
+              }
+            ],
+            "returns": "array"
+          },
+          {
+            "name": "normalizeLabel",
+            "visibility": "public",
+            "static": true,
+            "parameters": [
+              {
+                "name": "label",
+                "type": "string"
+              }
+            ],
+            "returns": "string"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Tenancy/TenantServers.php": {
+    "summary": "Validate explicit tenant server endpoints and isolate operator logins from runtime configuration.",
+    "namespace": "IslamDev\\Core\\Tenancy",
+    "classes": [
+      {
+        "name": "TenantServers",
+        "kind": "class",
+        "final": true,
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "servers",
+                "type": "array"
+              }
+            ]
+          },
+          {
+            "name": "endpoint",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "id",
+                "type": "string"
+              }
+            ],
+            "returns": "array"
+          },
+          {
+            "name": "provisioningLogin",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "id",
+                "type": "string"
+              },
+              {
+                "name": "logins",
+                "type": "array"
+              }
+            ],
+            "returns": "SensitiveParameterValue"
+          }
+        ]
+      }
+    ]
+  },
+  "docs/erd/central.dbdiagram": {
+    "summary": "Editor view preferences for the central DBML diagram. The schema and relationship notes live in central.dbml."
   }
 }

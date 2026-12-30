@@ -4,6 +4,17 @@ declare(strict_types=1);
 
 use Symfony\Component\Process\Process;
 
+test('the example environment declares each tenant server password once and leaves it empty', function (): void {
+    $example = file_get_contents(dirname(__DIR__, 5).'/.env.example');
+
+    foreach (['PRIMARY_POSTGRES_PASSWORD', 'SECONDARY_POSTGRES_PASSWORD'] as $key) {
+        $count = preg_match_all("/^[ \\t]*{$key}[ \\t]*=(.*)$/m", $example, $matches);
+
+        expect($count)->toBe(1, "Expected a single {$key} placeholder.");
+        expect(trim($matches[1][0]) === '')->toBeTrue("Remove the value of {$key} before sharing.");
+    }
+});
+
 test('test discovery refuses unsafe settings before Laravel boots', function (string $key, string $value, string $reason): void {
     $process = new Process(
         [PHP_BINARY, 'vendor/bin/pest', '--list-test-ids', '--testsuite=Core'],

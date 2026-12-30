@@ -1,0 +1,191 @@
+Project CrownFalconCentral {
+  database_type: 'PostgreSQL'
+  Note: '''
+    Platform database after Core central migrations. Start with domains and follow
+    tenant_id to tenants. No tenant database is opened by this lookup. Core owns
+    the central migrations. Laravel maintains the migrations ledger.
+
+    Examples use fictional accounts and workflows. Sensitive values are abbreviated or redacted. Timestamps
+    have second precision and no time zone. Integer times are Unix seconds.
+    Inline references show physical foreign keys. Their notes record cascade actions.
+    Other foreign-key actions default to NO ACTION. Use DBML v2 for named checks.
+    The migrations remain authoritative for triggers, sequence defaults and actions.
+  '''
+}
+
+Table tenants {
+  id uuid [pk, not null, note: 'Stable central identity. New registrations use a lowercase UUID such as 0f7eea81-1508-4be3-8840-49abdb88b21c. PostgreSQL enforces the UUID type.']
+  data json [note: 'Optional tenant metadata, e.g. {"display_name":"Falcon Trading"}. No fixed keys are required. Server selection uses server_id.']
+  tenancy_db_name varchar(63) [unique, note: 'Physical database name, e.g. cf_t_0f7eea8115084be3884049abdb88b21c. Registration removes UUID hyphens. The schema permits a pending row with both name and credentials absent.']
+  server_id varchar(63) [not null, note: 'Stable placement key, e.g. secondary. TenantServers looks up the host and port in configuration. The database checks syntax only.']
+  runtime_credentials text [note: 'Laravel ciphertext containing the restricted username and password as a JSON pair. Example after authorized decryption is cf_u_0f7eea8115084be3884049abdb88b21c with a redacted password. Never store an operator login here.']
+  created_at timestamp(0) [note: 'Time the registry row was recorded, e.g. 2026-12-01 09:00:00. May be null on direct registry inserts.']
+  updated_at timestamp(0) [note: 'Last recorded registry edit, e.g. 2026-12-02 08:15:00. Direct registration can leave it null.']
+
+  checks {
+    `(runtime_credentials IS NULL) = (tenancy_db_name IS NULL)` [name: 'tenants_check']
+    `server_id ~ '^[a-z][a-z0-9_-]{0,62}$'` [name: 'tenants_server_id_check']
+  }
+
+  Note: '''
+    Core registry. One row identifies a tenant across its domain labels. Falcon Trading
+    is assigned to secondary. The registry records the intended database and login,
+    but their presence does not establish that provisioning succeeded.
+    The cf_lock_tenant_placement trigger rejects updates to id or server_id, including
+    direct SQL. Changing a configured host affects every tenant assigned to that ID.
+  '''
+}
+
+Table domains {
+  id integer [pk, increment, not null, note: 'Sequence number for this mapping, e.g. 14. A second label gets a separate ID.']
+  domain varchar(63) [unique, not null, note: 'Single label, e.g. falcon-trading from falcon-trading.example.com. The check limits it to 63 characters and excludes platform labels.']
+  tenant_id uuid [not null, ref: > tenants.id, note: 'Registry owner, e.g. 0f7eea81-1508-4be3-8840-49abdb88b21c. ON DELETE CASCADE removes its labels. ON UPDATE CASCADE is defined even though the tenant trigger blocks ID changes.']
+  created_at timestamp(0) [note: 'Recorded mapping creation time, e.g. 2026-12-01 09:00:00. Direct registration can leave it null.']
+  updated_at timestamp(0) [note: 'Last recorded label change, e.g. 2026-12-04 10:15:00. Null when no edit time was supplied.']
+
+  checks {
+    `domain ~ '^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$' AND domain NOT IN ('www','admin','api','mail','assets','vite')` [name: 'domains_domain_check']
+  }
+
+  Note: '''
+    Core maps a unique DNS label to one tenant. Multiple labels can point to Falcon
+    Trading because tenant_id is not unique. The application trims and lowercases
+    input before storing it. A label alone grants no access to tenant data.
+  '''
+}
+
+Table users {
+  id bigint [pk, increment, not null, note: 'Sequence-generated central account key, e.g. 42. The same number in another database has independent meaning.']
+  name varchar(255) [not null, note: 'Display name, e.g. Mira Hassan. Several users may have the same name.']
+  email varchar(255) [unique, not null, note: 'Unique central login address, e.g. mira@example.com. Also used to locate a reset request.']
+  email_verified_at timestamp(0) [note: 'When the address was verified, e.g. 2026-11-28 10:05:00. Null means no verification time is recorded.']
+  password varchar(255) [not null, note: 'One-way login password hash, e.g. a redacted bcrypt value beginning $2y$12$. Separate from encrypted tenant database logins.']
+  remember_token varchar(100) [note: 'Opaque persistent sign-in token, e.g. a redacted 60-character random string. Can be null before a remembered login.']
+  created_at timestamp(0) [note: 'Account creation time when supplied, e.g. 2026-11-28 10:00:00.']
+  updated_at timestamp(0) [note: 'Last recorded account edit, e.g. 2026-11-28 10:05:00 after verification.']
+
+  Note: 'Central Laravel identities. For example, Mira is a platform account with ID 42. Account existence alone does not authorize panel access or establish membership in Falcon Trading.'
+}
+
+Table password_reset_tokens {
+  email varchar(255) [pk, not null, note: 'Reset lookup key, e.g. mira@example.com. There is no foreign key to users, so deletion does not cascade.']
+  token varchar(255) [not null, note: 'Stored verifier for the emailed secret, e.g. a redacted bcrypt hash beginning $2y$. Never put a working reset link in an example.']
+  created_at timestamp(0) [note: 'Issue time used for expiry checks, e.g. 2026-12-01 08:45:00. The expiry interval comes from application configuration.']
+
+  Note: 'Laravel central password recovery storage. One row per email allows a later request to replace the earlier token. The email association is managed in application code.'
+}
+
+Table sessions {
+  id varchar(255) [pk, not null, note: 'Opaque session lookup key, e.g. a redacted 40-character random ID. Treat it as sensitive.']
+  user_id bigint [note: 'Indexed account association, e.g. 42 for Mira or null for a guest. No database foreign key or cascading delete.']
+  ip_address varchar(45) [note: 'Optional client address, e.g. 2001:db8::42. Useful for diagnostics and insufficient to establish identity.']
+  user_agent text [note: 'Optional browser-reported identifier, e.g. Mozilla/5.0 (Macintosh). This is untrusted client input.']
+  payload text [not null, note: 'Encoded session state, e.g. a redacted Base64 payload containing a previous URL. May include sensitive values.']
+  last_activity integer [not null, note: 'Unix time of the last session write, e.g. 1796115600. The expiry sweep uses this indexed value.']
+
+  indexes {
+    user_id [name: 'sessions_user_id_index']
+    last_activity [name: 'sessions_last_activity_index']
+  }
+
+  Note: 'Laravel database session storage for browser requests. A guest session can exist before authentication. An account ID alone never proves the current request has permission.'
+}
+
+Table cache {
+  key varchar(255) [pk, not null, note: 'Complete lookup key including any configured prefix, e.g. crownfalcon:platform:tenant-count.']
+  value text [not null, note: 'Serialized cached result, e.g. i:12; for an integer count of 12. This is disposable derived data.']
+  expiration bigint [not null, note: 'Unix expiry time, e.g. 1796115900. The index supports removing old entries without looking up individual keys.']
+
+  indexes {
+    expiration [name: 'cache_expiration_index']
+  }
+
+  Note: 'Laravel database cache on central. For example, a short-lived platform count can be recomputed after expiry. Database storage is shared, so callers must include the correct scope in keys.'
+}
+
+Table cache_locks {
+  key varchar(255) [pk, not null, note: 'Resource being coordinated, e.g. crownfalcon:platform:tenant-count:refresh. Only one lock row can occupy this key.']
+  owner varchar(255) [not null, note: 'Opaque owner token used when releasing a lock, e.g. a redacted random string for worker A. It is unrelated to users.id.']
+  expiration bigint [not null, note: 'Unix lease deadline, e.g. 1796115630. A stale lock can become available if the worker exits early.']
+
+  indexes {
+    expiration [name: 'cache_locks_expiration_index']
+  }
+
+  Note: 'Laravel database locks coordinate competing processes. For example, two workers may try to rebuild the same platform count. No matching cache row is required.'
+}
+
+Table jobs {
+  id bigint [pk, increment, not null, note: 'Sequence key for one queued row, e.g. 301. It is distinct from a job UUID in the payload.']
+  queue varchar(255) [not null, note: 'Worker routing name, e.g. platform. The queue name alone does not authorize database access.']
+  payload text [not null, note: 'Serialized job envelope, e.g. a JSON object containing displayName and a redacted command. Never copy production arguments into notes.']
+  attempts smallint [not null, note: 'Number of reservations so far, e.g. 0 before pickup or 1 on the first attempt.']
+  reserved_at integer [note: 'Unix reservation time, e.g. 1796115610. Null indicates the row is currently unreserved.']
+  available_at integer [not null, note: 'Earliest eligible Unix time, e.g. 1796115610 for a ten-second delay after enqueueing.']
+  created_at integer [not null, note: 'Unix enqueue time, e.g. 1796115600. A delayed job may become available later.']
+
+  indexes {
+    queue [name: 'jobs_queue_index']
+  }
+
+  Note: 'Pending and reserved work for the Laravel database queue driver. A platform job can be delayed or retried. Other queue backends such as Redis keep their pending work separately.'
+}
+
+Table job_batches {
+  id varchar(255) [pk, not null, note: 'Batch identifier used for progress lookups, e.g. 0261963c-11f1-44d6-8999-1ef4cb295016.']
+  name varchar(255) [not null, note: 'Human-readable operation label, e.g. December platform export. Names may repeat across runs.']
+  total_jobs integer [not null, note: 'Total tasks added, e.g. 3 export parts. This can increase as more jobs join the batch.']
+  pending_jobs integer [not null, note: 'Tasks still awaiting successful completion, e.g. 2 after one success. Failed work may remain pending for retry.']
+  failed_jobs integer [not null, note: 'Failure counter, e.g. 1 if one export part exhausted its initial attempts.']
+  failed_job_ids text [not null, note: 'JSON list of failed job identifiers, e.g. ["cf70f511-1641-46a1-89ac-0aa169622c34"]. Individual elements have no foreign key.']
+  options text [note: 'Serialized batch settings, e.g. an allowFailures flag set to true. Can include callbacks and must be handled as sensitive.']
+  cancelled_at integer [note: 'Unix cancellation time, e.g. 1796115720 if stopped early. Null while no cancellation is recorded.']
+  created_at integer [not null, note: 'Unix time when the batch was registered, e.g. 1796115600 before dispatch.']
+  finished_at integer [note: 'Unix completion time, e.g. 1796115900 after successful retries. Null until completion is recorded.']
+
+  Note: 'Laravel progress ledger for grouped background work. A fictional three-part platform export has two completed attempts, one of which failed. A batch tracks counters independently of individual queue rows.'
+}
+
+Table failed_jobs {
+  id bigint [pk, increment, not null, note: 'Local failure record number, e.g. 18. Independent of the original jobs.id.']
+  uuid varchar(255) [unique, not null, note: 'Unique job identifier, e.g. cf70f511-1641-46a1-89ac-0aa169622c34, which can also appear in batch failure details.']
+  connection varchar(255) [not null, note: 'Queue backend name, e.g. database. This identifies the queue transport, not the tenant server.']
+  queue varchar(255) [not null, note: 'Queue that received the task, e.g. platform. Use with connection to locate the responsible worker.']
+  payload text [not null, note: 'Original job envelope for diagnosis or retry, e.g. redacted JSON for export part 2. Treat embedded arguments as sensitive.']
+  exception text [not null, note: 'Exception and trace, e.g. RuntimeException reporting an export timeout. Redact sensitive context before sharing.']
+  failed_at timestamp(0) [not null, default: `CURRENT_TIMESTAMP`, note: 'Database time when failure was recorded, e.g. 2026-12-01 09:01:00. Defaults to the current timestamp.']
+
+  indexes {
+    (connection, queue, failed_at) [name: 'failed_jobs_connection_queue_failed_at_index']
+  }
+
+  Note: 'Laravel failure history for investigation and retries. A failure may outlive its original queue row. The composite index supports reviewing a specific backend and queue by time.'
+}
+
+Table migrations {
+  id integer [pk, increment, not null, note: 'Local sequence key, e.g. 5 on a fresh install. Other installations can assign different numbers.']
+  migration varchar(255) [not null, note: 'Migration filename without extension, e.g. 2026_12_30_100004_create_central_domains_table. The migrator compares names to detect pending files.']
+  batch integer [not null, note: 'Execution group, e.g. 1 when all central migrations ran together. A batch number does not guarantee reversibility.']
+
+  Note: 'Laravel maintains this central ledger of applied migrations. A recorded migration means the runner applied that file. It does not establish the current state of a tenant database.'
+}
+
+TableGroup CoreRegistry {
+  tenants
+  domains
+}
+
+TableGroup CoreAccounts {
+  users
+  password_reset_tokens
+  sessions
+}
+
+TableGroup CoreFramework {
+  cache
+  cache_locks
+  jobs
+  job_batches
+  failed_jobs
+  migrations
+}

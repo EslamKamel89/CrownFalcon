@@ -1,0 +1,30 @@
+# docker compose -f docker-compose.yaml -f docker-compose.dev.yaml up -d --wait
+x-tenant-postgres: &tenant-postgres
+    image: pgvector/pgvector:0.8.6-pg18-trixie
+    networks:
+        - application
+    healthcheck:
+        test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "postgres"]
+        interval: 5s
+        timeout: 5s
+        retries: 20
+        start_period: 10s
+
+services:
+    postgres-primary:
+        <<: *tenant-postgres
+        environment:
+            POSTGRES_PASSWORD: "${PRIMARY_POSTGRES_PASSWORD:?Set PRIMARY_POSTGRES_PASSWORD in .env}"
+        volumes:
+            - postgres_primary_data:/var/lib/postgresql
+
+    postgres-secondary:
+        <<: *tenant-postgres
+        environment:
+            POSTGRES_PASSWORD: "${SECONDARY_POSTGRES_PASSWORD:?Set SECONDARY_POSTGRES_PASSWORD in .env}"
+        volumes:
+            - postgres_secondary_data:/var/lib/postgresql
+
+volumes:
+    postgres_primary_data:
+    postgres_secondary_data:

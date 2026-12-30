@@ -30,6 +30,30 @@ Use documented public APIs for the installed versions. Confirm versions and chec
 - A required framework callback or contract implementation may translate inputs, call the operation and translate its result. Show registration and invocation. Keep authorization and writes inside the operation. Never depend on undocumented hook order.
 - Keep one explicitly registered Core. Remove the inherited Stancl Tenancy, Spatie Laravel Permission and Nwidart integrations at the planned removal step. Do not build new behavior on them or recreate their implicit machinery. Obtain approval before changing dependencies. Explain the benefit, maintenance burden, upgrade risk and removal path.
 
+### Feature ownership
+
+Organize each plugin around the operations people perform. For example, confirming a quotation and cancelling an order have different inputs, permissions and failure paths. Give each a clear entry point and keep its specific validation, data types and UI together within the plugin. Preserve the existing Core domain directories. Use a feature directory when it helps a reader find the operation. Create files only for real responsibilities.
+
+- The feature operation owns authorization, business rules, locks, the transaction, local audit and explicit calls to other operations. A repository cannot decide whether an actor may confirm a quotation. A button's visibility cannot authorize it.
+- Keep a rule with one owner. If both quotation creation and confirmation calculate totals, call the same calculation directly. Avoid coupling one screen to another screen or duplicating shared rules for the sake of feature separation.
+- Declare cross-plugin dependencies. Call the owning plugin's operation for a change to its data. Use its published query for a lookup. Never reach into another plugin's internal repository or tables. Where a change must be atomic, use one verified connection and one visible transaction owner. Treat external effects and work on another connection separately with explicit failure and retry behavior.
+
+### Livewire and Flux UI
+
+Use Livewire, Blade and free Flux components for administration and tenant workspaces. The initial product must work without paid UI components. Fill gaps with Blade, Tailwind or Livewire. Core shares the administrative layout across both areas. Each area supplies separate navigation and actions under its own host, session, guard and database. Use Blade and Tailwind for public Website and Blog pages with optional interaction. See [the UI contract](Business%20Operating%20System%20Spec.md#44-user-interface-and-module-integration). Keep business decisions out of components. A list owns its filter and pagination controls. Its query owns the allowed columns, ordering, filters and bounded results. Reuse small UI pieces where repetition is demonstrated. Avoid generic resource generators, automatic form builders and custom ORM layers.
+
+Treat public component state, route parameters and action arguments as untrusted. Re-establish the verified host, session, guard, actor and database at the boundary on every protected request, including updates. Reject a scope mismatch before loading protected records. Validate input, call the authorized operation and expose only the values the screen needs. Never put database connections, credentials or private DTO fields into browser state.
+
+### General ERP and industry plugins
+
+General ERP plugins own reusable business capabilities and must work without industry plugins. Industry plugins may depend on general plugins and own their specialized data, rules, screens and workflows. Keep dependencies one-way. Never fork a general plugin per industry or make it check which industry is active.
+
+Start with direct calls to existing operations. Improve the general plugin when the missing capability belongs to its domain. If the industry needs a different workflow, let its plugin coordinate the operations it needs.
+
+**Introduce an extension point only for a current requirement.** Before adding one, name the consuming plugin, the operation it must change and why direct calls cannot meet the requirement. Add the smallest explicit extension point together with its first real use. A possible future industry does not justify a hook, interface or registry.
+
+Verify the general operation without the industry plugin and the specialized behavior for a tenant with it enabled. If an enabled industry requires a check and that check is unavailable, reject the operation without changing business data.
+
 ### Core package layout
 
 Keep one mandatory package at `plugins/islamdev/core/`. Map `IslamDev\Core\` to `src/` in the root Composer manifest. Register `src/CoreServiceProvider.php` once in `bootstrap/providers.php`. It extends Spatie's `PackageServiceProvider` and names the package `core`.
@@ -51,11 +75,38 @@ Require an explicit platform or verified tenant target for every operation. Reso
 
 Keep the default connection central. Pass the selected connection explicitly even for central work. Never change the default, infer placement from an ID, accept arbitrary database names or fall back to another database or server. Use the same owning connection for reads, locks, writes and local audit.
 
-Prefer Query Builder on that connection. Make it obvious where a query is built and where it executes. Name selected columns and bound result sizes where relevant. Use Eloquent only for a demonstrated benefit with explicit connection ownership, explicit loading and visible writes. No lazy loading, hidden queries in accessors, implicit tenant filters or automatic business mutations. Check query counts for repeated work and avoid N+1 reads.
+### Repositories and typed data
+
+Follow [Decision 03](features/step-3-simplified-architecture-and-core-reconstruction/decisions.md#03--feature-ownership-data-access-and-ui). Give a repository a specific business responsibility, such as reading and updating sales orders. A feature-specific listing or report may use a dedicated query. Avoid a generic base repository, an interface per class or a wrapper around every query. Simple infrastructure operations may use the supplied connection directly.
+
+1. Pass the verified owning Laravel connection into each repository or query operation. Use Laravel Query Builder on that object. Do not select storage by looking up a name, resolving a current tenant, switching a default or trusting a browser value. Use Laravel migrations for schema and bound SQL where PostgreSQL capabilities require it.
+2. Select the needed columns. Validate filter and sort choices against an allowlist, bind values, limit result sizes and avoid repeated per-row queries. Make locks visible to the caller through explicit operations such as `findForUpdate`. Use the caller's transaction for all participating repositories.
+3. Convert rows explicitly to native typed, usually readonly, data transfer objects (DTOs) before returning structured business data. Handle missing rows, nulls, dates, booleans, enums and exact monetary precision deliberately. Use simple scalar results where enough. DTOs carry values and do not query, authorize or validate untrusted input. Keep private input separate from display values.
+4. Keep connections, builders, lazy results and any framework models inside their verified lifetime. Use stable identifiers for subsequent requests and jobs. Recheck ownership and authority before reloading. Limit Eloquent to justified framework integration with explicit ownership and tested isolation.
+
+**Example.** A user in workspace A edits local record 42. The Livewire action receives the requested fields and supplies validated input to the feature. The operation verifies local permission, locks the row through the repository, checks the change, writes and audits on A's connection. It returns a safe result after commit. If permission was revoked, deny the update. If the audit insert fails, roll back the change. Workspace B's record 42 remains untouched in all cases.
 
 Scope sessions, files, cache keys, locks and jobs to the verified owner. Revalidate queued and scheduled work when it runs. Release owned resources in `finally` on success, early exit and failure. Restore temporary framework state at the boundary. A reused worker must start the next operation clean.
 
+### Migration lifecycle
+
+Before the first production deployment, consolidate CrownFalcon migrations only for a fresh schema when no existing data needs conversion. Create the intended tables directly with Laravel migrations on the owning connection. Keep PostgreSQL-specific constraints and triggers beside their tables. Reverse dependent objects in a safe order. Avoid historical conversion code without a supported installation that needs it.
+
+Use distinct migration names when an old ledger could silently skip a replacement. If existing tables conflict, stop and preserve them. Never reset databases, delete volumes or rewrite migration history as part of setup. Require explicit authorization for destructive development operations.
+
+Once deployed to production, preserve applied migrations and ship data-preserving forward migrations. Use the same approach earlier for any shared installation with data to retain. Verify fresh installation and supported upgrades against disposable PostgreSQL.
+
+### Database diagrams
+
+The owning migrations define the schema. Keep [central.dbml](erd/central.dbml) for the platform and [tenant.dbml](erd/tenant.dbml) for one tenant, independent of server placement. Update the affected diagram in the same batch whenever the resulting schema changes, including through raw SQL or framework migrations. Include framework tables. Group tables by owning plugin and identify optional groups. Until an owner has tables, explain the empty schema in its project note.
+
+Match PostgreSQL types, lengths, precision, nullability, defaults, generated keys, checks, unique constraints and ordered indexes. Declare each single-column foreign key inline on its referencing column. Include the update and delete actions in its note. If a composite key cannot be expressed inline, describe the complete ordered mapping inside the child table. Never split one composite relationship into independent references. Explain logical, polymorphic and cross-database links in notes only.
+
+Give every table a note explaining its owner, purpose and a realistic scenario. Give each column a note explaining its meaning, relevant lifecycle or null behavior and a consistent fictional example. Redact sensitive examples. Explain triggers and rules that DBML cannot encode, distinguishing database guarantees from application checks. Never apply generated diagram SQL as a migration.
+
 ## 6. Authorize the actual action
+
+Core owns role and permission storage in each database. Introduce the tables with the access feature in Step 17. Use explicit local user relationships for assignments. Keep Spatie Permission compatibility tables and polymorphic model identifiers out of the fresh schema.
 
 Use ordinary server-side method calls with explicit actor, target and capability. Resolve users, roles and grants in the owning database. Matching emails or IDs across databases confer no rights. Deny missing or conflicting identities. Require local panel admission and the operation’s specific permission where applicable. Check direct requests and Livewire actions even when the UI hides controls.
 
@@ -75,7 +126,7 @@ Use native PHP types and `declare(strict_types=1)` where compatible with the int
 - Provide typed `@param` for every parameter, `@return` for every method with a return contract including `void`, and `@throws` for each exception callers must handle with its trigger. Omit return tags on constructors and destructors. Describe units, valid ranges and null meaning when relevant.
 - Use `@var` on properties and immediately above non-obvious local assignments, especially query results, external values after validation, transformed data and collections. Include the local variable name. Do not invent a narrower type or repeat obvious scalar assignments mechanically.
 - Specify array keys and values. Use shapes for structured records, `list<T>` for sequential lists and `array<TKey, TValue>` for maps. In `array{id: int, email: string, phone?: string|null}`, phone may be absent or explicitly null. Document nested shapes too.
-- Identify the real builder, collection class, key and value types. Query Builder rows are typically `stdClass` objects. Distinguish loaded Eloquent models from plain rows and lazy iteration from materialized results. Document missing rows and conversions. Avoid unqualified `array`, `object`, `Collection` and unexplained `mixed` when a precise type is known.
+- Identify the real builder, collection class, key and value types. Query Builder rows are typically `stdClass` objects. Document the conversion from plain rows to DTOs and distinguish lazy iteration from materialized results. Document missing rows and conversions. Avoid unqualified `array`, `object`, `Collection` and unexplained `mixed` when a precise type is known.
 - Update annotations with every behavior or type change. Missing, misleading or stale contracts block acceptance.
 
 Illustrative annotations for different values, each belonging above its own declaration or assignment
@@ -83,7 +134,7 @@ Illustrative annotations for different values, each belonging above its own decl
 ```php
 /** @var list<int> $validatedRoleIds */
 /** @var \Illuminate\Support\Collection<int, \stdClass> $roleRows */
-/** @var \Illuminate\Database\Eloquent\Collection<int, User> $users */
+/** @var list<UserListItem> $users */
 /** @var \Illuminate\Support\LazyCollection<int, \stdClass> $streamedRows */
 ```
 

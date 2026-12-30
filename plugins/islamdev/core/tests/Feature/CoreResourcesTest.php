@@ -41,7 +41,7 @@ test('central setup rejects the path option before opening a database', function
     'unknown' => [['/unknown']],
 ]);
 
-test('central discovery preserves the historical migration keys', function (): void {
+test('central discovery includes the Core creation migrations', function (): void {
     $migrator = $this->app['migrator'];
     $paths = $migrator->paths();
     expect($paths)->toBe([CoreMigrationPaths::central()]);
@@ -51,10 +51,19 @@ test('central discovery preserves the historical migration keys', function (): v
         '0001_01_01_000000_create_users_table',
         '0001_01_01_000001_create_cache_table',
         '0001_01_01_000002_create_jobs_table',
-        '2019_09_15_000010_create_tenants_table',
-        '2019_09_15_000020_create_domains_table',
-        '2026_09_07_090946_create_permission_tables',
+        '2026_12_30_100003_create_central_tenants_table',
+        '2026_12_30_100004_create_central_domains_table',
     );
+});
+
+test('fresh central setup excludes the retired permission schema', function (): void {
+    $central = $this->app['db']->connection('central');
+    $schema = $central->getSchemaBuilder();
+
+    expect($schema->hasTable('users'))->toBeTrue();
+    foreach (['permissions', 'roles', 'role_has_permissions', 'model_has_roles', 'model_has_permissions'] as $table) {
+        expect($schema->hasTable($table))->toBeFalse("Unexpected central table: {$table}");
+    }
 });
 
 test('central setup excludes a real tenant migration', function (): void {

@@ -12,6 +12,10 @@ For example, ask “Why does this fail?” Then say “Fix it here, run the focu
 
 Keep the original baseline, preserve unrelated edits and verify changes. Separate independent review from corrections. Require confirmation before staging the reviewed batch. Explicit limits such as “explain only” or “do not stage” take priority.
 
+For requested documentation updates, follow the [blocking decision workflow](my%20ai%20assisted%20workflow.md#blocking-decisions). Ask only when a choice prevents safe progress. Use [questions.md](questions.md) for grouped choices with an **Other** option and answers such as `1A` or `3D My alternative`. After applying and verifying the answers, clear the resolved items. Continue authorized documentation batches without a routine diff review. Implementation confirmation and staging rules still apply.
+
+For database changes, follow the [shared ERD check](my%20ai%20assisted%20workflow.md#erd-check). Prepare Checkpoint identifies affected schemas. Implement Batches updates their diagrams. Simplify Batch rechecks the final shape. Finish Batch verifies and includes approved diagrams. Review Checkpoint independently compares them with PostgreSQL before acceptance.
+
 ## Quick start
 
 1. In the main discussion for a step, send `$prepare-checkpoint` when ready to start. Continue here or branch the **conversation** with the assignment. All discussions share the same checkout and Git branch.
@@ -27,7 +31,7 @@ Keep the original baseline, preserve unrelated edits and verify changes. Separat
 | 01 · Prepare Checkpoint | `$prepare-checkpoint` | Main step discussion. Scope one checkpoint and capture its original index tree when starting. |
 | 02 · Implement Batches | `$implement-batches` | Temporary implementation branch. Set the role once and work through one batch at a time. |
 | 03 · Simplify Batch | `$simplify-batch` | Automatic in 02. Invoke again after manual edits to simplify the same unstaged batch without staging. |
-| 04 · Batch Questions | `$batch-questions` | Answer briefly by default and handle requested follow-up work here. |
+| 04 · Batch Questions | `$batch-questions` | Answer developer questions briefly. Group blocking decisions when needed. |
 | 05 · Walk Unstaged | `$walk-unstaged` | Explain an unstaged production path or named files in plain spoken language. |
 | 06 · Finish Batch | `$finish-batch` | Implementation branch. Confirm the reviewed batch, check its scope, update docs and map, verify tests and stage once. |
 | 07 · Review Checkpoint | `$review-checkpoint` | Main step discussion. Review the complete checkpoint against the original tree without editing. |
@@ -82,4 +86,4 @@ The handoff preserves the role and pending decisions. It grants no new approval.
 
 The nine workflow skills are installed in this checkout. Develop on the simplified `main`. The original application remains on `archive/phase-2-main`. Follow the [Phase 3 handoff](features/step-3-simplified-architecture-and-core-reconstruction/README.md#before-step-01) without repeating the transfer.
 
-Apply the [Simplified Architecture Rules](Simplified%20Architecture%20Rules.md) in every skill, including the method contracts, complexity limits and required developer walkthrough. Consult the [binding decisions](features/step-3-simplified-architecture-and-core-reconstruction/decisions.md) for roles, Git ownership and Aureus research, and the [shared workflow](my%20ai%20assisted%20workflow.md#7-verification-and-completion) for verification and environment safety.
+Apply the [Simplified Architecture Rules](Simplified%20Architecture%20Rules.md) in every skill, including the method contracts, complexity limits and required developer walkthrough. Consult the [binding decisions](features/step-3-simplified-architecture-and-core-reconstruction/decisions.md) for roles, Git ownership, Aureus research and feature design, and the [shared workflow](my%20ai%20assisted%20workflow.md#7-verification-and-completion) for verification and environment safety.
