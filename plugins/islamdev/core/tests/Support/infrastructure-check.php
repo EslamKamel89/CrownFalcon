@@ -20,13 +20,11 @@ function connectDatabase(string $host, string $password): PDO
     return new PDO("pgsql:host=$host;dbname=crownfalcon_test;connect_timeout=3", 'test_app', $password);
 }
 
-function checkHttp(string $path, int $status, string $host = 'localhost', string $method = 'GET'): string
+function checkHttp(string $path, int $status, string $host = 'localhost', string $method = 'GET'): void
 {
     $options = ['method' => $method, 'ignore_errors' => true, 'follow_location' => 0, 'header' => "Host: $host"];
     $body = file_get_contents('http://nginx'.$path, false, stream_context_create(['http' => $options]));
     verify(is_string($body) && str_contains($http_response_header[0], " $status "), "Unexpected response for $method $host$path: ".($http_response_header[0] ?? 'no response'));
-
-    return $body;
 }
 
 function verifyWorkers(string $phase): void
@@ -90,10 +88,8 @@ function prepare(PDO $primary, PDO $secondary, Redis $redis, string $primaryPass
     } catch (PDOException) {
         echo "[PASS] Separate database credentials\n";
     }
-    $login = checkHttp('/admin/login', 200);
-    verify(str_contains($login, 'wire:model="data.password"'), 'Missing Filament login form');
     checkHttp('/admin/login', 403, 'localhost', 'POST');
-    foreach (['/admin', '/admin/users', '/filament/exports/1/download'] as $path) {
+    foreach (['/admin', '/admin/users', '/admin/login'] as $path) {
         checkHttp($path, 403);
     }
     checkHttp('/', 404, 'tenant.localhost');

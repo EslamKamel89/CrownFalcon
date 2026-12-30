@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 class EnsurePlatformHost
 {
     /**
-     * Reject foreign hosts and keep the panel read-only until Step 22.
+     * Reject foreign hosts and block admin requests and Livewire updates during reconstruction.
      * Run before session handling, authentication and Livewire dispatch.
      *
      * @param  Request  $request  Incoming HTTP request.
@@ -27,11 +27,7 @@ class EnsurePlatformHost
             ]);
         }
 
-        if ($request->is('admin/login') && in_array($request->method(), ['GET', 'HEAD'], true)) {
-            return $next($request);
-        }
-
-        if ($request->is('admin', 'admin/*', 'filament/*', 'livewire*/update')) {
+        if ($request->is('admin', 'admin/*', 'livewire*/update')) {
             return response('Forbidden', 403);
         }
 

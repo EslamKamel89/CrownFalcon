@@ -48,7 +48,7 @@ Apply the [approved decisions](decisions.md) over older instructions. Apply [Dec
 | 18 | [Implement direct authorization decisions](#step-18--implement-direct-authorization-decisions) | Not started | Pending |
 | 19 | [Serialize access changes and protect administrators](#step-19--serialize-access-changes-and-protect-administrators) | Not started | Pending |
 | 20 | [Bootstrap a selected administrator](#step-20--bootstrap-a-selected-administrator) | Not started | Pending |
-| 21 | [Replace the login shell and share the Core layout](#step-21--replace-the-login-shell-and-share-the-core-layout) | Not started | Pending |
+| 21 | [Build the login pages and share the Core layout](#step-21--build-the-login-pages-and-share-the-core-layout) | Not started | Pending |
 | 22 | [Secure Livewire updates and enable protected access](#step-22--secure-livewire-updates-and-enable-protected-access) | Not started | Pending |
 | 23 | [Register supported locales and translations](#step-23--register-supported-locales-and-translations) | Not started | Pending |
 | 24 | [Resolve and save language preferences](#step-24--resolve-and-save-language-preferences) | Not started | Pending |
@@ -119,9 +119,9 @@ The fresh registry requires explicit placement and encrypted credentials from re
 
 ### Step 02 — Remove obsolete package integrations
 
-**Work.** Remove direct dependencies on Stancl Tenancy, Spatie Laravel Permission and Nwidart Laravel Modules with their provider registrations, traits, generated configuration, stubs and runtime hooks. Retain schema history for upgrades. Keep the platform host and Filament login page. Block login submission and protected access until Step 22. Preserve Boost, Laravel, Filament, Livewire and Pest.
+**Work.** Remove direct dependencies on Stancl Tenancy, Spatie Laravel Permission and Nwidart Laravel Modules with their provider registrations, traits, generated configuration, stubs and runtime hooks. Retain schema history for upgrades. Keep the platform host. The temporary login page was retired after Step 07. Block login submission and protected access until Step 22. Preserve Boost, Laravel, Livewire and Pest.
 
-**Immediate verification.** Validate Composer files and lock diff. Verify the login page renders in a database-free request and rejects sign-in attempts. From a clean dependency install, boot Artisan, list routes and build assets. Confirm no application reference resolves removed APIs and no tenant endpoint opens accidentally.
+**Immediate verification.** Validate Composer files and lock diff. Verify the platform homepage renders in a database-free request and sign-in attempts are denied. From a clean dependency install, boot Artisan, list routes and build assets. Confirm no application reference resolves removed APIs and no tenant endpoint opens accidentally.
 
 **Required coverage.** Check provider boot, route caching and the platform-only boundary without an external database. Assert removed dependencies stay absent and boot never tries to open a tenant connection. Test the host boundary in a database-free request. Step 03 verifies it through real Nginx once the isolated stack exists.
 
@@ -131,9 +131,9 @@ The fresh registry requires explicit placement and encrypted credentials from re
 
 ### Developer trial — Check platform access without a database
 
-Use the database-free request checks to open the platform homepage and login page. Both should render. Try submitting the login form and confirm no session becomes authenticated. Request the homepage on a tenant host and expect rejection.
+Use the database-free request checks to open the platform homepage. Expect 200. GET and POST to `/admin/login` must return 403 without authentication. Request the homepage on a tenant host and expect rejection.
 
-**Boundary.** PHPUnit uses the in-memory `array` session driver. Development Compose uses `database` and needs the central `sessions` table. The database-free trial does not establish that login renders before migration. Verify persistent sessions through Nginx in Step 03. Protected pages stay closed.
+**Boundary.** PHPUnit uses the in-memory `array` session driver. Development Compose uses `database` and needs the central `sessions` table. The database-free trial does not establish that the homepage renders before migration. Verify persistent sessions through Nginx in Step 03. Protected pages stay closed.
 
 ## 3.2 — Isolated development and testing
 
@@ -260,6 +260,12 @@ The configured default stays central for the lifetime of every process. Only the
 - **Verification.** The focused registry, Core resource and bootstrap tests passed 53 tests with 204 assertions. `python3 tests/Support/check-infrastructure.py` passed 94 tests with 357 assertions and no skips or warnings. PostgreSQL and pgvector isolation, Nginx, Redis workers, secondary outage, persistence through recreation and teardown passed.
 - **Boundary.** The development override adds two PostgreSQL services alongside central. Registration does not provision a role or database, open a tenant connection or admit a user. Step 08 owns connection isolation and the disposable Livewire trial. Section 3.4 remains open.
 
+#### Platform cleanup after Step 07
+
+The developer authorized early removal of Filament, its login provider, assets, configuration and Composer hook. Earlier login checks describe the previous shell. The platform homepage remains available. Admin paths and Livewire updates return 403 on the platform, and foreign hosts receive 404. Step 08 remains pending.
+
+**Verification.** `python3 tests/Support/check-infrastructure.py` passed 94 tests with 363 assertions and no skips or warnings. The clean install, asset build, cached boot, Nginx denials, session persistence, worker isolation, secondary outage and teardown passed.
+
 ### Step 08 — Open and release explicit tenant connections
 
 **Goal.** Prove the [Decision 03](decisions.md#03--feature-ownership-data-access-and-ui) data path from a Livewire action to the owning database and back. A user editing record 42 in A must never read or change record 42 in B or central, even if a request is replayed or the assigned server fails.
@@ -270,7 +276,7 @@ The configured default stays central for the lifetime of every process. Only the
 
 **Fixture feature.** The entry point verifies scope and actor. The operation authorizes the action and owns the transaction. Its repository uses Query Builder on the supplied connection, maps rows to typed DTOs and performs explicit writes. Use a dedicated query for the list. Keep search, sorting and paging in that query. Return only the values the screen needs. On every update resolve trusted inputs again before loading a protected record.
 
-**UI investigation.** Recheck Decision 02 evidence, installed versions, supported APIs and licensing. Build one disposable Livewire list and edit screen. Compare the controls and work required with what a Filament resource would provide. Identify free Flux components and build missing controls with Blade, Tailwind or Livewire. Use only approved packages. If Flux is unavailable, exercise the working fallback and distinguish evaluated components from those actually tested. The initial product must work without paid UI components.
+**UI investigation.** Recheck Decision 02 evidence, installed versions, supported APIs and licensing. Build one disposable Livewire list and edit screen. Record which controls are available and the effort needed for custom behavior. Identify free Flux components and build missing controls with Blade, Tailwind or Livewire. Use only approved packages. If Flux is unavailable, exercise the working fallback and distinguish evaluated components from those actually tested. The initial product must work without paid UI components.
 
 **Immediate verification.** Give A, B and the central control database a record with ID 42 and related rows with matching IDs and different markers. Use separate local actors with matching IDs and different grants. Trace one permitted edit and one denial from the screen to the observed database, guard and result. Run the signed requests in a test-only application with fixture hosts, sessions, guards and grants. The production host middleware still rejects tenant requests and Livewire updates at this step. Verify that boundary separately through Nginx. Never add a runtime bypass.
 
@@ -282,12 +288,12 @@ The configured default stays central for the lifetime of every process. Only the
 | Repository and DTOs | Load, create, edit, reread and delete a record and its associations. Verify nulls, dates and exact decimal values. Reading a DTO after cleanup must issue no SQL. Fail after related writes and verify rollback on the same connection and unchanged rows elsewhere. |
 | Livewire list and form | Exercise search, filters, allowed sort columns, bounded pagination, validation, related choices and direct actions. Reject unsupported sorting, forged associations and unauthorized edits. Check both displayed and persisted values. |
 | Updates | Send a valid signed update. Replay A’s state on B and central, tamper with the target, expire the session and revoke permission between requests. Reject scope and access failures before protected data loads. Resolve all submitted IDs only within the authorized scope. |
-| Retained framework adapters | For each Eloquent or Filament path used, trace actual query targets, hydration, related lookups, restoration and writes as applicable. Verify no stale instance can reconnect under another owner. Document excluded paths and keep them disabled. |
+| Retained framework adapters | For each retained Eloquent path, trace actual query targets, hydration, related lookups, restoration and writes as applicable. Verify no stale instance can reconnect under another owner. Document excluded paths and keep them disabled. |
 | Reuse and cleanup | Use fixture jobs with stable IDs. On one worker run A, fail B, run A again, recover B and retry. Check the central default and cleanup after each attempt. Prove no released connection or builder can be reused across scopes. |
 
 **Acceptance.** Include the automated cases in `python3 tests/Support/check-infrastructure.py`. Record versions, connection ownership, actual targets, denial and rollback traces, cleanup, UI gaps and the effort to implement and maintain the controls. Missing isolation evidence blocks acceptance. Keep unsafe paths disabled.
 
-**Handoff.** Record which free controls worked, what needed custom code and what remains unverified. Keep the Filament login shell in service with submission blocked. Step 21 owns the UI transition and any separately approved package changes. Step 22 repeats the request checks with real guards and sessions. Step 29 repeats the job checks with real routing.
+**Handoff.** Record which free controls worked, what needed custom code and what remains unverified. Keep admin routes unregistered. Step 21 owns the login pages and any separately approved package changes. Step 22 repeats the request checks with real guards and sessions. Step 29 repeats the job checks with real routing.
 
 ### Developer trial — Read independently from both servers
 
@@ -437,7 +443,7 @@ Use Artisan to bootstrap an existing account in A. Inspect its seven grants thro
 
 Use the [shared Core layout](../../Business%20Operating%20System%20Spec.md#44-user-interface-and-module-integration) for platform administration and tenant workspaces. Keep authorization in the operations from 3.8. The layout shares markup only.
 
-### Step 21 — Replace the login shell and share the Core layout
+### Step 21 — Build the login pages and share the Core layout
 
 **Work.** Use the Step 08 results to build the two login pages with Livewire, Blade, Tailwind and verified free controls. Core owns the header, sidebar and page structure. Reserve space for the Step 24 language selector. Each area supplies its own authorized navigation and actions.
 
@@ -448,7 +454,7 @@ Use the [shared Core layout](../../Business%20Operating%20System%20Spec.md#44-us
 
 Keep Step 14 session ownership and the Step 16 identity boundary. Serve the login pages and shared assets. Deny credential submission, protected pages and interactive updates until Step 22. Keep route registration stable across hosts and cached boots.
 
-**Transition.** Demonstrate the replacement before retiring the Filament route provider. Update the host registration, asset build and tests tied to the old provider or form markup together. Preserve behavior checks for denied requests and old export paths. Obtain explicit approval for package changes, including adding Flux or removing Filament. If removal is approved, also remove the obsolete Composer upgrade hook and configuration. An installed package must never expose a second login path.
+**Transition.** Register the two login routes explicitly. Update host restrictions and tests together to allow only the intended login views. Keep submission and protected access blocked. Obtain approval before adding packages, including Flux.
 
 **Immediate verification.** Visit both login pages and try the wrong host. Compare routes and guest behavior before and after route caching. Confirm one login per area, a usable layout and closed submissions.
 

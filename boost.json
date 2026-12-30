@@ -9,9 +9,7 @@
     "guidelines": true,
     "mcp": true,
     "nightwatch": false,
-    "packages": [
-        "filament/filament"
-    ],
+    "packages": [],
     "sail": false,
     "skills": [
         "infer-conventions",

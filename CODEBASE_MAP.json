@@ -106,30 +106,6 @@
       }
     ]
   },
-  "plugins/islamdev/core/src/Providers/Filament/AdminPanelProvider.php": {
-    "summary": "Register the platform login page without dashboard or resource discovery.",
-    "namespace": "IslamDev\\Core\\Providers\\Filament",
-    "classes": [
-      {
-        "name": "AdminPanelProvider",
-        "kind": "class",
-        "extends": "PanelProvider",
-        "methods": [
-          {
-            "name": "panel",
-            "visibility": "public",
-            "parameters": [
-              {
-                "name": "panel",
-                "type": "Panel"
-              }
-            ],
-            "returns": "Panel"
-          }
-        ]
-      }
-    ]
-  },
   "artisan": {
     "summary": "Laravel command-line entry point."
   },
@@ -140,7 +116,7 @@
     "summary": "Boot console routes, health checks, platform host validation and JSON exceptions. Core owns the platform route."
   },
   "bootstrap/providers.php": {
-    "summary": "Register the application, mandatory Core and platform panel providers."
+    "summary": "Register the application and mandatory Core providers."
   },
   "commands.md": {
     "summary": "Development Compose helper for the central and two tenant servers, setup, Laravel, assets, isolated tests, troubleshooting and Git."
@@ -165,9 +141,6 @@
   },
   "config/domains.php": {
     "summary": "Platform hostname used for routing and request validation."
-  },
-  "config/filament.php": {
-    "summary": "Filament framework settings."
   },
   "config/filesystems.php": {
     "summary": "Storage disk and symbolic link definitions."
@@ -513,7 +486,7 @@
     ]
   },
   "plugins/islamdev/core/tests/Feature/PlatformBoundaryTest.php": {
-    "summary": "Verify Core panel registration, platform login rendering, closed access, package removal and database-free boot."
+    "summary": "Verify absent admin routes, denied login and Livewire requests, host isolation and database-free boot."
   },
   "tests/Pest.php": {
     "summary": "Bind Core feature tests to the shared Laravel test case."
@@ -840,7 +813,7 @@
             "type": "string"
           }
         ],
-        "returns": "string"
+        "returns": "void"
       },
       {
         "name": "verifyWorkers",
