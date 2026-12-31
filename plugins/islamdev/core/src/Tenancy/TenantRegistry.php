@@ -37,7 +37,7 @@ final class TenantRegistry
      *
      * @param  string  $id  Prepared tenant UUID.
      * @param  string  $label  Single subdomain label, without the platform suffix.
-     * @param  string  $serverId  Explicit configured placement.
+     * @param  string  $serverId  Explicit configured placement for example primary or secondary.
      * @param  string  $password  Restricted tenant login password only.
      * @return array{id: string, domain: string, server_id: string} Safe registration receipt.
      *
@@ -57,8 +57,10 @@ final class TenantRegistry
             $sealed = $this->encrypter->encryptString(json_encode(['cf_u_'.$suffix, $password], JSON_THROW_ON_ERROR));
             $this->central->transaction(function () use ($id, $label, $serverId, $suffix, $sealed): void {
                 $this->central->table('tenants')->insert([
-                    'id' => $id, 'server_id' => $serverId,
-                    'tenancy_db_name' => 'cf_t_'.$suffix, 'runtime_credentials' => $sealed,
+                    'id' => $id,
+                    'server_id' => $serverId,
+                    'tenancy_db_name' => 'cf_t_'.$suffix,
+                    'runtime_credentials' => $sealed,
                 ]);
                 $this->central->table('domains')->insert(['tenant_id' => $id, 'domain' => $label]);
             });
@@ -80,8 +82,10 @@ final class TenantRegistry
     public static function normalizeLabel(string $label): string
     {
         $label = strtolower(trim($label));
-        if (! preg_match('/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/D', $label)
-            || in_array($label, ['www', 'admin', 'api', 'mail', 'assets', 'vite'], true)) {
+        if (
+            ! preg_match('/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/D', $label)
+            || in_array($label, ['www', 'admin', 'api', 'mail', 'assets', 'vite'], true)
+        ) {
             throw new RuntimeException('Invalid or reserved tenant label.');
         }
 

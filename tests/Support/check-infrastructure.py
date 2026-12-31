@@ -14,7 +14,7 @@ from typing import Mapping, Optional, Protocol, TypedDict
 
 
 class Compose(Protocol):
-    def __call__(self, *args: str, capture: bool = False) -> Optional[str]: ...
+    def __call__(self, *args: str, capture: bool = False, stdin: Optional[str] = None) -> Optional[str]: ...
 
 
 class Network(TypedDict):
@@ -123,6 +123,7 @@ def validate_environment(services: dict[str, Service], env: Mapping[str, str], p
                     PLATFORM_DOMAIN="localhost", DB_CONNECTION="central", DB_HOST="postgres",
                     DB_DATABASE="crownfalcon_test", DB_USERNAME="test_app", DB_SSLMODE="disable",
                     DB_PASSWORD=env["TEST_PASSWORD"], SECONDARY_HOST="postgres-secondary",
+                    TENANT_DB_PRIMARY_HOST="postgres", TENANT_DB_SECONDARY_HOST="postgres-secondary",
                     SECONDARY_PASSWORD=env["SECONDARY_PASSWORD"], REDIS_HOST="redis",
                     SESSION_DRIVER="database", CACHE_STORE="array", QUEUE_CONNECTION="redis", LOG_CHANNEL="stderr")
     for name in ["app", "tests", "worker-central", "worker-tenant"]:
@@ -137,7 +138,7 @@ def validate_project(compose: Compose, project: str, root: Path, env: Mapping[st
     validate_storage(model, project, root)
     validate_environment(model["services"], env, project)
     for key in ["CF_TEST_PROJECT", "APP_ENV", "DB_HOST", "DB_DATABASE", "DB_PASSWORD", "PLATFORM_DOMAIN",
-                "SECONDARY_HOST", "volume"]:
+                "SECONDARY_HOST", "TENANT_DB_PRIMARY_HOST", "TENANT_DB_SECONDARY_HOST", "volume"]:
         unsafe = deepcopy(model)
         if key == "volume":
             unsafe["volumes"]["database"]["name"] = "development"
@@ -192,6 +193,53 @@ def check_core_boot(compose: Compose) -> None:
     """)
 
 
+def prepare_tenants(compose: Compose, root: Path) -> None:
+    schema = (root / "plugins/islamdev/core/tests/Fixtures/Tenancy/records.sql").read_text()
+    psql = ["psql", "-X", "-q", "-U", "postgres", "-v", "ON_ERROR_STOP=1"]
+    compose("exec", "-T", "postgres", *psql, "-d", "crownfalcon_test", "-v", "role=test_app",
+            "-v", "marker=Central", "-v", "editor=false", stdin=schema)
+    # A valid login without its database distinguishes a missing database from a bad password.
+    passwords = {"C": secrets.token_hex(24)}
+    compose("exec", "-T", "postgres", *psql,
+            stdin=f"CREATE ROLE cf_u_0000000000004000800000000000000c LOGIN PASSWORD '{passwords['C']}';")
+
+    for server, marker in [("postgres", "A"), ("postgres-secondary", "B")]:
+        suffix = "0000000000004000800000000000000" + marker.lower()
+        role, database = "cf_u_" + suffix, "cf_t_" + suffix
+        passwords[marker] = secrets.token_hex(24)
+        # Pass passwords through stdin only. Neither PHP service receives operator credentials.
+        setup = rf"""
+            CREATE ROLE {role} LOGIN PASSWORD '{passwords[marker]}';
+            CREATE DATABASE {database};
+            REVOKE ALL ON DATABASE {database} FROM PUBLIC;
+            GRANT CONNECT ON DATABASE {database} TO {role};
+            \connect {database}
+        """
+        compose("exec", "-T", server, *psql, "-v", f"role={role}", "-v", f"marker={marker}",
+                "-v", f"editor={str(marker == 'A').lower()}", stdin=setup + schema)
+    registration = compose("exec", "-T", "app", "php", "plugins/islamdev/core/tests/Support/tenant-worker.php",
+                           "register", stdin=json.dumps(passwords), capture=True)
+    require(registration == "[PASS] Registered A and B", "Fixture registration failed")
+    passed("Restricted tenant databases registered alongside the central control")
+
+
+def check_tenant_worker(compose: Compose) -> None:
+    worker = ["exec", "-T", "app", "php", "plugins/islamdev/core/tests/Support/tenant-worker.php"]
+
+    def attempt(phase: str, *values: str) -> None:
+        output = compose(*worker, phase, capture=True)
+        expected = "\n".join(f"[PASS] Same worker {phase}: {value}" for value in values)
+        require(output == expected, f"Worker verification failed during {phase}")
+        print(output, flush=True)
+
+    attempt("first", "A Atlas")
+    compose("stop", "postgres-secondary")
+    attempt("outage", "unavailable", "A Atlas")
+    compose("up", "-d", "--wait", "--wait-timeout", "120", "postgres-secondary")
+    attempt("retry", "B Atlas")
+    passed("One worker read A, failed B without fallback, reread A and retried B")
+
+
 def run_suite(compose: Compose, root: Path) -> None:
     start_databases(compose, root)
     check_core_boot(compose)
@@ -210,7 +258,12 @@ def run_suite(compose: Compose, root: Path) -> None:
     compose("down")
     compose(*start_services)
     compose(*check, "recovery")
+    prepare_tenants(compose, root)
+    check_tenant_worker(compose)
 
+    print("[RUN] Focused tenant connection checks", flush=True)
+    compose(*run, "vendor/bin/pest", "--testsuite=Core", "--filter=TenantConnectionsTest",
+            "--compact", "--fail-on-empty-test-suite", "--fail-on-skipped", "--fail-on-warning")
     print("[RUN] Serial Pest suite", flush=True)
     compose(*run)
     passed("All suites completed without skips or warnings")
@@ -224,10 +277,10 @@ def main(root: Path) -> None:
     for key in ["TEST_PASSWORD", "TEST_ADMIN", "SECONDARY_PASSWORD", "SECONDARY_ADMIN"]:
         env[key] = secrets.token_hex(24)
 
-    def compose(*args: str, capture: bool = False) -> Optional[str]:
+    def compose(*args: str, capture: bool = False, stdin: Optional[str] = None) -> Optional[str]:
         command = ["docker", "compose", "--progress", "quiet", "--env-file", "/dev/null",
                    "-p", project, "-f", "docker-compose.testing.yaml", *args]
-        result = subprocess.run(command, cwd=root, env=env, check=True, text=True,
+        result = subprocess.run(command, cwd=root, env=env, check=True, text=True, input=stdin,
                                 stdout=subprocess.PIPE if capture else None)
         if capture:
             return result.stdout.strip()

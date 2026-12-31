@@ -310,7 +310,7 @@
     "summary": "Development override adding private primary and secondary PostgreSQL servers with separate persistent volumes."
   },
   "docker-compose.testing.yaml": {
-    "summary": "Private test services with two PostgreSQL servers, Nginx, PHP, Redis and two queue workers."
+    "summary": "Guarded test services with explicit primary and secondary tenant endpoints, Nginx, PHP, Redis and two workers."
   },
   "docker-compose.yaml": {
     "summary": "Development PHP, PostgreSQL with pgvector and Nginx services."
@@ -332,6 +332,9 @@
   },
   "docker/postgres/README.md": {
     "summary": "PostgreSQL initialization guidance."
+  },
+  "docs/Business Feature Skill Proposal.md": {
+    "summary": "Future $create-business-feature proposal covering five YAML types, rule ownership, plugin-local specs/, shared .stub files, previews, $finish-batch synchronization and portability."
   },
   "docs/Business Operating System Spec.md": {
     "summary": "BOS requirements, plugin ownership, administrative and public UI, trial and paid onboarding, provisioning and provider-independent billing."
@@ -379,7 +382,7 @@
     "summary": "Binding decisions on implementation review, blocking questions, Aureus research, feature ownership, explicit data access and administrative UI."
   },
   "docs/features/step-3-simplified-architecture-and-core-reconstruction/implementation.md": {
-    "summary": "Phase 3 delivery order, 47 steps and 21 trials, Step 08 isolation fixtures, Steps 21–22 Livewire transition, access checks and supported Core upgrades."
+    "summary": "Phase 3 delivery order, 47 steps and 21 trials, Step 08 connection and isolation evidence, Steps 21–22 Livewire transition, access checks and supported Core upgrades."
   },
   "docs/features/tenant-infrastructure/README.md": {
     "summary": "Legacy tenant infrastructure overview."
@@ -400,7 +403,7 @@
     "summary": "Guard test startup and discover feature and unit tests within Core."
   },
   "plugins/islamdev/core/src/CoreServiceProvider.php": {
-    "summary": "Register Core resources, central migration discovery and the lazy tenant registry binding.",
+    "summary": "Register Core resources and central migrations. Bind registry and connection operations to the central database, configured endpoints and string encrypter.",
     "namespace": "IslamDev\\Core",
     "classes": [
       {
@@ -492,7 +495,7 @@
     "summary": "Bind Core feature tests to the shared Laravel test case."
   },
   "tests/Support/check-infrastructure.py": {
-    "summary": "Guard the disposable stack, compare cached platform routes, check central status, run the suite and clean up.",
+    "summary": "Guard the disposable stack, prepare restricted tenant fixtures, verify one-worker outage recovery, run serial tests and clean up.",
     "classes": [
       {
         "name": "Compose",
@@ -763,7 +766,7 @@
     ]
   },
   "plugins/islamdev/core/tests/Support/infrastructure-check.php": {
-    "summary": "Verify cached Core boot, HTTP isolation, independent databases, outages, persistence and Redis workers.",
+    "summary": "Verify cached boot, Nginx trial and update denials, database and worker isolation, outages and persistence.",
     "functions": [
       {
         "name": "verify",
@@ -955,13 +958,13 @@
     "summary": "Compare mapped PHP classes, PHP functions and JavaScript function signatures with source."
   },
   "plugins/islamdev/core/tests/Unit/TestBootstrapTest.php": {
-    "summary": "Check disposable test guards, Core test discovery and blank development database password placeholders."
+    "summary": "Check test guards including tenant host rejection, Core discovery and blank development password placeholders."
   },
   "tests/bootstrap.php": {
-    "summary": "Reject unsafe Pest and PHPUnit targets before Laravel boot."
+    "summary": "Reject unsafe Pest and PHPUnit targets including incorrect tenant endpoints before Laravel boot."
   },
   "tests/commands.md": {
-    "summary": "Run the full disposable suite with Python and Docker and interpret results."
+    "summary": "Run the disposable suite and interpret tenant worker, signed HTTP and infrastructure checks."
   },
   "vite.config.js": {
     "summary": "Vite build inputs, Laravel integration, fonts and Tailwind."
@@ -1279,5 +1282,615 @@
   },
   "docs/erd/central.dbdiagram": {
     "summary": "Editor view preferences for the central DBML diagram. The schema and relationship notes live in central.dbml."
+  },
+  "plugins/islamdev/core/src/Tenancy/TenantConnections.php": {
+    "summary": "Open one restricted tenant connection from the central registry and disconnect it after the operation or failure.",
+    "namespace": "IslamDev\\Core\\Tenancy",
+    "classes": [
+      {
+        "name": "TenantConnections",
+        "kind": "class",
+        "final": true,
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "central",
+                "type": "Connection"
+              },
+              {
+                "name": "servers",
+                "type": "TenantServers"
+              },
+              {
+                "name": "encrypter",
+                "type": "StringEncrypter"
+              }
+            ]
+          },
+          {
+            "name": "run",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "tenantId",
+                "type": "string"
+              },
+              {
+                "name": "operation",
+                "type": "Closure"
+              }
+            ],
+            "returns": "mixed"
+          },
+          {
+            "name": "open",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "tenantId",
+                "type": "string"
+              }
+            ],
+            "returns": "TenantDatabase"
+          },
+          {
+            "name": "connect",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "row",
+                "type": "stdClass"
+              },
+              {
+                "name": "endpoint",
+                "type": "array"
+              }
+            ],
+            "returns": "PostgresConnection"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Tenancy/TenantDatabase.php": {
+    "summary": "Verify the actual PostgreSQL session against tenant placement and pair the scoped handle with the UUID.",
+    "namespace": "IslamDev\\Core\\Tenancy",
+    "classes": [
+      {
+        "name": "TenantDatabase",
+        "kind": "class",
+        "final": true,
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "id",
+                "type": "string"
+              },
+              {
+                "name": "serverId",
+                "type": "string"
+              },
+              {
+                "name": "connection",
+                "type": "PostgresConnection"
+              }
+            ]
+          },
+          {
+            "name": "verify",
+            "visibility": "public",
+            "static": true,
+            "parameters": [
+              {
+                "name": "connection",
+                "type": "PostgresConnection"
+              },
+              {
+                "name": "id",
+                "type": "string"
+              },
+              {
+                "name": "serverId",
+                "type": "string"
+              },
+              {
+                "name": "endpoint",
+                "type": "array"
+              }
+            ],
+            "returns": "self"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/TenantConnectionsTest.php": {
+    "summary": "Verify registry failures, actual session identity, central defaults and rejection of released builders while another tenant is active."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/TenantRecordsTest.php": {
+    "summary": "Exercise detached values, local associations, authorization, transaction rollback and query ownership."
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/TenantScreenTest.php": {
+    "summary": "Exercise signed Livewire edits and denials across fixture sessions, hosts and grants."
+  },
+  "plugins/islamdev/core/tests/Fixtures/Tenancy/RecordList.php": {
+    "summary": "Bound and order the disposable tenant record listing.",
+    "namespace": "Tests\\Trial",
+    "classes": [
+      {
+        "name": "RecordList",
+        "kind": "class",
+        "final": true,
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "records",
+                "type": "RecordRepository"
+              }
+            ]
+          },
+          {
+            "name": "page",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "db",
+                "type": "Connection"
+              },
+              {
+                "name": "search",
+                "type": "string"
+              },
+              {
+                "name": "filter",
+                "type": "int"
+              },
+              {
+                "name": "sort",
+                "type": "string"
+              },
+              {
+                "name": "page",
+                "type": "int"
+              }
+            ],
+            "returns": "array"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/tests/Fixtures/Tenancy/RecordOperations.php": {
+    "summary": "Authorize fixture reads and own transactional writes on verified tenant storage.",
+    "namespace": "Tests\\Trial",
+    "classes": [
+      {
+        "name": "RecordOperations",
+        "kind": "class",
+        "final": true,
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "scope",
+                "type": "TenantDatabase"
+              },
+              {
+                "name": "actor",
+                "type": "TrialAccess"
+              },
+              {
+                "name": "records",
+                "type": "RecordRepository"
+              }
+            ]
+          },
+          {
+            "name": "authorize",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "edit",
+                "type": "bool"
+              }
+            ],
+            "returns": "Connection"
+          },
+          {
+            "name": "read",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "id",
+                "type": "int"
+              }
+            ],
+            "returns": "TrialRecord"
+          },
+          {
+            "name": "listing",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "search",
+                "type": "string"
+              },
+              {
+                "name": "filter",
+                "type": "int"
+              },
+              {
+                "name": "sort",
+                "type": "string"
+              },
+              {
+                "name": "page",
+                "type": "int"
+              }
+            ],
+            "returns": "array"
+          },
+          {
+            "name": "save",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "record",
+                "type": "TrialRecord"
+              },
+              {
+                "name": "create",
+                "type": "bool"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "delete",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "id",
+                "type": "int"
+              }
+            ],
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/tests/Fixtures/Tenancy/RecordRepository.php": {
+    "summary": "Query fixture records, map typed results and persist local associations.",
+    "namespace": "Tests\\Trial",
+    "classes": [
+      {
+        "name": "RecordRepository",
+        "kind": "class",
+        "final": true,
+        "methods": [
+          {
+            "name": "rows",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "db",
+                "type": "Connection"
+              }
+            ],
+            "returns": "Builder"
+          },
+          {
+            "name": "map",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "row",
+                "type": "stdClass"
+              }
+            ],
+            "returns": "TrialRecord"
+          },
+          {
+            "name": "lock",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "db",
+                "type": "Connection"
+              },
+              {
+                "name": "id",
+                "type": "int"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "write",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "db",
+                "type": "Connection"
+              },
+              {
+                "name": "record",
+                "type": "TrialRecord"
+              },
+              {
+                "name": "create",
+                "type": "bool"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "delete",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "db",
+                "type": "Connection"
+              },
+              {
+                "name": "id",
+                "type": "int"
+              }
+            ],
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/tests/Fixtures/Tenancy/TenantScreen.php": {
+    "summary": "Serve a test-only Livewire list and editor with signed scope and target checks.",
+    "namespace": "Tests\\Trial",
+    "classes": [
+      {
+        "name": "TenantScreen",
+        "kind": "class",
+        "final": true,
+        "extends": "Component",
+        "properties": [
+          {
+            "name": "binding",
+            "visibility": "public",
+            "type": "string"
+          },
+          {
+            "name": "target",
+            "visibility": "public",
+            "type": "int"
+          },
+          {
+            "name": "title",
+            "visibility": "public",
+            "type": "string"
+          },
+          {
+            "name": "choice",
+            "visibility": "public",
+            "type": "int"
+          },
+          {
+            "name": "amount",
+            "visibility": "public",
+            "type": "string"
+          },
+          {
+            "name": "due",
+            "visibility": "public",
+            "type": "?string"
+          },
+          {
+            "name": "search",
+            "visibility": "public",
+            "type": "string"
+          },
+          {
+            "name": "filter",
+            "visibility": "public",
+            "type": "int"
+          },
+          {
+            "name": "sort",
+            "visibility": "public",
+            "type": "string"
+          },
+          {
+            "name": "page",
+            "visibility": "public",
+            "type": "int"
+          },
+          {
+            "name": "actor",
+            "visibility": "private",
+            "type": "TrialAccess"
+          },
+          {
+            "name": "tenants",
+            "visibility": "private",
+            "type": "TenantConnections"
+          }
+        ],
+        "methods": [
+          {
+            "name": "boot",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "request",
+                "type": "Request"
+              },
+              {
+                "name": "tenants",
+                "type": "TenantConnections"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "mount",
+            "visibility": "public",
+            "returns": "void"
+          },
+          {
+            "name": "hydrate",
+            "visibility": "public",
+            "returns": "void"
+          },
+          {
+            "name": "select",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "id",
+                "type": "int"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "save",
+            "visibility": "public",
+            "returns": "void"
+          },
+          {
+            "name": "updated",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "property",
+                "type": "string"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "render",
+            "visibility": "public",
+            "returns": "View"
+          },
+          {
+            "name": "run",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "action",
+                "type": "Closure"
+              }
+            ],
+            "returns": "mixed"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/tests/Fixtures/Tenancy/TrialAccess.php": {
+    "summary": "Resolve the test-only host, request guard and session binding.",
+    "namespace": "Tests\\Trial",
+    "classes": [
+      {
+        "name": "TrialAccess",
+        "kind": "class",
+        "final": true,
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "tenantId",
+                "type": "string"
+              },
+              {
+                "name": "actorId",
+                "type": "int"
+              },
+              {
+                "name": "binding",
+                "type": "string"
+              }
+            ]
+          },
+          {
+            "name": "resolve",
+            "visibility": "public",
+            "static": true,
+            "parameters": [
+              {
+                "name": "request",
+                "type": "Request"
+              }
+            ],
+            "returns": "self"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/tests/Fixtures/Tenancy/TrialRecord.php": {
+    "summary": "Carry detached fixture values including dates and exact decimal amounts.",
+    "namespace": "Tests\\Trial",
+    "classes": [
+      {
+        "name": "TrialRecord",
+        "kind": "class",
+        "final": true,
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "id",
+                "type": "int"
+              },
+              {
+                "name": "title",
+                "type": "string"
+              },
+              {
+                "name": "amount",
+                "type": "string"
+              },
+              {
+                "name": "due",
+                "type": "?DateTimeImmutable"
+              },
+              {
+                "name": "choiceId",
+                "type": "int"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/tests/Fixtures/Tenancy/bootstrap.php": {
+    "summary": "Load the disposable tenancy fixture classes only for Core trials."
+  },
+  "plugins/islamdev/core/tests/Fixtures/Tenancy/records.sql": {
+    "summary": "Seed matching trial records and restricted table privileges in disposable databases."
+  },
+  "plugins/islamdev/core/tests/Fixtures/Tenancy/tenant-screen.blade.php": {
+    "summary": "Display the test-only order list, filtering, pagination and editor using Blade and Tailwind."
+  },
+  "plugins/islamdev/core/tests/Support/tenant-worker.php": {
+    "summary": "Register disposable tenants and verify isolated reads, failure and retry on the same Redis worker."
   }
 }

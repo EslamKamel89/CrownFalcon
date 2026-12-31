@@ -13,6 +13,8 @@ x-php: &php
     DB_USERNAME: test_app
     DB_PASSWORD: ${TEST_PASSWORD:?}
     DB_SSLMODE: disable
+    TENANT_DB_PRIMARY_HOST: postgres
+    TENANT_DB_SECONDARY_HOST: postgres-secondary
     SECONDARY_HOST: postgres-secondary
     SECONDARY_PASSWORD: ${SECONDARY_PASSWORD:?}
     REDIS_HOST: redis

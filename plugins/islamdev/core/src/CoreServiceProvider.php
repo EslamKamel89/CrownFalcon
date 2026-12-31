@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace IslamDev\Core;
 
+use Illuminate\Contracts\Encryption\StringEncrypter;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Database\DatabaseManager;
 use IslamDev\Core\Console\MigrateCentral;
+use IslamDev\Core\Tenancy\TenantConnections;
 use IslamDev\Core\Tenancy\TenantRegistry;
 use IslamDev\Core\Tenancy\TenantServers;
 use Spatie\LaravelPackageTools\Package;
@@ -30,17 +33,25 @@ final class CoreServiceProvider extends PackageServiceProvider
     }
 
     /**
-     * Resolve registry dependencies only when a caller requests the operation.
+     * Bind registration and scoped connections without opening either database at boot.
      *
-     * @return void Binds the central connection without opening it during boot.
+     * @return void Resolves the explicit central handle only when requested.
      */
     public function packageRegistered(): void
     {
         $this->app->bind(TenantRegistry::class, static function (Application $app): TenantRegistry {
             return new TenantRegistry(
-                $app['db']->connection('central'),
-                new TenantServers($app['config']->get('tenant_servers', [])),
-                $app['encrypter'],
+                $app->make(DatabaseManager::class)->connection('central'),
+                new TenantServers(config('tenant_servers', [])),
+                $app->make(StringEncrypter::class),
+            );
+        });
+
+        $this->app->bind(TenantConnections::class, static function (Application $app): TenantConnections {
+            return new TenantConnections(
+                $app->make(DatabaseManager::class)->connection('central'),
+                new TenantServers(config('tenant_servers', [])),
+                $app->make(StringEncrypter::class),
             );
         });
     }

@@ -32,6 +32,13 @@ function verifyWorkers(string $phase): void
     require 'vendor/autoload.php';
     $app = require 'bootstrap/app.php';
     $app->make(Kernel::class)->bootstrap();
+    restore_exception_handler();
+    $update = '/'.$app['router']->getRoutes()->getByName('default-livewire.update')->uri();
+    checkHttp($update, 403, 'localhost', 'POST');
+    checkHttp($update, 404, 'a.localhost', 'POST');
+    checkHttp('/trial', 404, 'a.localhost');
+    checkHttp('/trial', 404);
+    echo "[PASS] Nginx rejects Livewire updates and exposes no trial screen\n";
     $queue = $app->make(Factory::class)->connection('redis');
     foreach (['platform', 'tenant'] as $name) {
         $marker = $app->storagePath("framework/$phase-$name");
@@ -71,6 +78,7 @@ function verifyCachedCore(PDO $primary): void
     /** @var Application $app */
     $app = require 'bootstrap/app.php';
     $app->make(Kernel::class)->bootstrap();
+    restore_exception_handler();
 
     verify($app->configurationIsCached() && $app->routesAreCached(), 'Missing rebuilt caches');
     verify($app['router']->has('platform.home'), 'Missing cached platform route');

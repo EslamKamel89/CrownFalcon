@@ -14,6 +14,10 @@ The runner calls `core:migrate-central` and prints central migration status. The
 
 Nginx checks use database sessions on disposable PostgreSQL. The runner checks two independent pgvector servers, a secondary outage, real platform and tenant Redis workers, rejected hosts, platform access, shared assets and persisted sessions and Redis data after container replacement.
 
+After recovery, the runner creates disposable databases and restricted logins on both servers. It registers them through Core, plus a login whose database is intentionally absent. Watch for the same worker to report `A Atlas`, `unavailable`, `A Atlas` and `B Atlas` in order. A changed process, an unexpected marker or a failed check stops the run.
+
+The [Step 08 trial](../docs/features/step-3-simplified-architecture-and-core-reconstruction/implementation.md#step-08-completion-record) runs through signed HTTP requests inside the test application. The fixture screen is unavailable over the normal Nginx routes. The runner checks those denials separately and runs focused connection checks before the full suite.
+
 Pest runs the Core suite serially with array sessions. Core owns the host tests and infrastructure checks. The root test directory holds shared tooling. Within `plugins/islamdev/core/tests/`, the Core suite discovers both `Feature/` and `Unit/`. Only feature tests use the host's Laravel test case. The test bootstrap rejects direct runs outside the disposable project. Use the command above for the complete run.
 
 Failures, warnings and skipped tests return a nonzero status. Read the first failure in the terminal. The runner removes its project containers, network, volumes and temporary copy on normal exit or failure. Docker retains reusable build layers and the test PHP image. Never run this Compose file against development resources.

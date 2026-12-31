@@ -29,6 +29,8 @@ test('test discovery refuses unsafe settings before Laravel boots', function (st
 })->with([
     ['CF_TEST_PROJECT', 'development', 'clean disposable project'],
     ['DB_HOST', 'development', 'Unsafe test environment: DB_HOST'],
+    ['TENANT_DB_PRIMARY_HOST', 'development', 'Unsafe test environment: TENANT_DB_PRIMARY_HOST'],
+    ['TENANT_DB_SECONDARY_HOST', 'postgres', 'Unsafe test environment: TENANT_DB_SECONDARY_HOST'],
     ['DB_URL', 'pgsql://example.invalid', 'Unsafe test environment: DB_URL'],
     ['APP_CONFIG_CACHE', '/tmp/other.php', 'Unsafe test environment: APP_CONFIG_CACHE'],
 ]);

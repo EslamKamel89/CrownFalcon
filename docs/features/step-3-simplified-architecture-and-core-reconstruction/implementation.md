@@ -2,7 +2,7 @@
 
 ## Status and purpose
 
-**Phase 3 · Approved roadmap · Steps 01–07 complete (Step 04 merged into Step 03).** The first pending step is [Step 08](#step-08--open-and-release-explicit-tenant-connections). Use the [rewrite checkout](README.md#before-step-01). Transferred documents provide no evidence of implementation or passing checks.
+**Phase 3 · Approved roadmap · Steps 01–08 complete (Step 04 merged into Step 03).** The first pending step is [Step 09](#step-09--provision-restricted-database-resources). Use the [rewrite checkout](README.md#before-step-01). Transferred documents provide no evidence of implementation or passing checks.
 
 [Decisions](decisions.md) · [Phase index and design rules](README.md) · [Roadmap](../../CrownFalcon%20Development%20Roadmap.md) · [Business requirements](../../Business%20Operating%20System%20Spec.md) · [Workflow](../../my%20ai%20assisted%20workflow.md)
 
@@ -35,7 +35,7 @@ Apply the [approved decisions](decisions.md) over older instructions. Apply [Dec
 | 05 | [Register mandatory Core](#step-05--register-mandatory-core) | Complete | [Evidence](#step-05-completion-record) |
 | 06 | [Establish explicit Core resources and migration ownership](#step-06--establish-explicit-core-resources-and-migration-ownership) | Complete | [Evidence](#step-06-completion-record) |
 | 07 | [Define the central tenant registry](#step-07--define-the-central-tenant-registry) | Complete | [Evidence](#step-07-completion-record) |
-| 08 | [Open and release explicit tenant connections](#step-08--open-and-release-explicit-tenant-connections) and verify the repository, DTO and Livewire paths | Current, not started | Pending |
+| 08 | [Open and release explicit tenant connections](#step-08--open-and-release-explicit-tenant-connections) and verify the repository, DTO and Livewire paths | Complete | [Evidence](#step-08-completion-record) |
 | 09 | [Provision restricted database resources](#step-09--provision-restricted-database-resources) | Not started | Pending |
 | 10 | [Serialize registration and retries](#step-10--serialize-registration-and-retries) | Not started | Pending |
 | 11 | [Create the tenant users table and run single-tenant migrations](#step-11--create-the-tenant-users-table-and-run-single-tenant-migrations) | Not started | Pending |
@@ -258,11 +258,11 @@ The configured default stays central for the lifetime of every process. Only the
 - **Registration and denial.** `TenantRegistryTest` recovered the restricted credentials with the disposable application key and checked the safe receipt. A second tenant claiming the same label failed without leaving a partial row. The original assignment survived conflicting registrations and direct SQL attempts. The tests also rejected wrong connection ownership, invalid endpoints and invalid credentials. Check `TenantServers::endpoint` for placement failures and `TenantRegistry::normalizeLabel` and the domain constraint together when changing the label rules.
 - **Migrations and diagrams.** In a guarded project, `core:migrate-central` applied five migrations. Rolling back the last two removed domains, tenants and the placement function. Reapplying restored the same PostgreSQL schema. A subsequent run found no pending work. Both DBML files parsed. [Central](../../erd/central.dbml) matched 11 tables and 62 columns, including indexes, checks, cascade actions and the documented placement trigger. [Tenant](../../erd/tenant.dbml) has no tables yet.
 - **Verification.** The focused registry, Core resource and bootstrap tests passed 53 tests with 204 assertions. `python3 tests/Support/check-infrastructure.py` passed 94 tests with 357 assertions and no skips or warnings. PostgreSQL and pgvector isolation, Nginx, Redis workers, secondary outage, persistence through recreation and teardown passed.
-- **Boundary.** The development override adds two PostgreSQL services alongside central. Registration does not provision a role or database, open a tenant connection or admit a user. Step 08 owns connection isolation and the disposable Livewire trial. Section 3.4 remains open.
+- **Boundary.** The development override adds two PostgreSQL services alongside central. Registration does not provision a role or database, open a tenant connection or admit a user. Step 08 owns connection isolation and the disposable Livewire trial. Section 3.4 remained open after Step 07.
 
 #### Platform cleanup after Step 07
 
-The developer authorized early removal of Filament, its login provider, assets, configuration and Composer hook. Earlier login checks describe the previous shell. The platform homepage remains available. Admin paths and Livewire updates return 403 on the platform, and foreign hosts receive 404. Step 08 remains pending.
+The developer authorized early removal of Filament, its login provider, assets, configuration and Composer hook. Earlier login checks describe the previous shell. The platform homepage remains available. Admin paths and Livewire updates return 403 on the platform, and foreign hosts receive 404. Step 08 was still pending at that point.
 
 **Verification.** `python3 tests/Support/check-infrastructure.py` passed 94 tests with 363 assertions and no skips or warnings. The clean install, asset build, cached boot, Nginx denials, session persistence, worker isolation, secondary outage and teardown passed.
 
@@ -294,6 +294,22 @@ The developer authorized early removal of Filament, its login provider, assets, 
 **Acceptance.** Include the automated cases in `python3 tests/Support/check-infrastructure.py`. Record versions, connection ownership, actual targets, denial and rollback traces, cleanup, UI gaps and the effort to implement and maintain the controls. Missing isolation evidence blocks acceptance. Keep unsafe paths disabled.
 
 **Handoff.** Record which free controls worked, what needed custom code and what remains unverified. Keep admin routes unregistered. Step 21 owns the login pages and any separately approved package changes. Step 22 repeats the request checks with real guards and sessions. Step 29 repeats the job checks with real routing.
+
+#### Step 08 completion record
+
+2026-12-31 — Step 08 is complete. The developer confirmed the independent debugging walkthrough. Both steps in Section 3.4 are complete. [Step 09](#step-09--provision-restricted-database-resources) begins physical provisioning.
+
+**Verification.** `python3 tests/Support/check-infrastructure.py` passed 16 focused tests with 99 assertions and the full serial suite of 133 tests with 644 assertions. No skips or warnings. The runner removed its disposable services, network and volumes.
+
+**Reference decisions.** [Aureus configuration](https://github.com/aureuserp/aureuserp/blob/7625e8c4954b396a6f44305e4a487b85044882fb/config/database.php) and the [plugin guide](https://github.com/aureuserp/dev-docs/blob/6a174ce69c8062394425dc661ccec63f10312844/src/master/architecture/plugins.md) show framework connections and separate Security and Table View plugins. Those sources contain no equivalent for verified per-operation tenant connections. **Adapt** the feature boundary and the [sales schema’s](https://github.com/aureuserp/aureuserp/blob/7625e8c4954b396a6f44305e4a487b85044882fb/plugins/webkul/sales/database/migrations/2025_02_05_053212_create_sales_orders_table.php) local relations, dates and exact decimals. **Simplify** the example to an order and one region. **Exclude** [order confirmation](https://github.com/aureuserp/aureuserp/blob/7625e8c4954b396a6f44305e4a487b85044882fb/plugins/webkul/sales/src/Services/OrderWorkflow.php), procurement, invoice state changes, settings and events. **Replace** implicit model access with explicit Query Builder operations. The [MIT reference application](https://github.com/aureuserp/aureuserp/blob/7625e8c4954b396a6f44305e4a487b85044882fb/composer.json) targets Laravel 13 and Filament 5. No upstream code or dependency was imported.
+
+**Connection boundary.** [TenantConnections](../../../plugins/islamdev/core/src/Tenancy/TenantConnections.php) reads the central registration, checks the sealed pair and opens one unregistered connection. [TenantDatabase](../../../plugins/islamdev/core/src/Tenancy/TenantDatabase.php) checks the actual server address, port, database, login, effective role and restrictions before dispatch. This trial requires one directly reachable IPv4 address per endpoint and a non-owner role without memberships. Ambiguous addresses, proxies with different ports and privileged roles fail closed. Keep handles, builders and raw PDO objects inside the callback. A returned open transaction is an error. Disconnect runs on success and failure. The central default never changes.
+
+**Observed behavior.** The [guarded runner](../../../tests/commands.md) used PHP 8.4.25, Laravel 13.30.1, Livewire 4.4.3, Tailwind 4.3.3 and Pest 5.1.3. Central and A used distinct databases and roles on `postgres`. B used `postgres-secondary`. Signed requests used an array session and fresh fixture request guard. Observed SQL and final rows showed that actor 7 changed order 42 and its region only in A. B’s actor 7 could read but could not edit. Replaying A on B or central failed before protected reads. Revoking A’s edit grant between requests blocked a direct save. Failure after both writes rolled back the pair. Detached values required no further SQL. A query builder retained from A failed to reconnect while B was active. B still read its own record and the default stayed central. The same Redis worker read A, failed on B during an actual outage, reread A and succeeded on a fresh B attempt after recovery.
+
+**UI assessment.** The [fixture](../../../plugins/islamdev/core/tests/Fixtures/Tenancy/) exercises a Livewire component, a Blade view and a dedicated listing query. The signed response tests exercised native inputs, dates, selects, buttons and errors. The asset build included Tailwind, with a two-column layout defined for wider screens. Custom work covered the allowed sort keys, search, filtering, two-row pages, locked target, session binding, local choices and save authorization. Maintain those behaviors together when adding fields. Flux is absent. Its [base package](https://github.com/livewire/flux#whats-included) lists button, dropdown, icon, separator and tooltip. Its [manifest](https://github.com/livewire/flux/blob/main/composer.json) declares a proprietary license and supports Laravel 13 and Livewire 4. **Defer** installation and component testing. Browser appearance and keyboard interaction remain unverified.
+
+**Limits.** The disposable trial uses no Eloquent path. Existing central user compatibility checks remain separate. Nginx denies tenant hosts and platform Livewire updates. No production routes, guards, migrations or ERDs changed. Steps 22 and 29 must repeat these checks with the actual authentication and job routing.
 
 ### Developer trial — Read independently from both servers
 
