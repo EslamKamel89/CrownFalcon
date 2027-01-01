@@ -37,12 +37,22 @@ beforeEach(function (): void {
         return $this->postJson("http://$host$path", ['components' => [compact('snapshot', 'updates', 'calls')]], ['X-Livewire' => 'true']);
     };
     $this->queries = new ArrayObject;
+    $this->handles = new ArrayObject;
     $this->app['events']->listen(QueryExecuted::class, function (QueryExecuted $query): void {
         if (preg_match('/trial_(records|links|choices|actors|editors)/', $query->sql, $match)) {
+            if ($query->connection->getName() === 'tenant') {
+                $this->handles[spl_object_id($query->connection)] = $query->connection;
+            }
             $database = $query->connection->getPdo()->query('select current_database()')->fetchColumn();
             $this->queries[] = [$database, $match[1], explode(' ', $query->sql)[0]];
         }
     });
+});
+
+afterEach(function (): void {
+    foreach ($this->handles as $connection) {
+        expect($connection->getRawPdo())->toBeNull()->and($connection->transactionLevel())->toBe(0);
+    }
 });
 
 test('a signed edit writes only the guarded A record and association', function (): void {

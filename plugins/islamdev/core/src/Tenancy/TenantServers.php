@@ -51,20 +51,35 @@ final class TenantServers
      *
      * @param  string  $id  Explicit provisioning target.
      * @param  array<string, array{username: string, password: string}>  $logins  Server-specific operator secrets.
-     * @return SensitiveParameterValue Non-serializable username and password for the provisioning caller.
+     * @return ProvisioningTarget Endpoint and non-serializable login selected together.
      *
      * @throws RuntimeException For an unknown target, absent login or restricted tenant role.
      */
-    public function provisioningLogin(string $id, #[SensitiveParameter] array $logins): SensitiveParameterValue
+    public function provisioningTarget(string $id, #[SensitiveParameter] array $logins): ProvisioningTarget
     {
-        $this->endpoint($id);
+        $endpoint = $this->endpoint($id);
         $username = $logins[$id]['username'] ?? null;
         $password = $logins[$id]['password'] ?? null;
         if (! is_string($username) || trim($username) === '' || str_starts_with(strtolower(trim($username)), 'cf_u_')
-            || ! is_string($password) || trim($password) === '') {
+            || ! is_string($password) || trim($password) === ''
+            || str_contains($username, "\0") || str_contains($password, "\0")) {
             throw new RuntimeException('Provisioning login unavailable.');
         }
 
-        return new SensitiveParameterValue(['username' => $username, 'password' => $password]);
+        $login = new SensitiveParameterValue(['username' => $username, 'password' => $password]);
+
+        return new ProvisioningTarget($endpoint, $login);
+    }
+
+    /**
+     * @param  array{host:string, port:int}  $endpoint  Configured server.
+     * @param  list<string>|false  $addresses  IPv4 resolutions or a failed lookup.
+     * @param  string  $address  Address reported by the session.
+     * @param  int  $port  Port reported by the session.
+     * @return bool Only one unambiguous direct destination is acceptable.
+     */
+    public static function matchesEndpoint(array $endpoint, array|false $addresses, string $address, int $port): bool
+    {
+        return $addresses === [$address] && $endpoint['port'] === $port;
     }
 }

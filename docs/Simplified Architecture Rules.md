@@ -10,6 +10,10 @@ Preserve correctness, security, tenant isolation and data integrity in every des
 
 ## 2. Write the operation in reading order
 
+Use a **functional core and imperative shell** under [Decision 04](features/step-3-simplified-architecture-and-core-reconstruction/decisions.md#04--functional-core-imperative-shell-and-call-depth). Keep calculations, naming, validation and authorization decisions deterministic from supplied values. A rule can return a result or reject invalid facts. It must work without framework boot, I/O, a clock, randomness or global state.
+
+Let a single coordinator obtain current facts, call the rules and apply their results. Keep the transaction, lock order, writes, failure handling and release visible. Read mutable facts at the point they are required. Keep a simple rule beside its caller when another class would only add indirection.
+
 - Use plain PHP, descriptive names, typed parameters and return values, braces, early returns, named intermediate values and ordinary loops. Prefer positive conditions. Explain the reason for surprising constraints.
 - Give each operation one obvious entry point. Show inputs, validation, trusted scope, connection selection, actor lookup, authorization, transaction and locks, reads, decisions, writes, audit, result and cleanup in actual execution order. Recheck mutable decisions inside the transaction under the appropriate lock. Omit inapplicable stages.
 - Keep the sequence visible in one place. Extract a named method when it removes real detail or repetition. Reject forwarding chains, deep nesting, nested ternaries, dense collection pipelines, boolean flag combinations and clever one-liners that obscure decisions.
@@ -20,6 +24,12 @@ Preserve correctness, security, tenant isolation and data integrity in every des
 Pass stable collaborators through constructors and operation-specific inputs through method arguments. Use plain PHP classes. Keep request parsing, authentication integration, UI rendering and framework registration at the edges. HTTP, Livewire, Artisan, queue and scheduled entry points call the same applicable business operation.
 
 Business logic must never fetch dependencies with `app()`, `resolve()`, facades, global helpers or service locators. Never derive the active user, tenant, connection or guard from ambient state. Prohibit mutable static properties, global variables, tenant singletons and process-wide switches. Keep configuration and container wiring at explicit integration points.
+
+### Explicit service bindings
+
+Register each container-managed application service explicitly in its owning plugin’s service provider, even when Laravel can resolve it automatically. Keep the bindings together in `src/Providers/<Plugin>Bindings.php` and call its `register($this->app)` method from `packageRegistered()`. Use a lazy `bind()` closure that constructs the service and shows every constructor dependency. Resolve collaborators with `$app->make()` and select named connections explicitly. Update the binding whenever the constructor changes.
+
+For example, [CoreServiceProvider](../plugins/islamdev/core/src/CoreServiceProvider.php) calls [CoreBindings](../plugins/islamdev/core/src/Providers/CoreBindings.php), which constructs `TenantProvisioner` with `TenantServers`. The caller passes the target and operator credentials to `provision()` for each attempt. Keep these inputs out of provider state and open no database connections during registration.
 
 ## 4. Limit framework and package behavior
 
@@ -37,6 +47,31 @@ Organize each plugin around the operations people perform. For example, confirmi
 - The feature operation owns authorization, business rules, locks, the transaction, local audit and explicit calls to other operations. A repository cannot decide whether an actor may confirm a quotation. A button's visibility cannot authorize it.
 - Keep a rule with one owner. If both quotation creation and confirmation calculate totals, call the same calculation directly. Avoid coupling one screen to another screen or duplicating shared rules for the sake of feature separation.
 - Declare cross-plugin dependencies. Call the owning plugin's operation for a change to its data. Use its published query for a lookup. Never reach into another plugin's internal repository or tables. Where a change must be atomic, use one verified connection and one visible transaction owner. Treat external effects and work on another connection separately with explicit failure and retry behavior.
+
+### Feature views
+
+Group each plugin’s Blade files under `resources/views/<feature>/`. Keep the views root free of individual templates. Create each directory when it has a file to own.
+
+- `screens/` holds full-page Blade views. For example, `platform.home` renders `core::landing.screens.index`.
+- `components/` holds the feature’s presentational Blade components.
+- `livewire/` holds the feature’s Livewire component views. Prefer Livewire 4 single-file components. Keep the anonymous PHP component, template and any local script together in `⚡<name>.blade.php`.
+
+Register each plugin’s `resources/views` directory once in its service provider using `Blade::anonymousComponentPath` with the plugin’s unique prefix. Core uses `Blade::anonymousComponentPath(__DIR__.'/../resources/views', 'core')`. Adding a feature requires no new registration or directory scanning.
+
+Use the dotted path from the views root in component tags. For example, `<x-core::landing.components.brand />` renders `landing/components/brand.blade.php`. The registration covers every view, so use Blade component tags only for files inside `components/` directories.
+
+Register one Livewire namespace per plugin in its service provider. Use the same unique prefix and views root as Blade and the plugin’s root PHP namespace. Core’s provider is in `IslamDev\Core` and uses the following registration.
+
+```php
+$views = __DIR__.'/../resources/views';
+
+Blade::anonymousComponentPath($views, 'core');
+Livewire::addNamespace(namespace: 'core', viewPath: $views, classNamespace: __NAMESPACE__);
+```
+
+Use `<livewire:core::landing.livewire.faq />` for `resources/views/landing/livewire/⚡faq.blade.php`. Omit the lightning symbol from the tag. For a separate class, keep it in `src/<Feature>/Livewire/` and return the corresponding plugin view explicitly from `render()`. Choose one format per component name. New features need no additional registration.
+
+Keep components local until more than one feature uses them. Move shared components and layouts to `resources/views/shared/components/` and `resources/views/shared/layouts/` within the plugin. Reuse within one screen still belongs to that feature.
 
 ### Livewire and Flux UI
 
@@ -144,9 +179,14 @@ Illustrative annotations for different values, each belonging above its own decl
 | --- | ---: |
 | Declaration and executable lines per PHP file | 200 |
 | Declaration and executable lines per method or function | 40 |
+| Application call depth per coordinator branch | 3 by default, 4 when useful, 5 by approved exception |
 | Nested control structures | 3 levels |
 | Parameters per method or function | 5 |
 | Injected dependencies per constructor | 5 |
+
+Count the coordinator as level 1. Each active application method, nontrivial constructor, function or callback adds a level, including private helpers and transaction bodies. Sibling steps have the same depth. Continue counting through nested coordinators. Exclude framework and PHP internals, passive DTO construction and thin entry-point translation. Count an adapter as level 1 if it coordinates the business work.
+
+Explain the usefulness of level 4 in review. Level 5 requires the advance approval in section 10. Redesign anything deeper. Never move decisions into hidden callbacks or join unrelated statements to meet a limit.
 
 Exclude blank lines and comments, including PHPDoc. Count nested callbacks when assessing their enclosing flow. Exceeding any limit requires simplification or a documented, preapproved exception. Staying below all limits never guarantees acceptance. Do not compress statements, hide dependencies in arrays, remove useful documentation or scatter a coherent operation across tiny files to meet a number.
 
@@ -171,7 +211,7 @@ Choose the simpler safe option when the answers do not justify the cost. Before 
 
 Apply this gate before accepting a checkpoint and closing its implementation step. Assess proposed code during generation. Verify actual code and evidence during review. Never claim that proposed checks ran.
 
-1. Trace one realistic success and one denial or failure. Identify values, call sites, connection, executed queries, authorization, effects, rollback and cleanup. For example, tenant A and B both have user 42. A role change in A must resolve the actor and user in A, leave B unchanged and roll back if the required audit write fails.
+1. Trace one realistic success and one denial or failure. Record the deepest application paths, including cleanup, and distinguish pure decisions from effects. Identify values, call sites, connection, executed queries, authorization, effects, rollback and cleanup. For example, tenant A and B both have user 42. A role change in A must resolve the actor and user in A, leave B unchanged and roll back if the required audit write fails.
 2. Check contracts against real values, inspect complexity limits and explain each necessary layer. Confirm the developer can independently locate a failure, identify the change point and explain how to verify a safe modification without AI. Require developer confirmation of this walkthrough before closing the step. The assistant reviews the tests.
 3. Use focused behavior tests. Cover invalid inputs, denial, cross-scope collisions, retries, real concurrency and worker reuse where applicable. Verify unchanged data after failure. Follow the [workflow](my%20ai%20assisted%20workflow.md) for focused batch tests, checkpoint integration tests, a complete step coverage audit, guarded disposable resources, regression checks and cleanup.
 4. Report each blocker with path and lines where available, violated rule, impact, simpler safe alternative and tradeoffs. Distinguish missing evidence from verified defects. Reject unresolved complexity, hidden effects, unexplained dependencies, inaccurate PHPDoc and unapproved exceptions. Require correction and another review before advancing.

@@ -2,15 +2,23 @@
 
 declare(strict_types=1);
 
-$entryError = static function (string $root, string $path, mixed $metadata): ?string {
+$validPath = static function (string $path): bool {
     if ($path === '' || str_contains($path, '\\') || str_contains($path, "\0")) {
-        return 'Invalid path';
+        return false;
     }
 
     foreach (explode('/', $path) as $segment) {
         if (in_array($segment, ['', '.', '..'], true)) {
-            return 'Invalid path';
+            return false;
         }
+    }
+
+    return true;
+};
+
+$entryError = static function (string $root, string $path, mixed $metadata) use ($validPath): ?string {
+    if (! $validPath($path)) {
+        return 'Invalid path';
     }
 
     if (! is_file($root.'/'.$path)) {

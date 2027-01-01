@@ -9,6 +9,7 @@ use Illuminate\Encryption\Encrypter;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use IslamDev\Core\Tenancy\TenantConnections;
 use IslamDev\Core\Tenancy\TenantDatabase;
+use IslamDev\Core\Tenancy\TenantNames;
 use IslamDev\Core\Tenancy\TenantServers;
 use Tests\Trial\TrialAccess;
 
@@ -81,9 +82,9 @@ test('a non-central registry and a mismatched live database or server are reject
         ->toThrow(RuntimeException::class, 'Central registry');
     $this->tenants->run(TrialAccess::A, function (TenantDatabase $scope): void {
         $db = $scope->connection;
-        expect(fn () => TenantDatabase::verify($db, TrialAccess::B, 'primary', $this->servers->endpoint('primary')))
+        expect(fn () => TenantDatabase::verify($db, new TenantNames(TrialAccess::B), 'primary', $this->servers->endpoint('primary')))
             ->toThrow(RuntimeException::class, 'mismatch');
-        expect(fn () => TenantDatabase::verify($db, TrialAccess::A, 'secondary', $this->servers->endpoint('secondary')))
+        expect(fn () => TenantDatabase::verify($db, new TenantNames(TrialAccess::A), 'secondary', $this->servers->endpoint('secondary')))
             ->toThrow(RuntimeException::class, 'mismatch');
     });
 });

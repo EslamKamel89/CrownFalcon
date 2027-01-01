@@ -130,11 +130,7 @@ def validate_environment(services: dict[str, Service], env: Mapping[str, str], p
         require(services[name].get("environment") == expected, f"Unsafe environment for {name}")
 
 
-def validate_project(compose: Compose, project: str, root: Path, env: Mapping[str, str]) -> None:
-    config = compose("--profile", "suite", "config", "--format", "json", capture=True)
-    if config is None:
-        raise RuntimeError("Missing Compose configuration")
-    model: Project = json.loads(config)
+def validate_project(model: Project, project: str, root: Path, env: Mapping[str, str]) -> None:
     validate_storage(model, project, root)
     validate_environment(model["services"], env, project)
     for key in ["CF_TEST_PROJECT", "APP_ENV", "DB_HOST", "DB_DATABASE", "DB_PASSWORD", "PLATFORM_DOMAIN",
@@ -153,9 +149,6 @@ def validate_project(compose: Compose, project: str, root: Path, env: Mapping[st
         except RuntimeError:
             continue
         raise RuntimeError(f"Guard accepted unsafe {key}")
-    existing = subprocess.check_output(["docker", "volume", "ls", "-q", "--filter", f"name=^{project}_"])
-    require(not existing, "Refusing existing project storage")
-    passed("Compose configuration verified and unsafe targets rejected")
 
 
 def start_databases(compose: Compose, root: Path) -> None:
@@ -172,6 +165,10 @@ def start_databases(compose: Compose, root: Path) -> None:
         if identity is None or not identity.isdigit():
             raise RuntimeError(f"Missing cluster identity for {server}")
         ids.append(identity)
+        public_access = compose("exec", "-T", server, "psql", "-U", "postgres", "-Atc",
+                                "SELECT datname FROM pg_database WHERE datallowconn "
+                                "AND has_database_privilege('public', oid, 'CONNECT')", capture=True)
+        require(public_access == "", f"Unexpected PUBLIC database access on {server}: {public_access}")
     require(ids[0] != ids[1], "Expected independent PostgreSQL clusters")
     passed("Independent PostgreSQL clusters and Redis ready")
 
@@ -223,24 +220,12 @@ def prepare_tenants(compose: Compose, root: Path) -> None:
     passed("Restricted tenant databases registered alongside the central control")
 
 
-def check_tenant_worker(compose: Compose) -> None:
-    worker = ["exec", "-T", "app", "php", "plugins/islamdev/core/tests/Support/tenant-worker.php"]
-
-    def attempt(phase: str, *values: str) -> None:
-        output = compose(*worker, phase, capture=True)
-        expected = "\n".join(f"[PASS] Same worker {phase}: {value}" for value in values)
-        require(output == expected, f"Worker verification failed during {phase}")
-        print(output, flush=True)
-
-    attempt("first", "A Atlas")
-    compose("stop", "postgres-secondary")
-    attempt("outage", "unavailable", "A Atlas")
-    compose("up", "-d", "--wait", "--wait-timeout", "120", "postgres-secondary")
-    attempt("retry", "B Atlas")
-    passed("One worker read A, failed B without fallback, reread A and retried B")
+def check_worker_result(output: Optional[str], phase: str, *values: str) -> None:
+    expected = "\n".join(f"[PASS] Same worker {phase}: {value}" for value in values)
+    require(output == expected, f"Worker verification failed during {phase}")
 
 
-def run_suite(compose: Compose, root: Path) -> None:
+def prepare_suite(compose: Compose, root: Path) -> None:
     start_databases(compose, root)
     check_core_boot(compose)
 
@@ -259,10 +244,34 @@ def run_suite(compose: Compose, root: Path) -> None:
     compose(*start_services)
     compose(*check, "recovery")
     prepare_tenants(compose, root)
-    check_tenant_worker(compose)
 
-    print("[RUN] Focused tenant connection checks", flush=True)
-    compose(*run, "vendor/bin/pest", "--testsuite=Core", "--filter=TenantConnectionsTest",
+
+def check_tenant_worker(compose: Compose) -> None:
+    worker = ["exec", "-T", "app", "php", "plugins/islamdev/core/tests/Support/tenant-worker.php"]
+    first = compose(*worker, "first", capture=True)
+    check_worker_result(first, "first", "A Atlas")
+    print(first, flush=True)
+    compose("stop", "postgres-secondary")
+    outage = compose(*worker, "outage", capture=True)
+    check_worker_result(outage, "outage", "unavailable", "A Atlas")
+    print(outage, flush=True)
+    compose("up", "-d", "--wait", "--wait-timeout", "120", "postgres-secondary")
+    retry = compose(*worker, "retry", capture=True)
+    check_worker_result(retry, "retry", "B Atlas")
+    print(retry, flush=True)
+    passed("One worker read A, failed B without fallback, reread A and retried B")
+
+
+def run_suite(compose: Compose, operators: Mapping[str, str]) -> None:
+    run = ["run", "--rm", "-T", "--no-deps", "tests"]
+    print("[RUN] Isolated tenant provisioning checks", flush=True)
+    result = compose(*run, "env", "SESSION_DRIVER=array", "php", "-d", "zend.exception_ignore_args=1",
+                     "plugins/islamdev/core/tests/Support/provisioning-check.php",
+                     stdin=json.dumps(operators), capture=True)
+    require(result == "Provisioning checks passed", "Provisioning verification did not finish")
+    passed("Both placements, pgvector, restricted access, collisions and cleanup")
+    print("[RUN] Focused tenant rules, registration, connection and provisioning checks", flush=True)
+    compose(*run, "vendor/bin/pest", "--testsuite=Core", "--filter=TenantRulesTest|TenantRegistryTest|TenantConnectionsTest|TenantProvisionerTest",
             "--compact", "--fail-on-empty-test-suite", "--fail-on-skipped", "--fail-on-warning")
     print("[RUN] Serial Pest suite", flush=True)
     compose(*run)
@@ -287,9 +296,17 @@ def main(root: Path) -> None:
         return None
 
     prepare_source(root)
-    validate_project(compose, project, root, env)
+    config = compose("--profile", "suite", "config", "--format", "json", capture=True)
+    if config is None:
+        raise RuntimeError("Missing Compose configuration")
+    validate_project(json.loads(config), project, root, env)
+    existing = subprocess.check_output(["docker", "volume", "ls", "-q", "--filter", f"name=^{project}_"])
+    require(not existing, "Refusing existing project storage")
+    passed("Compose configuration verified and unsafe targets rejected")
     try:
-        run_suite(compose, root)
+        prepare_suite(compose, root)
+        check_tenant_worker(compose)
+        run_suite(compose, {"primary": env["TEST_ADMIN"], "secondary": env["SECONDARY_ADMIN"]})
     finally:
         compose("down", "--volumes")
         passed("Disposable services, network and volumes removed")

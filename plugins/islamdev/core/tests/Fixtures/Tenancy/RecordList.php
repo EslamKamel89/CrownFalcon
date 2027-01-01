@@ -27,10 +27,7 @@ final readonly class RecordList
      */
     public function page(Connection $db, string $search, int $filter, string $sort, int $page): array
     {
-        if (! in_array($sort, ['title', 'amount'], true) || $page < 1 || $page > 100
-            || $filter < 0 || mb_strlen($search) > 60) {
-            throw new BadRequestHttpException;
-        }
+        self::validateOptions($search, $filter, $sort, $page);
         $query = $this->records->rows($db);
         if ($search !== '') {
             $query->where('title', 'ilike', '%'.$search.'%');
@@ -41,5 +38,22 @@ final readonly class RecordList
 
         return $query->orderBy($sort)->orderBy('id')->forPage($page, 2)->get()
             ->map($this->records->map(...))->all();
+    }
+
+    /**
+     * @param  string  $search  Untrusted title fragment.
+     * @param  int  $filter  Region key or zero.
+     * @param  string  $sort  Requested column.
+     * @param  int  $page  Requested page.
+     * @return void Accept only bounded searches and known sort keys.
+     *
+     * @throws BadRequestHttpException For unsupported options.
+     */
+    private static function validateOptions(string $search, int $filter, string $sort, int $page): void
+    {
+        if (! in_array($sort, ['title', 'amount'], true) || $page < 1 || $page > 100
+            || $filter < 0 || mb_strlen($search) > 60) {
+            throw new BadRequestHttpException;
+        }
     }
 }

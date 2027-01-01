@@ -6,7 +6,7 @@ These decisions govern CrownFalcon from the Phase 3 rewrite onward. The [Simplif
 
 **Business logic must not depend on global state.** Resolve trusted inputs at the HTTP, CLI, job or framework boundary. Pass only what the operation needs, such as the verified actor identity, scope and connection. Inject stable collaborators explicitly. Never discover the current user, tenant, permissions or database through a global helper, mutable singleton, static property, container lookup or process default. Keep unavoidable framework state at the boundary, restore it on every exit and test reuse after success and failure.
 
-Use [Decision 02](#02--aureus-erp-as-a-business-and-plugin-reference) to decide what to learn from Aureus and [Decision 03](#03--feature-ownership-data-access-and-ui) to decide how CrownFalcon implements it.
+Use [Decision 02](#02--aureus-erp-as-a-business-and-plugin-reference) to decide what to learn from Aureus and [Decision 03](#03--feature-ownership-data-access-and-ui) for the feature boundary. Apply [Decision 04](#04--functional-core-imperative-shell-and-call-depth) to the execution path inside that boundary.
 
 ## 01 — Development hierarchy and discussion ownership
 
@@ -173,7 +173,7 @@ Apply the simplicity and explicit state requirements above and the [design rules
 - Keep the default database central. Resolve identity from a trusted input and placement centrally. Pass verified scope and a restricted connection explicitly. Never use fallback servers, global tenant switches or mutable tenant singletons.
 - Recheck actor scope before using local IDs. Enforce authorization on every protected operation, including direct Livewire calls. Preserve administrator invariants and show what remains unchanged on denial.
 - Make queries, transaction ownership, rollback, audit effects and cleanup visible. Release owned resources on success and failure.
-- Keep framework adapters small. Apply Decision 03 to feature boundaries, repositories, typed data and Livewire. Follow installed framework versions and applicable Boost guidance. Obtain approval before changing dependencies.
+- Keep framework adapters small. Apply Decision 03 to feature boundaries, repositories, typed data and Livewire. Apply Decision 04 to coordinators, pure rules and call depth. Follow installed framework versions and applicable Boost guidance. Obtain approval before changing dependencies.
 
 ### 8. Teach through the reading guide
 
@@ -452,7 +452,7 @@ Before implementing any business plugin inspired by Aureus ERP:
 7. Inspect its permissions and authorization behavior.
 8. Study its tests and failure handling.
 9. Identify dependencies on other Aureus plugins.
-10. Design the CrownFalcon feature flow and verification cases using Decision 03.
+10. Design the CrownFalcon feature flow and verification cases using Decisions 03 and 04.
 
 Preserve useful business terminology, workflows, relationships, and structural conventions wherever practical.
 
@@ -487,3 +487,22 @@ A developer should be able to study an Aureus plugin, explain its business behav
 **Transition and evidence.** The developer authorized removal of Filament after Step 07, superseding the earlier requirement to keep the shell through the trial. There are no admin routes. Step 21 adds the login pages. Flux remains a proposed dependency. Use [Step 08](implementation.md#step-08--open-and-release-explicit-tenant-connections) to evaluate a representative Livewire screen with the same isolation requirements, including the effort needed for filtering, pagination, validation, related records and authorization. Verify that selected components are free, check version and license compatibility and measure the work needed for missing controls. Obtain approval before adding or removing packages. Keep protected access closed until Step 22.
 
 Step 08 must prove the explicit connection, repository and DTO path, including failure and cleanup. Record missing capabilities, the amount of custom UI work and any proposed exception for review. Do not build a generic CRUD framework to recover lost automation. Earlier requirements to prove Filament and Eloquent as the default business stack are superseded. Any retained adapter must still pass its applicable isolation checks.
+
+## 04 — Functional core, imperative shell and call depth
+
+**Approved by the developer.** Apply this decision from Phase 3 onward, including the review of Steps 01–09. Keep Decision 03’s feature ownership, explicit repositories and isolation requirements.
+
+**Functional core.** Express business rules as deterministic functions of named inputs. A rule returns a value or rejects invalid inputs. The same facts must give the same answer in a unit test without booting Laravel. Pass time, generated values and verified facts when a decision needs them. Keep database access, DNS, encryption services, randomness, sessions, logging and mutable state outside the rule. A pure method can live beside its caller or on a value object. Extract a separate class only for a clear responsibility.
+
+**Imperative shell.** The entry point verifies the request and supplies the actor, scope and dependencies. One coordinator shows the steps in execution order. It obtains facts through explicit reads, calls the rules, acts on the result and owns effects, transactions, rollback and release. Keep mutable permission checks inside the appropriate transaction and reject a scope mismatch before protected reads. Keep the owning connection visible. An HTTP action or job only translates input and output unless it actually coordinates the operation.
+
+**Count from the coordinator.** The coordinator is level 1. Count each nested CrownFalcon method, function, nontrivial constructor and callback, including a transaction body. Count helpers across files and plugins. A nested coordinator continues the same count. Returning to the coordinator ends that branch. Ten sequential calls can all be level 2. Exclude PHP and vendor internals, passive DTO construction and thin entry-point translation. Count our code invoked by the framework. If an adapter starts making business decisions or sequencing effects, start counting there.
+
+| Deepest application level on a path | Review rule |
+| --- | --- |
+| 1–3 | Default. Prefer a direct sequence with a named rule or query. |
+| 4 | Allowed when useful. Identify the responsibility it isolates in review, such as a reusable permission decision inside a transaction. |
+| 5 | Exception only. Obtain explicit developer approval and document the specific path and justification under [architecture rule 10](../../Simplified%20Architecture%20Rules.md#10-justify-complexity-before-implementation) before implementing it. |
+| Above 5 | Redesign the path. Do not reset the count at a wrapper or conceal work behind an event. |
+
+**Review.** Trace the deepest branches on success and denial or failure, including cleanup. Test pure decisions with values and test effects against the real isolated boundary. Call depth is separate from control-flow nesting, size and parameter limits. Preserve checks and resource ownership even when a shorter path looks possible.

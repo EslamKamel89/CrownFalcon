@@ -17,6 +17,7 @@ services:
             POSTGRES_PASSWORD: "${PRIMARY_POSTGRES_PASSWORD:?Set PRIMARY_POSTGRES_PASSWORD in .env}"
         volumes:
             - postgres_primary_data:/var/lib/postgresql
+            - ./docker/postgres/05-restrict-default-databases.sql:/docker-entrypoint-initdb.d/05-restrict-default-databases.sql:ro
 
     postgres-secondary:
         <<: *tenant-postgres
@@ -24,6 +25,7 @@ services:
             POSTGRES_PASSWORD: "${SECONDARY_POSTGRES_PASSWORD:?Set SECONDARY_POSTGRES_PASSWORD in .env}"
         volumes:
             - postgres_secondary_data:/var/lib/postgresql
+            - ./docker/postgres/05-restrict-default-databases.sql:/docker-entrypoint-initdb.d/05-restrict-default-databases.sql:ro
 
 volumes:
     postgres_primary_data:

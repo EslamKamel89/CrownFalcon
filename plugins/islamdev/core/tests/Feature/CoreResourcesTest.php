@@ -23,7 +23,29 @@ test('Core declares its platform resources once and resolves them from the packa
     expect($commands['core:migrate-central'])->toBeInstanceOf(MigrateCentral::class);
     expect($viewPaths['core'])->toBe([dirname(__DIR__, 2).'/resources/views']);
     expect(realpath($translations['core']))->toBe(dirname(__DIR__, 2).'/resources/lang');
-    $this->get('/')->assertOk()->assertViewIs('core::welcome');
+});
+
+test('the public landing page uses the configured application name', function (): void {
+    config(['app.name' => 'Atlas & Co']);
+
+    $this->get(route('platform.home'))
+        ->assertOk()
+        ->assertViewIs('core::landing.screens.index')
+        ->assertSeeLivewire('core::landing.livewire.faq')
+        ->assertSeeLivewire('core::landing.livewire.workspace')
+        ->assertSeeLivewire('core::landing.livewire.setup')
+        ->assertSeeText(['Starter', 'Business', 'Professional', 'Enterprise', 'Workspace details'])
+        ->assertSeeText('Three months free on every plan.')
+        ->assertSeeText('How do I get started?')
+        ->assertSeeText('Northwind Studio')
+        ->assertSeeText('Ship order')
+        ->assertSeeText(['CRM', 'Manufacturing', 'Accounts', 'Accounting', 'Timesheets', 'Blogs', 'Plugin Manager'])
+        ->assertDontSeeText('In development')
+        ->assertDontSeeText('Registration is still closed')
+        ->assertSee('<title>Atlas &amp; Co — Business Operating System</title>', false)
+        ->assertSeeText('Atlas & Co');
+
+    $this->assertNoDatabaseConnections();
 });
 
 test('central setup rejects the path option before opening a database', function (array $paths): void {

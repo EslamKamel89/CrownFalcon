@@ -7,7 +7,7 @@ namespace IslamDev\Core\Tenancy;
 use Illuminate\Database\PostgresConnection;
 use RuntimeException;
 
-/** Verified placement paired with its live handle, valid only inside TenantConnections::run(). */
+/** Verified placement paired with its live handle, valid for one operation. */
 final readonly class TenantDatabase
 {
     /**
@@ -28,14 +28,14 @@ final readonly class TenantDatabase
      * Reject ambiguous IPv4 resolution and direct connections to any other destination.
      *
      * @param  PostgresConnection  $connection  Newly opened connection owned by the caller.
-     * @param  string  $id  Canonical registered UUID.
+     * @param  TenantNames  $names  Expected database and role for this UUID.
      * @param  string  $serverId  Registry placement.
      * @param  array{host:string, port:int}  $endpoint  Configured direct PostgreSQL endpoint.
      * @return self Verified scope for one operation.
      *
      * @throws RuntimeException When the session cannot prove its identity.
      */
-    public static function verify(PostgresConnection $connection, string $id, string $serverId, array $endpoint): self
+    public static function verify(PostgresConnection $connection, TenantNames $names, string $serverId, array $endpoint): self
     {
         /** @var ?\stdClass $session */
         $session = $connection->selectOne(<<<'SQL'
@@ -48,15 +48,15 @@ final readonly class TenantDatabase
                 AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_database
                     WHERE datname = current_database() AND datdba = login_role.oid)
             SQL);
-        $suffix = str_replace('-', '', $id);
+        $addresses = gethostbynamel($endpoint['host']);
         if (
-            $session === null || gethostbynamel($endpoint['host']) !== [$session->address]
-            || $session->port !== $endpoint['port'] || $session->database !== 'cf_t_'.$suffix
-            || $session->login !== 'cf_u_'.$suffix || $session->effective !== $session->login
+            $session === null || ! TenantServers::matchesEndpoint($endpoint, $addresses, $session->address, $session->port)
+            || $session->database !== $names->database || $session->login !== $names->role
+            || $session->effective !== $session->login
         ) {
             throw new RuntimeException('Tenant session mismatch.');
         }
 
-        return new self($id, $serverId, $connection);
+        return new self($names->id, $serverId, $connection);
     }
 }

@@ -2,7 +2,7 @@
 
 ## Status and purpose
 
-**Phase 3 · Approved roadmap · Steps 01–08 complete (Step 04 merged into Step 03).** The first pending step is [Step 09](#step-09--provision-restricted-database-resources). Use the [rewrite checkout](README.md#before-step-01). Transferred documents provide no evidence of implementation or passing checks.
+**Phase 3 · Approved roadmap · Steps 01–09 complete (Step 04 merged into Step 03).** The first pending step is [Step 10](#step-10--serialize-registration-and-retries), starting with the [local Livewire browser trial](#local-livewire-browser-trial). Use the [rewrite checkout](README.md#before-step-01). Transferred documents provide no evidence of implementation or passing checks.
 
 [Decisions](decisions.md) · [Phase index and design rules](README.md) · [Roadmap](../../CrownFalcon%20Development%20Roadmap.md) · [Business requirements](../../Business%20Operating%20System%20Spec.md) · [Workflow](../../my%20ai%20assisted%20workflow.md)
 
@@ -36,12 +36,12 @@ Apply the [approved decisions](decisions.md) over older instructions. Apply [Dec
 | 06 | [Establish explicit Core resources and migration ownership](#step-06--establish-explicit-core-resources-and-migration-ownership) | Complete | [Evidence](#step-06-completion-record) |
 | 07 | [Define the central tenant registry](#step-07--define-the-central-tenant-registry) | Complete | [Evidence](#step-07-completion-record) |
 | 08 | [Open and release explicit tenant connections](#step-08--open-and-release-explicit-tenant-connections) and verify the repository, DTO and Livewire paths | Complete | [Evidence](#step-08-completion-record) |
-| 09 | [Provision restricted database resources](#step-09--provision-restricted-database-resources) | Not started | Pending |
-| 10 | [Serialize registration and retries](#step-10--serialize-registration-and-retries) | Not started | Pending |
+| 09 | [Provision restricted database resources](#step-09--provision-restricted-database-resources) | Complete | [Evidence](#step-09-completion-record) |
+| 10 | [Try server-side Livewire locally](#local-livewire-browser-trial), then [serialize registration and retries](#step-10--serialize-registration-and-retries) | Not started | Pending |
 | 11 | [Create the tenant users table and run single-tenant migrations](#step-11--create-the-tenant-users-table-and-run-single-tenant-migrations) | Not started | Pending |
 | 12 | [Route verified hosts](#step-12--route-verified-hosts) | Not started | Pending |
 | 13 | [Bind requests to explicit storage](#step-13--bind-requests-to-explicit-storage) | Not started | Pending |
-| 14 | [Separate session ownership](#step-14--separate-session-ownership) | Not started | Pending |
+| 14 | [Separate session ownership](#step-14--separate-session-ownership) and test local tenant updates | Not started | Pending |
 | 15 | [Establish local users and controlled initial accounts](#step-15--establish-local-users-and-controlled-initial-accounts) | Not started | Pending |
 | 16 | [Authenticate explicit local identities](#step-16--authenticate-explicit-local-identities) | Not started | Pending |
 | 17 | [Store scoped roles, permissions and the Core catalogue](#step-17--store-scoped-roles-permissions-and-the-core-catalogue) | Not started | Pending |
@@ -255,7 +255,7 @@ The configured default stays central for the lifetime of every process. Only the
 
 2026-12-30 — The central tenant registry is complete. Core registers a tenant UUID and normalized DNS label in one central transaction. The server ID is explicit and immutable. One encrypted value holds the restricted login pair. Operator logins remain separate. The fresh baseline replaces the old registry migrations and omits the retired permission tables.
 
-- **Registration and denial.** `TenantRegistryTest` recovered the restricted credentials with the disposable application key and checked the safe receipt. A second tenant claiming the same label failed without leaving a partial row. The original assignment survived conflicting registrations and direct SQL attempts. The tests also rejected wrong connection ownership, invalid endpoints and invalid credentials. Check `TenantServers::endpoint` for placement failures and `TenantRegistry::normalizeLabel` and the domain constraint together when changing the label rules.
+- **Registration and denial.** `TenantRegistryTest` recovered the restricted credentials with the disposable application key and checked the safe receipt. A second tenant claiming the same label failed without leaving a partial row. The original assignment survived conflicting registrations and direct SQL attempts. The tests also rejected wrong connection ownership, invalid endpoints and invalid credentials. Check `TenantServers::endpoint` for placement failures and `TenantNames::normalizeLabel` and the domain constraint together when changing the label rules.
 - **Migrations and diagrams.** In a guarded project, `core:migrate-central` applied five migrations. Rolling back the last two removed domains, tenants and the placement function. Reapplying restored the same PostgreSQL schema. A subsequent run found no pending work. Both DBML files parsed. [Central](../../erd/central.dbml) matched 11 tables and 62 columns, including indexes, checks, cascade actions and the documented placement trigger. [Tenant](../../erd/tenant.dbml) has no tables yet.
 - **Verification.** The focused registry, Core resource and bootstrap tests passed 53 tests with 204 assertions. `python3 tests/Support/check-infrastructure.py` passed 94 tests with 357 assertions and no skips or warnings. PostgreSQL and pgvector isolation, Nginx, Redis workers, secondary outage, persistence through recreation and teardown passed.
 - **Boundary.** The development override adds two PostgreSQL services alongside central. Registration does not provision a role or database, open a tenant connection or admit a user. Step 08 owns connection isolation and the disposable Livewire trial. Section 3.4 remained open after Step 07.
@@ -303,7 +303,7 @@ The developer authorized early removal of Filament, its login provider, assets, 
 
 **Reference decisions.** [Aureus configuration](https://github.com/aureuserp/aureuserp/blob/7625e8c4954b396a6f44305e4a487b85044882fb/config/database.php) and the [plugin guide](https://github.com/aureuserp/dev-docs/blob/6a174ce69c8062394425dc661ccec63f10312844/src/master/architecture/plugins.md) show framework connections and separate Security and Table View plugins. Those sources contain no equivalent for verified per-operation tenant connections. **Adapt** the feature boundary and the [sales schema’s](https://github.com/aureuserp/aureuserp/blob/7625e8c4954b396a6f44305e4a487b85044882fb/plugins/webkul/sales/database/migrations/2025_02_05_053212_create_sales_orders_table.php) local relations, dates and exact decimals. **Simplify** the example to an order and one region. **Exclude** [order confirmation](https://github.com/aureuserp/aureuserp/blob/7625e8c4954b396a6f44305e4a487b85044882fb/plugins/webkul/sales/src/Services/OrderWorkflow.php), procurement, invoice state changes, settings and events. **Replace** implicit model access with explicit Query Builder operations. The [MIT reference application](https://github.com/aureuserp/aureuserp/blob/7625e8c4954b396a6f44305e4a487b85044882fb/composer.json) targets Laravel 13 and Filament 5. No upstream code or dependency was imported.
 
-**Connection boundary.** [TenantConnections](../../../plugins/islamdev/core/src/Tenancy/TenantConnections.php) reads the central registration, checks the sealed pair and opens one unregistered connection. [TenantDatabase](../../../plugins/islamdev/core/src/Tenancy/TenantDatabase.php) checks the actual server address, port, database, login, effective role and restrictions before dispatch. This trial requires one directly reachable IPv4 address per endpoint and a non-owner role without memberships. Ambiguous addresses, proxies with different ports and privileged roles fail closed. Keep handles, builders and raw PDO objects inside the callback. A returned open transaction is an error. Disconnect runs on success and failure. The central default never changes.
+**Connection boundary.** [TenantConnections](../../../plugins/islamdev/core/src/Tenancy/TenantConnections.php) reads the central registration, checks the sealed pair and opens one unregistered connection. [TenantDatabase](../../../plugins/islamdev/core/src/Tenancy/TenantDatabase.php) checks the actual server address, port, database, login, effective role and restrictions before dispatch. This trial requires one directly reachable IPv4 address per endpoint and a non-owner role without memberships. Ambiguous addresses, proxies with different ports and privileged roles fail closed. Keep handles, builders and raw PDO objects inside the owning scope. The worker uses `run()`, which rejects a returned open transaction. The Decision 04 screen trial uses `open()` and disconnects in each action’s `finally` block. Disconnect runs on success and failure. The central default never changes.
 
 **Observed behavior.** The [guarded runner](../../../tests/commands.md) used PHP 8.4.25, Laravel 13.30.1, Livewire 4.4.3, Tailwind 4.3.3 and Pest 5.1.3. Central and A used distinct databases and roles on `postgres`. B used `postgres-secondary`. Signed requests used an array session and fresh fixture request guard. Observed SQL and final rows showed that actor 7 changed order 42 and its region only in A. B’s actor 7 could read but could not edit. Replaying A on B or central failed before protected reads. Revoking A’s edit grant between requests blocked a direct save. Failure after both writes rolled back the pair. Detached values required no further SQL. A query builder retained from A failed to reconnect while B was active. B still read its own record and the default stayed central. The same Redis worker read A, failed on B during an actual outage, reread A and succeeded on a fresh B attempt after recovery.
 
@@ -329,7 +329,52 @@ Prepare physical resources before the full migration runner exists. Keep incompl
 
 **Required coverage.** Prove resource placement and denial of cross-database and administrative access. Inject failures after each creation boundary, verify redaction and ensure pre-existing databases and logins survive.
 
+#### Decision 04 review of Steps 01–09
+
+[Decision 04](decisions.md#04--functional-core-imperative-shell-and-call-depth) applies to this batch. The Step 08 completion record above describes the initial verification. Steps 01–08 retain their completion records. The [Step 09 completion record](#step-09-completion-record) covers the combined verification.
+
+| Steps | Execution and review |
+| --- | --- |
+| 01–02 | The map check validates a relative path before consulting the filesystem. The host middleware receives configuration explicitly, rejects a foreign host before protected paths and passes only permitted requests downstream. |
+| 03 including 04 | The disposable runner reads Compose once, supplies its model to the guards and verifies worker output independently of stopping and restarting the secondary server. The fourth level keeps the command runner shared by startup and cached boot checks. |
+| 05–06 | [CoreBindings](../../../plugins/islamdev/core/src/Providers/CoreBindings.php) reads endpoint configuration in a single binding used by registration, connection and provisioning. The existing pure migration paths and direct central command already separate selection from execution. No schema or migration identity changes. |
+| 07 | [TenantNames](../../../plugins/islamdev/core/src/Tenancy/TenantNames.php) owns the canonical UUID, role, database, label and matching credential rules. Registration normalizes its input, encrypts the pair and inserts both rows in one central transaction. Duplicate labels roll back both inserts. |
+| 08 | The screen supplies the verified scope and actor directly to the record coordinator. It releases that scope in a `finally` block on every exit. The signed-request tests retain the observed handles and check for a disconnected session and zero open transactions. A save follows `save → transaction callback → authorize → requireAccess`. Level 4 isolates the pure membership and edit rule. The equivalent lock path reuses the joined row selection. A rejected grant reads no record. The worker path `run → open → verify → matchesEndpoint` shares one direct-server rule with provisioning. |
+| 09 | Provisioning validates names and pairs the operator with exactly one endpoint before opening a session. `provision → connect → matchesEndpoint` verifies the destination. `provision → initialize → execute` installs the local resources. `provision → cleanup → execute` removes only confirmed creations. Each path stays at three levels. |
+
+**Reference review.** Reuse the [Step 08 evidence](#step-08-completion-record) for the pinned Aureus application, schema, plugin guide, versions and license. **Adapt** its feature ownership. **Replace** the workflow’s implicit service lookups with explicit inputs and deterministic rules. **Exclude** procurement, invoice changes and settings from the isolation trial. The reviewed sources provide no equivalent for CrownFalcon’s two-server provisioning or a call-depth policy. Both are local decisions.
+
+#### Step 09 completion record
+
+2027-01-01 — Step 09 is complete. The developer confirmed the independent debugging walkthrough. Section 3.5 continues with [Step 10](#step-10--serialize-registration-and-retries).
+
+**Debugging.** In `TenantProvisioner::provision`, compare the expected names with the local role and database immediately after each create statement. On a database collision the database variable stays null, so cleanup removes only the newly created role. Change naming rules in `TenantNames` and placement checks in `TenantServers`. Run `python3 tests/Support/check-infrastructure.py` to verify the pure decisions and the resulting PostgreSQL permissions and cleanup.
+
+**Verification.** The [guarded runner](../../../tests/commands.md) provisioned both servers and checked real vector queries, local DDL, denied administrative commands and rejected connections to the maintenance, central and other tenant databases. Nine injected failures, including one immediately after enabling login, preserved both servers’ database and role inventories and left the attempted UUID absent from the central registry. A separate cleanup interruption verified the operator warning, disabled login and manual recovery. Invalid operator credentials, public access and collisions were rejected. The asset build and worker outage and recovery checks passed. The focused Pest run passed 68 tests with 283 assertions. The full serial run passed 148 tests with 871 assertions, no skips or warnings. The runner removed the disposable services, network and volumes.
+
+**Scope.** [TenantProvisioner](../../../plugins/islamdev/core/src/Tenancy/TenantProvisioner.php) takes a canonical UUID, label, explicit server ID and operator logins keyed by server. Only the selected operator opens administrative sessions. This requires PHP 8.4 with [pg_change_password](https://www.php.net/manual/en/function.pg-change-password.php), a direct IPv4 endpoint, a maintenance database named `postgres` and the vector extension available on the server. The operator needs permission to manage roles, create databases and install vector. The operation rejects clusters where the new role can already connect to another database. Operators must restrict [public database access](https://www.postgresql.org/docs/18/ddl-priv.html) on the cluster first.
+
+**Ownership.** Create a non-login role and a database with [connections disabled](https://www.postgresql.org/docs/18/sql-createdatabase.html). Revoke public access before opening the database. Install vector and grant the role local schema creation for migrations. Enable login last. The [receipt](../../../plugins/islamdev/core/src/Tenancy/ProvisionedTenant.php) holds the restricted password in a non-serializable value. Step 10 owns registration, serialization of concurrent requests and retries. Provisioning adds no tables, routes or ERD changes. The public landing page previews setup in the browser. It does not invoke provisioning.
+
+**Fresh servers.** [PostgreSQL initialization](../../../docker/postgres/README.md) revokes public access to the default databases before platform setup. The guarded runner checked both fresh clusters. Existing volumes do not rerun initialization. Provisioning rejects unsafe access without altering existing databases.
+
+**Recovery.** Record each owned name only after PostgreSQL acknowledges creation. On failure, release the new database session, drop only the database created here, then drop only the role created here. A collision grants no ownership. If cleanup fails, inspect the assigned server for the UUID-derived names before retrying. A process crash or lost acknowledgement can leave resources requiring operator inspection. No automatic takeover or forced disconnect occurs.
+
+**Reference decision.** Reuse Step 08’s review of the [Aureus database configuration](https://github.com/aureuserp/aureuserp/blob/7625e8c4954b396a6f44305e4a487b85044882fb/config/database.php) and [plugin guide](https://github.com/aureuserp/dev-docs/blob/6a174ce69c8062394425dc661ccec63f10312844/src/master/architecture/plugins.md). Neither describes an equivalent two-server provisioning workflow or cleanup contract. **Adapt** feature ownership to mandatory Core. **Exclude** plugin installation and business migrations. Use direct PostgreSQL administrative calls for cluster operations and retain Step 08 for runtime access.
+
 ### Step 10 — Serialize registration and retries
+
+#### Local Livewire browser trial
+
+**Do this first.** Move the first server-side Livewire interaction forward from Step 22. Make it usable in the development browser before starting registration work. Start with a server-side filter on the landing FAQ. Keep individual answers usable without JavaScript. Use the same path to try new UI with sample data during later steps.
+
+**Boundary.** Enable this only in local development and guarded tests on the verified platform host. Allow only explicitly selected public components and actions with no privileged effects. Keep normal session, CSRF and signed snapshot checks. Reject an entire request before running any action if it contains an unapproved component or action. Keep tenant updates, login, provisioning, protected data and writes closed. Outside the trial environments retain the existing update denial.
+
+**Browser check.** Filter the FAQ, inspect a successful update request and confirm the server returns only matching questions. Clear the filter to restore all questions. Verify an empty result and a second interaction without reloading.
+
+**Required coverage.** Exercise real signed updates through Nginx with cached and uncached routes. Verify wrong hosts, invalid CSRF tokens, altered snapshots, direct calls to unapproved actions, mixed batches and disabled environments fail without effects. Keep the Step 08 fixtures out of development routes. Recheck the trial when host routing changes in Step 12.
+
+#### Registration and retries
 
 **Work.** Coordinate provisioning by normalized label before registry creation. Bind retries to the original tenant and server. Persist the reservation and setup progress centrally. A registry row and valid credentials alone never establish readiness. Distinguish recoverable progress from conflicts and keep incomplete tenants inaccessible. Expose a thin local/testing-only Artisan caller.
 
@@ -359,7 +404,7 @@ Resolve identity once at the trusted boundary. Application methods receive the v
 
 ### Step 12 — Route verified hosts
 
-**Work.** Validate platform, wildcard subdomains, reserved names and proxy assumptions. Resolve tenant hosts centrally, reject unknown or incomplete registrations and keep shared assets reachable. Replace the platform-only host filter with explicit host routing. Require Step 11 setup completion for tenant routes. Keep platform routes off tenant hosts and tenant routes off the platform host. Preserve the existing login submission and protected route denials through Step 21.
+**Work.** Validate platform, wildcard subdomains, reserved names and proxy assumptions. Resolve tenant hosts centrally, reject unknown or incomplete registrations and keep shared assets reachable. Replace the platform-only host filter with explicit host routing. Require Step 11 setup completion for tenant routes. Keep platform routes off tenant hosts and tenant routes off the platform host. Verify the [local Livewire trial](#local-livewire-browser-trial) still works on the platform and rejects tenant updates. Preserve the existing login submission and protected route denials through Step 21.
 
 **Immediate verification.** Check the Step 06 registrations on both host boundaries and exercise valid and invalid hosts through real Nginx with cached and uncached routes. Demonstrate rejection before opening a tenant database.
 
@@ -377,13 +422,15 @@ Resolve identity once at the trusted boundary. Application methods receive the v
 
 **Work.** Resolve the host before opening a session. Isolate Redis keys, use host-only cookies and validate session ownership on every request. Retain session rotation, expiry and CSRF protection without process-wide configuration switches. Update the guarded HTTP checks that used database sessions in Step 03 to verify the actual Redis session owner.
 
+**Local Livewire trial.** Once session isolation passes, extend the [Step 10 trial](#local-livewire-browser-trial) to explicitly selected public components on ready local tenant hosts. Bind signed state to the verified host and owning session. Recheck both before accessing tenant storage. Reject expired sessions and cross-host or cross-session replay, including a valid platform snapshot sent to a tenant. Keep protected actions closed.
+
 **Immediate verification.** Seed identical session IDs with distinct values on three hosts. Replay a cookie and a foreign owner marker. Confirm only the issuing scope can recover state.
 
 **Required coverage.** Verify absent, expired, malformed, replayed and deliberately misowned sessions. Exercise real cookie attributes, CSRF rejection and exception cleanup. Prove no platform or sibling session is overwritten.
 
 ### Developer trial — Visit separate workspaces with isolated sessions
 
-In one browser, open the platform, A and B. Check each welcome page and the host-only session cookies in the browser tools. Visit an unknown tenant and expect rejection. Return to A and confirm its session is intact.
+In one browser, open the platform, A and B. Check each welcome page and the host-only session cookies in the browser tools. Visit an unknown tenant and expect rejection. Try a server-side interaction on each local welcome page. Return to A and confirm its session is intact.
 
 **Boundary.** Welcome pages expose no credentials or database details. Account access is still closed.
 
@@ -468,7 +515,7 @@ Use the [shared Core layout](../../Business%20Operating%20System%20Spec.md#44-us
 | Platform administration | Platform host | `/admin` | `/admin/login` | `web` |
 | Tenant workspace | Verified tenant host | `/workspace` | `/workspace/login` | `tenant` |
 
-Keep Step 14 session ownership and the Step 16 identity boundary. Serve the login pages and shared assets. Deny credential submission, protected pages and interactive updates until Step 22. Keep route registration stable across hosts and cached boots.
+Keep Step 14 session ownership and the Step 16 identity boundary. Serve the login pages and shared assets. Keep credential submission, protected pages and login component updates closed until Step 22. Retain only the local public interactions from Steps 10 and 14. Keep route registration stable across hosts and cached boots.
 
 **Transition.** Register the two login routes explicitly. Update host restrictions and tests together to allow only the intended login views. Keep submission and protected access blocked. Obtain approval before adding packages, including Flux.
 
@@ -478,7 +525,7 @@ Keep Step 14 session ownership and the Step 16 identity boundary. Serve the logi
 
 ### Step 22 — Secure Livewire updates and enable protected access
 
-**Work.** Enable login, logout and protected dashboards together with their safeguards. Resolve the host, owning session and guard on each request. Bind signed component state to its original scope. For a protected action, establish the local actor, verify Step 18 admission and recheck the action grant before accessing protected data. Pass the verified identity and connection to the feature. Reject missing, mismatched or stale state. Guest login must work without a pre-existing authenticated actor. Keep shared scripts available.
+**Work.** Replace the temporary local update allowance with the verified update policy in all environments. Retest public interactions and remove trial-only screens. Enable login, logout and protected dashboards together with their safeguards. Resolve the host, owning session and guard on each request. Bind signed component state to its original scope. For a protected action, establish the local actor, verify Step 18 admission and recheck the action grant before accessing protected data. Pass the verified identity and connection to the feature. Reject missing, mismatched or stale state. Guest login must work without a pre-existing authenticated actor. Keep shared scripts available.
 
 **Immediate verification.** Sign in to each area with a bootstrapped account, check independent logout, reject invalid credentials and confirm immediate denial after revocation. Submit valid login updates, then replay signed state on another host and alter the target identifier. Verify rejection before mutation.
 

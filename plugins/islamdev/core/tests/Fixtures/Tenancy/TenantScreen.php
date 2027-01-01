@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Trial;
 
-use Closure;
 use DateTimeImmutable;
 use DomainException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use IslamDev\Core\Tenancy\TenantConnections;
-use IslamDev\Core\Tenancy\TenantDatabase;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -83,7 +81,14 @@ final class TenantScreen extends Component
     public function select(int $id): void
     {
         $this->resetValidation();
-        $record = $this->run(fn (RecordOperations $records) => $records->read($id));
+        $scope = $this->tenants->open($this->actor->tenantId);
+        try {
+            $records = new RecordOperations($scope, $this->actor, new RecordRepository);
+            $record = $records->read($id);
+        } finally {
+            $scope->connection->disconnect();
+        }
+
         $this->target = $record->id;
         $this->title = $record->title;
         $this->amount = $record->amount;
@@ -102,10 +107,14 @@ final class TenantScreen extends Component
         ]);
         $record = new TrialRecord($this->target, $this->title, $this->amount,
             $this->due ? new DateTimeImmutable($this->due) : null, $this->choice);
+        $scope = $this->tenants->open($this->actor->tenantId);
         try {
-            $this->run(fn (RecordOperations $records) => $records->save($record));
+            $records = new RecordOperations($scope, $this->actor, new RecordRepository);
+            $records->save($record);
         } catch (DomainException $error) {
             $this->addError('choice', $error->getMessage());
+        } finally {
+            $scope->connection->disconnect();
         }
     }
 
@@ -123,25 +132,14 @@ final class TenantScreen extends Component
     /** @return View Server-rendered local results without storing rows in component state. */
     public function render(): View
     {
-        $values = $this->run(fn (RecordOperations $records) => $records->listing(
-            $this->search, $this->filter, $this->sort, $this->page
-        ));
+        $scope = $this->tenants->open($this->actor->tenantId);
+        try {
+            $records = new RecordOperations($scope, $this->actor, new RecordRepository);
+            $values = $records->listing($this->search, $this->filter, $this->sort, $this->page);
+        } finally {
+            $scope->connection->disconnect();
+        }
 
         return view()->file(__DIR__.'/tenant-screen.blade.php', $values);
-    }
-
-    /**
-     * @template T
-     *
-     * @param  Closure(RecordOperations): T  $action  One read or write with a verified actor.
-     * @return T Materialized result after cleanup.
-     */
-    private function run(Closure $action): mixed
-    {
-        return $this->tenants->run($this->actor->tenantId, function (TenantDatabase $scope) use ($action): mixed {
-            $operations = new RecordOperations($scope, $this->actor, new RecordRepository);
-
-            return $action($operations);
-        });
     }
 }

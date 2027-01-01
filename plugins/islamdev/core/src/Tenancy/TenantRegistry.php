@@ -46,49 +46,27 @@ final class TenantRegistry
     public function register(string $id, string $label, string $serverId, #[SensitiveParameter] string $password): array
     {
         $this->servers->endpoint($serverId);
-        $id = strtolower(trim($id));
-        $label = self::normalizeLabel($label);
-        if (! preg_match('/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/D', $id) || trim($password) === '') {
+        $names = new TenantNames(strtolower(trim($id)));
+        $label = TenantNames::normalizeLabel($label);
+        if (trim($password) === '' || str_contains($password, "\0")) {
             throw new RuntimeException('Invalid tenant registration.');
         }
 
-        $suffix = str_replace('-', '', $id);
         try {
-            $sealed = $this->encrypter->encryptString(json_encode(['cf_u_'.$suffix, $password], JSON_THROW_ON_ERROR));
-            $this->central->transaction(function () use ($id, $label, $serverId, $suffix, $sealed): void {
+            $sealed = $this->encrypter->encryptString(json_encode([$names->role, $password], JSON_THROW_ON_ERROR));
+            $this->central->transaction(function () use ($names, $label, $serverId, $sealed): void {
                 $this->central->table('tenants')->insert([
-                    'id' => $id,
+                    'id' => $names->id,
                     'server_id' => $serverId,
-                    'tenancy_db_name' => 'cf_t_'.$suffix,
+                    'tenancy_db_name' => $names->database,
                     'runtime_credentials' => $sealed,
                 ]);
-                $this->central->table('domains')->insert(['tenant_id' => $id, 'domain' => $label]);
+                $this->central->table('domains')->insert(['tenant_id' => $names->id, 'domain' => $label]);
             });
         } catch (Throwable) {
             throw new RuntimeException('Tenant registration failed.');
         }
 
-        return ['id' => $id, 'domain' => $label, 'server_id' => $serverId];
-    }
-
-    /**
-     * Normalize one DNS label and reject invalid or reserved platform names.
-     *
-     * @param  string  $label  Candidate DNS label.
-     * @return string Lowercase ASCII label without surrounding whitespace.
-     *
-     * @throws RuntimeException For invalid or reserved labels.
-     */
-    public static function normalizeLabel(string $label): string
-    {
-        $label = strtolower(trim($label));
-        if (
-            ! preg_match('/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/D', $label)
-            || in_array($label, ['www', 'admin', 'api', 'mail', 'assets', 'vite'], true)
-        ) {
-            throw new RuntimeException('Invalid or reserved tenant label.');
-        }
-
-        return $label;
+        return ['id' => $names->id, 'domain' => $label, 'server_id' => $serverId];
     }
 }

@@ -54,16 +54,16 @@
     "summary": "Picker label and invocation prompt for Walk Unstaged."
   },
   ".ai/guidelines/project-documentation.md": {
-    "summary": "Shared Boost source for CrownFalcon agent rules, decision precedence and development boundaries."
+    "summary": "Shared CrownFalcon guidance for explicit feature operations, functional core, call depth, tenant isolation, verification and review."
   },
   ".env.example": {
     "summary": "Example development settings with central database defaults, explicit tenant server endpoints and blank tenant server passwords."
   },
   "AGENTS.md": {
-    "summary": "Agent instructions for project decisions, explicit operations, Aureus research, checkpoints, verification and map maintenance."
+    "summary": "Agent instructions for the functional core, explicit coordinators, call depth, Aureus research, checkpoints, verification and map maintenance."
   },
   "CLAUDE.md": {
-    "summary": "Claude guidance mirroring CrownFalcon project rules and applicable Laravel Boost conventions."
+    "summary": "Claude guidance mirroring CrownFalcon decisions including functional core and call depth, with applicable Laravel Boost conventions."
   },
   "README.md": {
     "summary": "Laravel starter project overview."
@@ -122,7 +122,7 @@
     "summary": "Development Compose helper for the central and two tenant servers, setup, Laravel, assets, isolated tests, troubleshooting and Git."
   },
   "composer.json": {
-    "summary": "PHP dependencies, Core and factory autoloading, legacy user alias, debug helpers and lifecycle scripts."
+    "summary": "PHP dependencies including free Flux UI, Core and factory autoloading, legacy user alias, debug helpers and lifecycle scripts."
   },
   "composer.lock": {
     "summary": "Locked PHP package versions."
@@ -307,13 +307,13 @@
     ]
   },
   "docker-compose.dev.yaml": {
-    "summary": "Development override adding private primary and secondary PostgreSQL servers with separate persistent volumes."
+    "summary": "Development tenant servers with separate volumes and shared default database restrictions."
   },
   "docker-compose.testing.yaml": {
-    "summary": "Guarded test services with explicit primary and secondary tenant endpoints, Nginx, PHP, Redis and two workers."
+    "summary": "Guarded test services with restricted default databases on both PostgreSQL endpoints, Nginx, PHP, Redis and two workers."
   },
   "docker-compose.yaml": {
-    "summary": "Development PHP, PostgreSQL with pgvector and Nginx services."
+    "summary": "Development PHP, central PostgreSQL with restricted default databases and pgvector, and Nginx."
   },
   "docker/nginx/default.conf": {
     "summary": "HTTP virtual hosts, static files and PHP request forwarding."
@@ -327,11 +327,14 @@
   "docker/php/test-entrypoint.sh": {
     "summary": "Guard PHP test processes before Laravel boot and isolate Pest sessions."
   },
+  "docker/postgres/05-restrict-default-databases.sql": {
+    "summary": "Revoke PUBLIC CONNECT on postgres and template1 during fresh cluster initialization."
+  },
   "docker/postgres/10-create-platform.sh": {
     "summary": "Initializes platform PostgreSQL role and database."
   },
   "docker/postgres/README.md": {
-    "summary": "PostgreSQL initialization guidance."
+    "summary": "Fresh cluster access restrictions, platform setup order and existing volume limitations."
   },
   "docs/Business Feature Skill Proposal.md": {
     "summary": "Future $create-business-feature proposal covering five YAML types, rule ownership, plugin-local specs/, shared .stub files, previews, $finish-batch synchronization and portability."
@@ -340,10 +343,10 @@
     "summary": "BOS requirements, plugin ownership, administrative and public UI, trial and paid onboarding, provisioning and provider-independent billing."
   },
   "docs/CURRENT_FEATURE.md": {
-    "summary": "Read first for active feature, next prerequisite, pending step and binding decisions."
+    "summary": "Phase 3 pointer with Step 09 complete and Step 10 starting with the local Livewire trial."
   },
   "docs/CrownFalcon Development Roadmap.md": {
-    "summary": "Approved phase order, Step 08 isolation trial, Livewire login transition, module lifecycle and trial-to-paid customer onboarding."
+    "summary": "Approved phase order, Step 08 isolation trial, local Livewire trials and login transition, module lifecycle and trial-to-paid customer onboarding."
   },
   "docs/CrownFalcon Launch Pricing.md": {
     "summary": "Approved founding subscription prices and trial terms, proposed package limits and trial experience, and first-year revenue examples."
@@ -352,7 +355,7 @@
     "summary": "Nine workflow skills, blocking decisions, ERD synchronization, implementation approval, verification and handoffs."
   },
   "docs/Simplified Architecture Rules.md": {
-    "summary": "Mandatory rules for plugin and feature boundaries, typed DTOs, explicit Query Builder repositories, UI, tenant isolation, migrations, ERDs, PHPDoc, complexity and acceptance."
+    "summary": "Mandatory rules for functional core, imperative shell, explicit provider bindings, application call depth, feature and data ownership, explicit queries, feature views, UI, isolation, PHPDoc and review."
   },
   "docs/erd/central.dbml": {
     "summary": "Central PostgreSQL schema with the UUID tenant registry, domain ownership, Laravel accounts and framework tables."
@@ -376,13 +379,13 @@
     "summary": "Historical Core steps, verification through Step 58 and outstanding requirements mapped into Phase 3."
   },
   "docs/features/step-3-simplified-architecture-and-core-reconstruction/README.md": {
-    "summary": "Phase 3 handoff, feature and database ownership, Livewire transition, section ranges, trial links and scope exclusions."
+    "summary": "Phase 3 status through Step 09, architecture decisions, section ranges, developer trials and handoff to Step 10."
   },
   "docs/features/step-3-simplified-architecture-and-core-reconstruction/decisions.md": {
-    "summary": "Binding decisions on implementation review, blocking questions, Aureus research, feature ownership, explicit data access and administrative UI."
+    "summary": "Decisions 01–04 on development and review, Aureus research, feature ownership, data access, UI, functional core, imperative shell and call depth."
   },
   "docs/features/step-3-simplified-architecture-and-core-reconstruction/implementation.md": {
-    "summary": "Phase 3 delivery order, 47 steps and 21 trials, Step 08 connection and isolation evidence, Steps 21–22 Livewire transition, access checks and supported Core upgrades."
+    "summary": "Phase 3 plan with 47 steps, 21 trials, completion through Step 09, verified provisioning and failure recovery, and the Step 10 local Livewire trial."
   },
   "docs/features/tenant-infrastructure/README.md": {
     "summary": "Legacy tenant infrastructure overview."
@@ -391,7 +394,7 @@
     "summary": "Legacy tenant infrastructure implementation and verification plan."
   },
   "docs/my ai assisted workflow.md": {
-    "summary": "Scope, blocking questions, developer trials, checkpoint approval, testing, independent review, ERD verification and map maintenance."
+    "summary": "Scope, blocking questions, checkpoint approval, testing, independent review, depth checks, ERD verification and map maintenance."
   },
   "package-lock.json": {
     "summary": "Locked frontend package versions."
@@ -402,8 +405,33 @@
   "phpunit.xml": {
     "summary": "Guard test startup and discover feature and unit tests within Core."
   },
+  "plugins/islamdev/core/src/Providers/CoreBindings.php": {
+    "summary": "Bind platform host middleware, tenant servers, provisioning, registration and tenant connections explicitly.",
+    "namespace": "IslamDev\\Core\\Providers",
+    "classes": [
+      {
+        "name": "CoreBindings",
+        "kind": "class",
+        "final": true,
+        "methods": [
+          {
+            "name": "register",
+            "visibility": "public",
+            "static": true,
+            "parameters": [
+              {
+                "name": "application",
+                "type": "Application"
+              }
+            ],
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
   "plugins/islamdev/core/src/CoreServiceProvider.php": {
-    "summary": "Register Core resources and central migrations. Bind registry and connection operations to the central database, configured endpoints and string encrypter.",
+    "summary": "Register Core resources, plugin-wide Blade and Livewire components, central migrations and service bindings through CoreBindings.",
     "namespace": "IslamDev\\Core",
     "classes": [
       {
@@ -450,7 +478,7 @@
     "summary": "Laravel HTTP entry point."
   },
   "resources/css/app.css": {
-    "summary": "Tailwind application stylesheet including Core views."
+    "summary": "Tailwind application stylesheet with the orange and slate Flux theme and Core views."
   },
   "resources/js/app.js": {
     "summary": "Application JavaScript entry point."
@@ -458,17 +486,38 @@
   "resources/views/layouts/app.blade.php": {
     "summary": "Shared application layout with Vite and Livewire assets."
   },
-  "plugins/islamdev/core/resources/views/welcome.blade.php": {
-    "summary": "Platform welcome page with fallback styles."
+  "plugins/islamdev/core/resources/views/landing/components/apps.blade.php": {
+    "summary": "Browse and select 30 apps by department for the sample workspace."
+  },
+  "plugins/islamdev/core/resources/views/landing/components/brand.blade.php": {
+    "summary": "Reusable home link with the configured app name."
+  },
+  "plugins/islamdev/core/resources/views/landing/components/feature.blade.php": {
+    "summary": "Reusable platform feature with an icon and description."
+  },
+  "plugins/islamdev/core/resources/views/landing/components/illustration.blade.php": {
+    "summary": "Decorative illustration of connected workspace modules."
+  },
+  "plugins/islamdev/core/resources/views/landing/livewire/⚡faq.blade.php": {
+    "summary": "Single-file Livewire FAQ with browser-side expand and collapse controls."
+  },
+  "plugins/islamdev/core/resources/views/landing/livewire/⚡setup.blade.php": {
+    "summary": "Browser-only landing page preview linking app selection, launch pricing and workspace onboarding."
+  },
+  "plugins/islamdev/core/resources/views/landing/livewire/⚡workspace.blade.php": {
+    "summary": "Browser-only sample workspace for shipping a sample order, editing a blog post, previewing the site and exploring team roles."
+  },
+  "plugins/islamdev/core/resources/views/landing/screens/index.blade.php": {
+    "summary": "Public product landing page with app selection, pricing, onboarding, a workspace demo and frequently asked questions."
   },
   "routes/console.php": {
     "summary": "Registers the inspire Artisan command."
   },
   "plugins/islamdev/core/routes/platform.php": {
-    "summary": "Serves the platform welcome page on the configured domain."
+    "summary": "Serves the platform landing page on the configured domain."
   },
   "plugins/islamdev/core/tests/Feature/CoreServiceProviderTest.php": {
-    "summary": "Verify a single Core declaration, runtime registration, source path and database-free boot."
+    "summary": "Verify a single Core declaration, all five explicit Core service bindings, source path and database-free boot."
   },
   "plugins/islamdev/core/tests/Feature/ExampleTest.php": {
     "summary": "Checks that GET / returns HTTP 200.",
@@ -495,7 +544,7 @@
     "summary": "Bind Core feature tests to the shared Laravel test case."
   },
   "tests/Support/check-infrastructure.py": {
-    "summary": "Guard the disposable stack, prepare restricted tenant fixtures, verify one-worker outage recovery, run serial tests and clean up.",
+    "summary": "Guard the Compose model, disposable storage and PUBLIC database access, run worker recovery, provisioning, focused rules and serial checks.",
     "classes": [
       {
         "name": "Compose",
@@ -909,7 +958,7 @@
     ]
   },
   "tests/Support/test.Dockerfile": {
-    "summary": "Install locked test dependencies and export compiled assets into the disposable copy."
+    "summary": "Install locked test dependencies, supply Flux to Tailwind and export compiled assets into the disposable copy."
   },
   "tests/TestCase.php": {
     "summary": "Share Laravel feature test helpers across the host and Core.",
@@ -931,7 +980,7 @@
     ]
   },
   "plugins/islamdev/core/tests/Unit/CodebaseMapTest.php": {
-    "summary": "Check map integrity and PHP coverage in app, tests and mandatory Core, excluding docs paths."
+    "summary": "Validate safe paths before filesystem checks and verify map metadata, unique keys and PHP coverage."
   },
   "plugins/islamdev/core/tests/Unit/CommandLinksTest.php": {
     "summary": "Check links within and between the two command guides."
@@ -964,7 +1013,7 @@
     "summary": "Reject unsafe Pest and PHPUnit targets including incorrect tenant endpoints before Laravel boot."
   },
   "tests/commands.md": {
-    "summary": "Run the disposable suite and interpret tenant worker, signed HTTP and infrastructure checks."
+    "summary": "Run guarded infrastructure checks, nine provisioning interruptions, manual cleanup recovery, focused tenant tests and the serial suite."
   },
   "vite.config.js": {
     "summary": "Vite build inputs, Laravel integration, fonts and Tailwind."
@@ -1017,19 +1066,30 @@
     ]
   },
   "plugins/islamdev/core/tests/Feature/CoreResourcesTest.php": {
-    "summary": "Check Core resources, central migrations, absence of retired permission tables, path rejection and tenant sentinel isolation."
+    "summary": "Check Core resources, landing page branding, catalog, pricing, setup, demo and FAQ rendering, central migrations, absence of retired permission tables, path rejection and tenant sentinel isolation."
   },
   "plugins/islamdev/core/tests/Fixtures/2099_01_01_000000_create_core_tenant_sentinel.php.stub": {
     "summary": "Disposable tenant-only migration used to detect central leakage."
   },
   "plugins/islamdev/core/src/Http/Middleware/EnsurePlatformHost.php": {
-    "summary": "Reject foreign hosts, protected panel paths and Livewire updates during reconstruction.",
+    "summary": "Check the configured platform host before rejecting protected panel requests and Livewire updates.",
     "namespace": "IslamDev\\Core\\Http\\Middleware",
     "classes": [
       {
         "name": "EnsurePlatformHost",
         "kind": "class",
+        "final": true,
         "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "config",
+                "type": "Repository"
+              }
+            ]
+          },
           {
             "name": "handle",
             "visibility": "public",
@@ -1163,10 +1223,10 @@
     "summary": "Explicit PostgreSQL endpoints keyed by stable server IDs without provisioning secrets."
   },
   "plugins/islamdev/core/tests/Feature/Tenancy/TenantRegistryTest.php": {
-    "summary": "Verify central-only registration, placement and endpoint validation, credential protection, rollback, UUID and domain constraints."
+    "summary": "Verify explicit placement, encryption, operator isolation, invalid credentials, rollback, UUID and domain constraints."
   },
   "plugins/islamdev/core/src/Tenancy/TenantRegistry.php": {
-    "summary": "Register a normalized tenant and domain atomically with encrypted runtime credentials.",
+    "summary": "Apply shared tenant naming rules and atomically register placement, domain and encrypted runtime credentials.",
     "namespace": "IslamDev\\Core\\Tenancy",
     "classes": [
       {
@@ -1214,25 +1274,13 @@
               }
             ],
             "returns": "array"
-          },
-          {
-            "name": "normalizeLabel",
-            "visibility": "public",
-            "static": true,
-            "parameters": [
-              {
-                "name": "label",
-                "type": "string"
-              }
-            ],
-            "returns": "string"
           }
         ]
       }
     ]
   },
   "plugins/islamdev/core/src/Tenancy/TenantServers.php": {
-    "summary": "Validate explicit tenant server endpoints and isolate operator logins from runtime configuration.",
+    "summary": "Validate placement, match direct PostgreSQL endpoints and select one protected provisioning login.",
     "namespace": "IslamDev\\Core\\Tenancy",
     "classes": [
       {
@@ -1262,7 +1310,7 @@
             "returns": "array"
           },
           {
-            "name": "provisioningLogin",
+            "name": "provisioningTarget",
             "visibility": "public",
             "parameters": [
               {
@@ -1274,7 +1322,31 @@
                 "type": "array"
               }
             ],
-            "returns": "SensitiveParameterValue"
+            "returns": "ProvisioningTarget"
+          },
+          {
+            "name": "matchesEndpoint",
+            "visibility": "public",
+            "static": true,
+            "parameters": [
+              {
+                "name": "endpoint",
+                "type": "array"
+              },
+              {
+                "name": "addresses",
+                "type": "array|false"
+              },
+              {
+                "name": "address",
+                "type": "string"
+              },
+              {
+                "name": "port",
+                "type": "int"
+              }
+            ],
+            "returns": "bool"
           }
         ]
       }
@@ -1284,7 +1356,7 @@
     "summary": "Editor view preferences for the central DBML diagram. The schema and relationship notes live in central.dbml."
   },
   "plugins/islamdev/core/src/Tenancy/TenantConnections.php": {
-    "summary": "Open one restricted tenant connection from the central registry and disconnect it after the operation or failure.",
+    "summary": "Open a verified restricted tenant scope for explicit release or run a callback with guaranteed disconnection.",
     "namespace": "IslamDev\\Core\\Tenancy",
     "classes": [
       {
@@ -1327,7 +1399,7 @@
           },
           {
             "name": "open",
-            "visibility": "private",
+            "visibility": "public",
             "parameters": [
               {
                 "name": "tenantId",
@@ -1341,12 +1413,16 @@
             "visibility": "private",
             "parameters": [
               {
-                "name": "row",
-                "type": "stdClass"
+                "name": "names",
+                "type": "TenantNames"
               },
               {
                 "name": "endpoint",
                 "type": "array"
+              },
+              {
+                "name": "password",
+                "type": "string"
               }
             ],
             "returns": "PostgresConnection"
@@ -1356,7 +1432,7 @@
     ]
   },
   "plugins/islamdev/core/src/Tenancy/TenantDatabase.php": {
-    "summary": "Verify the actual PostgreSQL session against tenant placement and pair the scoped handle with the UUID.",
+    "summary": "Verify session ownership, restricted privileges, physical names and endpoint before handing out a tenant connection.",
     "namespace": "IslamDev\\Core\\Tenancy",
     "classes": [
       {
@@ -1392,8 +1468,8 @@
                 "type": "PostgresConnection"
               },
               {
-                "name": "id",
-                "type": "string"
+                "name": "names",
+                "type": "TenantNames"
               },
               {
                 "name": "serverId",
@@ -1417,10 +1493,10 @@
     "summary": "Exercise detached values, local associations, authorization, transaction rollback and query ownership."
   },
   "plugins/islamdev/core/tests/Feature/Tenancy/TenantScreenTest.php": {
-    "summary": "Exercise signed Livewire edits and denials across fixture sessions, hosts and grants."
+    "summary": "Verify signed edits, denials, query targets and released handles across Livewire fixture requests."
   },
   "plugins/islamdev/core/tests/Fixtures/Tenancy/RecordList.php": {
-    "summary": "Bound and order the disposable tenant record listing.",
+    "summary": "Validate listing options and load a bounded ordered page of local fixture records.",
     "namespace": "Tests\\Trial",
     "classes": [
       {
@@ -1464,13 +1540,37 @@
               }
             ],
             "returns": "array"
+          },
+          {
+            "name": "validateOptions",
+            "visibility": "private",
+            "static": true,
+            "parameters": [
+              {
+                "name": "search",
+                "type": "string"
+              },
+              {
+                "name": "filter",
+                "type": "int"
+              },
+              {
+                "name": "sort",
+                "type": "string"
+              },
+              {
+                "name": "page",
+                "type": "int"
+              }
+            ],
+            "returns": "void"
           }
         ]
       }
     ]
   },
   "plugins/islamdev/core/tests/Fixtures/Tenancy/RecordOperations.php": {
-    "summary": "Authorize fixture reads and own transactional writes on verified tenant storage.",
+    "summary": "Coordinate local membership checks, association validation, locks and transactional writes.",
     "namespace": "Tests\\Trial",
     "classes": [
       {
@@ -1572,7 +1672,7 @@
     ]
   },
   "plugins/islamdev/core/tests/Fixtures/Tenancy/RecordRepository.php": {
-    "summary": "Query fixture records, map typed results and persist local associations.",
+    "summary": "Query and lock fixture records, map typed results and persist verified local associations.",
     "namespace": "Tests\\Trial",
     "classes": [
       {
@@ -1656,7 +1756,7 @@
     ]
   },
   "plugins/islamdev/core/tests/Fixtures/Tenancy/TenantScreen.php": {
-    "summary": "Serve a test-only Livewire list and editor with signed scope and target checks.",
+    "summary": "Run signed test-only Livewire actions with explicit tenant acquisition, calls and guaranteed release.",
     "namespace": "Tests\\Trial",
     "classes": [
       {
@@ -1783,24 +1883,13 @@
             "name": "render",
             "visibility": "public",
             "returns": "View"
-          },
-          {
-            "name": "run",
-            "visibility": "private",
-            "parameters": [
-              {
-                "name": "action",
-                "type": "Closure"
-              }
-            ],
-            "returns": "mixed"
           }
         ]
       }
     ]
   },
   "plugins/islamdev/core/tests/Fixtures/Tenancy/TrialAccess.php": {
-    "summary": "Resolve the test-only host, request guard and session binding.",
+    "summary": "Resolve a fixture request guard and enforce tenant, membership and grant rules from supplied facts.",
     "namespace": "Tests\\Trial",
     "classes": [
       {
@@ -1825,6 +1914,37 @@
                 "type": "string"
               }
             ]
+          },
+          {
+            "name": "requireTenant",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "tenantId",
+                "type": "string"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "requireAccess",
+            "visibility": "public",
+            "static": true,
+            "parameters": [
+              {
+                "name": "member",
+                "type": "bool"
+              },
+              {
+                "name": "edit",
+                "type": "bool"
+              },
+              {
+                "name": "editor",
+                "type": "bool"
+              }
+            ],
+            "returns": "void"
           },
           {
             "name": "resolve",
@@ -1892,5 +2012,312 @@
   },
   "plugins/islamdev/core/tests/Support/tenant-worker.php": {
     "summary": "Register disposable tenants and verify isolated reads, failure and retry on the same Redis worker."
+  },
+  "plugins/islamdev/core/src/Tenancy/ProvisionedTenant.php": {
+    "summary": "Carry the normalized label, UUID, placement and protected runtime password to the registration caller.",
+    "namespace": "IslamDev\\Core\\Tenancy",
+    "classes": [
+      {
+        "name": "ProvisionedTenant",
+        "kind": "class",
+        "final": true,
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "id",
+                "type": "string"
+              },
+              {
+                "name": "label",
+                "type": "string"
+              },
+              {
+                "name": "serverId",
+                "type": "string"
+              },
+              {
+                "name": "password",
+                "type": "SensitiveParameterValue"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Tenancy/TenantProvisioner.php": {
+    "summary": "Coordinate explicit PostgreSQL setup, restricted login activation, session release and cleanup of confirmed creations.",
+    "namespace": "IslamDev\\Core\\Tenancy",
+    "classes": [
+      {
+        "name": "TenantProvisioner",
+        "kind": "class",
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "servers",
+                "type": "TenantServers"
+              }
+            ]
+          },
+          {
+            "name": "provision",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "id",
+                "type": "string"
+              },
+              {
+                "name": "label",
+                "type": "string"
+              },
+              {
+                "name": "serverId",
+                "type": "string"
+              },
+              {
+                "name": "provisioningLogins",
+                "type": "array"
+              }
+            ],
+            "returns": "ProvisionedTenant"
+          },
+          {
+            "name": "connect",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "target",
+                "type": "ProvisioningTarget"
+              },
+              {
+                "name": "database",
+                "type": "string"
+              }
+            ],
+            "returns": "Connection"
+          },
+          {
+            "name": "denySharedAccess",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "admin",
+                "type": "Connection"
+              },
+              {
+                "name": "role",
+                "type": "string"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "initialize",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "tenant",
+                "type": "Connection"
+              },
+              {
+                "name": "role",
+                "type": "string"
+              },
+              {
+                "name": "tenantPassword",
+                "type": "SensitiveParameterValue"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "execute",
+            "visibility": "protected",
+            "parameters": [
+              {
+                "name": "connection",
+                "type": "Connection"
+              },
+              {
+                "name": "sql",
+                "type": "string"
+              }
+            ],
+            "returns": "void"
+          },
+          {
+            "name": "cleanup",
+            "visibility": "private",
+            "parameters": [
+              {
+                "name": "admin",
+                "type": "Connection"
+              },
+              {
+                "name": "database",
+                "type": "?string"
+              },
+              {
+                "name": "role",
+                "type": "?string"
+              }
+            ],
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/tests/Feature/Tenancy/TenantProvisionerTest.php": {
+    "summary": "Reject noncanonical identifiers, unsafe labels and invalid operator inputs before connecting."
+  },
+  "plugins/islamdev/core/tests/Support/provisioning-check.php": {
+    "summary": "Exercise both servers, restricted access, nine interruptions through login activation, central and secondary isolation, cleanup failure, redaction and manual recovery.",
+    "classes": [
+      {
+        "name": "InterruptedProvisioner",
+        "kind": "class",
+        "final": true,
+        "extends": "TenantProvisioner",
+        "properties": [
+          {
+            "name": "interrupted",
+            "visibility": "public",
+            "type": "bool"
+          }
+        ],
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "servers",
+                "type": "TenantServers"
+              },
+              {
+                "name": "stop",
+                "type": "string"
+              },
+              {
+                "name": "cleanupStop",
+                "type": "?string"
+              }
+            ]
+          },
+          {
+            "name": "execute",
+            "visibility": "protected",
+            "parameters": [
+              {
+                "name": "connection",
+                "type": "Connection"
+              },
+              {
+                "name": "sql",
+                "type": "string"
+              }
+            ],
+            "returns": "void"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Tenancy/TenantNames.php": {
+    "summary": "Validate tenant UUIDs, derive physical names, normalize labels and check decrypted login pairs without I/O.",
+    "namespace": "IslamDev\\Core\\Tenancy",
+    "classes": [
+      {
+        "name": "TenantNames",
+        "kind": "class",
+        "final": true,
+        "properties": [
+          {
+            "name": "role",
+            "visibility": "public",
+            "type": "string"
+          },
+          {
+            "name": "database",
+            "visibility": "public",
+            "type": "string"
+          }
+        ],
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "id",
+                "type": "string"
+              }
+            ]
+          },
+          {
+            "name": "normalizeLabel",
+            "visibility": "public",
+            "static": true,
+            "parameters": [
+              {
+                "name": "label",
+                "type": "string"
+              }
+            ],
+            "returns": "string"
+          },
+          {
+            "name": "runtimePassword",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "plaintext",
+                "type": "string"
+              }
+            ],
+            "returns": "string"
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/src/Tenancy/ProvisioningTarget.php": {
+    "summary": "Pair a verified PostgreSQL endpoint with its protected operator login for one attempt.",
+    "namespace": "IslamDev\\Core\\Tenancy",
+    "classes": [
+      {
+        "name": "ProvisioningTarget",
+        "kind": "class",
+        "final": true,
+        "methods": [
+          {
+            "name": "__construct",
+            "visibility": "public",
+            "parameters": [
+              {
+                "name": "endpoint",
+                "type": "array"
+              },
+              {
+                "name": "login",
+                "type": "SensitiveParameterValue"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "plugins/islamdev/core/tests/Unit/TenantRulesTest.php": {
+    "summary": "Exercise pure tenant naming, credential, placement and local grant decisions without Laravel or a database."
   }
 }

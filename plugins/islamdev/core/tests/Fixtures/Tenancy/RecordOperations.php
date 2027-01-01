@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Trial;
 
+use DomainException;
 use Illuminate\Database\Connection;
 use IslamDev\Core\Tenancy\TenantDatabase;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -27,12 +28,11 @@ final readonly class RecordOperations
      */
     private function authorize(bool $edit): Connection
     {
+        $this->actor->requireTenant($this->scope->id);
         $db = $this->scope->connection;
-        if ($this->scope->id !== $this->actor->tenantId
-            || ! $db->table('trial_actors')->where('id', $this->actor->actorId)->exists()
-            || ($edit && ! $db->table('trial_editors')->where('actor_id', $this->actor->actorId)->exists())) {
-            throw new AccessDeniedHttpException;
-        }
+        $member = $db->table('trial_actors')->where('id', $this->actor->actorId)->exists();
+        $editor = $member && $edit && $db->table('trial_editors')->where('actor_id', $this->actor->actorId)->exists();
+        TrialAccess::requireAccess($member, $edit, $editor);
 
         return $db;
     }
@@ -46,7 +46,8 @@ final readonly class RecordOperations
      */
     public function read(int $id): TrialRecord
     {
-        $row = $this->records->rows($this->authorize(false))->where('id', $id)->first();
+        $db = $this->authorize(false);
+        $row = $this->records->rows($db)->where('id', $id)->first();
         if ($row === null) {
             throw new NotFoundHttpException;
         }
@@ -80,6 +81,8 @@ final readonly class RecordOperations
      * @return void Commits the pair or rolls back both writes on failure.
      *
      * @throws AccessDeniedHttpException For a denied change.
+     * @throws NotFoundHttpException For a missing edit target.
+     * @throws DomainException For an unavailable local association.
      */
     public function save(TrialRecord $record, bool $create = false): void
     {
@@ -87,6 +90,9 @@ final readonly class RecordOperations
             $db = $this->authorize(true);
             if (! $create) {
                 $this->records->lock($db, $record->id);
+            }
+            if (! $db->table('trial_choices')->where('id', $record->choiceId)->exists()) {
+                throw new DomainException('Choose an available region.');
             }
             $this->records->write($db, $record, $create);
         });
@@ -97,6 +103,7 @@ final readonly class RecordOperations
      * @return void Removes the locked pair in one transaction.
      *
      * @throws AccessDeniedHttpException For a denied deletion.
+     * @throws NotFoundHttpException For a missing target.
      */
     public function delete(int $id): void
     {

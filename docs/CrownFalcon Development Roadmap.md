@@ -20,7 +20,7 @@ Apply [Decision 02](features/step-3-simplified-architecture-and-core-reconstruct
 | --- | --- | --- |
 | 1 | [Tenant infrastructure](features/step-1-tenant-infrastructure/README.md) | Completed, historical |
 | 2 | [Core foundation and access management](features/step-2-core-foundation-and-access-management/README.md) | Archived after Step 58, partial |
-| 3 | [Simplified architecture and Core reconstruction](features/step-3-simplified-architecture-and-core-reconstruction/README.md) | Steps 01–08 complete (Step 04 merged into Step 03), Step 09 next |
+| 3 | [Simplified architecture and Core reconstruction](features/step-3-simplified-architecture-and-core-reconstruction/README.md) | Steps 01–09 complete (Step 04 merged into Step 03), Step 10 next, starting with the local Livewire trial |
 | 4 | Tenant module management | Planned |
 | 5 | Automated tenant provisioning | Planned |
 | 6 | Plans and subscriptions | Planned |
@@ -55,7 +55,7 @@ The [detailed plan](features/step-3-simplified-architecture-and-core-reconstruct
 | Milestone | Sections | Steps | What the developer can try |
 | --- | --- | --- | --- |
 | Run the application | 3.1–3.3 | 01–06 | Check the platform boundary, exercise the two disposable PostgreSQL servers and Redis workers in Step 03, then inspect mandatory Core registration in Steps 05–06. |
-| Create and visit tenants | 3.4–3.6 | 07–14 | Trace an isolated edit and a rejected replay in Step 08. Provision on either server, migrate one tenant, check status and retry. Visit public welcome pages and compare host-only sessions. |
+| Create and visit tenants | 3.4–3.6 | 07–14 | Trace an isolated edit and a rejected replay in Step 08. Try server-side Livewire on the local platform first in Step 10. Provision on either server, migrate one tenant, check status and retry. Compare host-only sessions and try local tenant updates in Step 14. |
 | Sign in and use both areas | 3.7–3.10 | 15–24 | Try authentication from the terminal in Step 16. Migrate local permissions and bootstrap administrators. Inspect the closed Livewire login pages in Step 21, then sign in and revoke access in Step 22. Save a language preference in Step 24. |
 | Complete infrastructure | 3.11–3.12 | 25–29 | Recover an interrupted bulk upgrade, roll back one disposable migration, isolate cache, locks and files, retry tenant jobs while the separate platform worker continues and verify scheduled overlap protection. |
 | Accept reconstruction | 3.13 | 30 | Rehearse upgrades and outages, compare performance and independently diagnose a failure. Block new capabilities until acceptance. |

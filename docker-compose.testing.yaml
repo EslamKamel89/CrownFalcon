@@ -63,6 +63,7 @@ services:
       PLATFORM_DB_PASSWORD: ${TEST_PASSWORD:?}
     volumes:
       - database:/var/lib/postgresql
+      - ./docker/postgres/05-restrict-default-databases.sql:/docker-entrypoint-initdb.d/05-restrict-default-databases.sql:ro
       - ./docker/postgres/10-create-platform.sh:/docker-entrypoint-initdb.d/10-create-platform.sh:ro
   postgres-secondary:
     <<: *postgres
@@ -73,6 +74,7 @@ services:
       PLATFORM_DB_PASSWORD: ${SECONDARY_PASSWORD:?}
     volumes:
       - secondary:/var/lib/postgresql
+      - ./docker/postgres/05-restrict-default-databases.sql:/docker-entrypoint-initdb.d/05-restrict-default-databases.sql:ro
       - ./docker/postgres/10-create-platform.sh:/docker-entrypoint-initdb.d/10-create-platform.sh:ro
   redis:
     image: redis:7-alpine

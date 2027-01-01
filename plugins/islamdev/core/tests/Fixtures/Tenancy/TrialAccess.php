@@ -24,6 +24,34 @@ final readonly class TrialAccess
     public function __construct(public string $tenantId, public int $actorId, public string $binding) {}
 
     /**
+     * @param  string  $tenantId  Verified storage owner.
+     * @return void Rejects the wrong tenant before even looking up the local actor.
+     *
+     * @throws AccessDeniedHttpException When the identities disagree.
+     */
+    public function requireTenant(string $tenantId): void
+    {
+        if ($this->tenantId !== $tenantId) {
+            throw new AccessDeniedHttpException;
+        }
+    }
+
+    /**
+     * @param  bool  $member  Actor still belongs to this tenant.
+     * @param  bool  $edit  Operation changes data.
+     * @param  bool  $editor  Actor has a current local write grant.
+     * @return void Permit members to read and only editors to change records.
+     *
+     * @throws AccessDeniedHttpException For absent membership or insufficient permission.
+     */
+    public static function requireAccess(bool $member, bool $edit, bool $editor): void
+    {
+        if (! $member || ($edit && ! $editor)) {
+            throw new AccessDeniedHttpException;
+        }
+    }
+
+    /**
      * Resolve the fixture guard anew, never reusing a previously authenticated request.
      *
      * @param  Request  $request  Current web request with a server-owned session.

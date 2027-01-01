@@ -117,18 +117,21 @@ test('an unencodable password leaves no registration or credential in the error'
 test('operator credentials remain isolated from runtime endpoints and serialization', function (): void {
     $servers = new TenantServers($this->endpoints);
     $logins = ['primary' => ['username' => 'provisioner', 'password' => 'operator-secret']];
-    $login = $servers->provisioningLogin('primary', $logins);
+    $target = $servers->provisioningTarget('primary', $logins);
+    expect($target->endpoint)->toBe($this->endpoints['primary']);
+    $login = $target->login;
     expect($login->getValue())->toBe($logins['primary']);
     expect(json_encode($login))->toBe('{}');
     expect(fn () => serialize($login))->toThrow(Exception::class);
     expect($servers->endpoint('primary'))->toBe($this->endpoints['primary']);
     expect(serialize($servers))->not->toContain('operator-secret', 'provisioner');
-    expect(fn () => $servers->provisioningLogin('secondary', $logins))->toThrow(RuntimeException::class, 'Provisioning login unavailable.');
+    expect(fn () => $servers->provisioningTarget('secondary', $logins))->toThrow(RuntimeException::class, 'Provisioning login unavailable.');
     $logins['primary']['username'] = 'cf_u_tenant';
-    expect(fn () => $servers->provisioningLogin('primary', $logins))->toThrow(RuntimeException::class, 'Provisioning login unavailable.');
+    expect(fn () => $servers->provisioningTarget('primary', $logins))->toThrow(RuntimeException::class, 'Provisioning login unavailable.');
 });
 
 test('invalid identities and blank runtime secrets cannot reserve a domain', function (): void {
+    expect(fn () => $this->registry->register($this->id, 'acme', 'primary', "prefix\0secret"))->toThrow(RuntimeException::class);
     expect(fn () => $this->registry->register('invalid', 'acme', 'primary', 'secret'))->toThrow(RuntimeException::class);
     expect(fn () => $this->registry->register($this->id, 'acme', 'primary', ' '))->toThrow(RuntimeException::class);
     expect($this->db->table('domains')->where('domain', 'acme')->exists())->toBeFalse();

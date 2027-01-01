@@ -12,7 +12,6 @@ use LogicException;
 use PDO;
 use RuntimeException;
 use SensitiveParameter;
-use stdClass;
 use Throwable;
 
 /** Own one unregistered PostgreSQL connection for the duration of a single operation. */
@@ -70,29 +69,28 @@ final readonly class TenantConnections
      * Resolve only registered, canonical keys. Discard driver errors that can contain logins.
      *
      * @param  string  $tenantId  UUID from the trusted entry point.
-     * @return TenantDatabase Verified scope whose handle run() must release.
+     * @return TenantDatabase Verified scope. The caller must disconnect it in a finally block.
      *
      * @throws RuntimeException For missing placement, credentials or failed session verification.
      */
-    private function open(string $tenantId): TenantDatabase
+    public function open(string $tenantId): TenantDatabase
     {
         $connection = null;
         try {
-            if (! preg_match('/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/D', $tenantId)) {
-                throw new RuntimeException('Invalid tenant key.');
-            }
-
-            /** @var ?stdClass $row */
+            $names = new TenantNames($tenantId);
             $row = $this->central->table('tenants')->where('id', $tenantId)
                 ->first(['id', 'server_id', 'tenancy_db_name', 'runtime_credentials']);
-            if ($row === null || $row->id !== $tenantId) {
-                throw new RuntimeException('Unknown tenant.');
+            if ($row === null || $row->id !== $tenantId || $row->tenancy_db_name !== $names->database
+                || ! is_string($row->runtime_credentials)) {
+                throw new RuntimeException('Missing registration data.');
             }
 
             $endpoint = $this->servers->endpoint($row->server_id);
-            $connection = $this->connect($row, $endpoint);
+            $plaintext = $this->encrypter->decryptString($row->runtime_credentials);
+            $password = $names->runtimePassword($plaintext);
+            $connection = $this->connect($names, $endpoint, $password);
 
-            return TenantDatabase::verify($connection, $tenantId, $row->server_id, $endpoint);
+            return TenantDatabase::verify($connection, $names, $row->server_id, $endpoint);
         } catch (Throwable) {
             $connection?->disconnect();
             throw new RuntimeException('Tenant connection unavailable.');
@@ -100,36 +98,20 @@ final readonly class TenantConnections
     }
 
     /**
-     * Check the sealed pair against the Step 07 naming contract before opening a socket.
      * Keep the password outside Laravel configuration, events and reconnect callbacks.
      *
-     * @param  stdClass  $row  Central registration selected by run().
+     * @param  TenantNames  $names  Validated local database and login.
      * @param  array{host:string, port:int}  $endpoint  Validated destination.
-     * @return PostgresConnection Unverified handle owned by run().
+     * @param  string  $password  Restricted password from the verified pair.
+     * @return PostgresConnection Unverified handle owned by open().
      *
-     * @throws Throwable For incomplete credentials, invalid ciphertext or failed login.
+     * @throws Throwable When the restricted login fails.
      */
-    private function connect(#[SensitiveParameter] stdClass $row, array $endpoint): PostgresConnection
+    private function connect(TenantNames $names, array $endpoint, #[SensitiveParameter] string $password): PostgresConnection
     {
-        $suffix = str_replace('-', '', $row->id);
-        if ($row->tenancy_db_name !== 'cf_t_'.$suffix || ! is_string($row->runtime_credentials)) {
-            throw new RuntimeException('Missing registration data.');
-        }
-
-        $plaintext = $this->encrypter->decryptString($row->runtime_credentials);
-        $pair = json_decode($plaintext, false, 3, JSON_THROW_ON_ERROR);
-        if (
-            ! is_array($pair) || count($pair) !== 2 || $pair[0] !== 'cf_u_'.$suffix
-            || ! is_string($pair[1]) || trim($pair[1]) === '' || str_contains($pair[1], "\0")
-        ) {
-            throw new RuntimeException('Invalid login pair.');
-        }
-
-        /** @var array{0:string, 1:string} $pair */
-        [$username, $password] = $pair;
-        $dsn = "pgsql:host={$endpoint['host']};port={$endpoint['port']};dbname={$row->tenancy_db_name};connect_timeout=3";
-        $pdo = new PDO($dsn, $username, $password, [PDO::ATTR_EMULATE_PREPARES => false]);
-        $connection = new PostgresConnection($pdo, $row->tenancy_db_name, config: ['name' => 'tenant', 'driver' => 'pgsql']);
+        $dsn = "pgsql:host={$endpoint['host']};port={$endpoint['port']};dbname={$names->database};connect_timeout=3";
+        $pdo = new PDO($dsn, $names->role, $password, [PDO::ATTR_EMULATE_PREPARES => false]);
+        $connection = new PostgresConnection($pdo, $names->database, config: ['name' => 'tenant', 'driver' => 'pgsql']);
         if ($this->central->getEventDispatcher() !== null) {
             $connection->setEventDispatcher($this->central->getEventDispatcher());
         }

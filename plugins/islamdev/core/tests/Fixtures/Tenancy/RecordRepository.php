@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Trial;
 
 use DateTimeImmutable;
-use DomainException;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use stdClass;
@@ -53,15 +52,9 @@ final class RecordRepository
      * @param  TrialRecord  $record  Validated local values.
      * @param  bool  $create  Insert a new pair, otherwise update the locked pair.
      * @return void Writes both rows.
-     *
-     * @throws DomainException For an unavailable local association.
      */
     public function write(Connection $db, TrialRecord $record, bool $create): void
     {
-        if (! $db->table('trial_choices')->where('id', $record->choiceId)->exists()) {
-            throw new DomainException('Choose an available region.');
-        }
-
         $values = ['title' => $record->title, 'amount' => $record->amount, 'due' => $record->due?->format('Y-m-d')];
         if ($create) {
             $db->table('trial_records')->insert(['id' => $record->id] + $values);

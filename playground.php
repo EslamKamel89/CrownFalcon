@@ -10,14 +10,18 @@ if (PHP_SAPI !== 'cli' || ! in_array(getenv('APP_ENV'), $allowedEnvironments, tr
     exit(1);
 }
 
-require __DIR__.'/vendor/autoload.php';
+require __DIR__ . '/vendor/autoload.php';
 
 /** @var Application $app */
-$app = require __DIR__.'/bootstrap/app.php';
+$app = require __DIR__ . '/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
 if (! $app->environment(...$allowedEnvironments)) {
     exit(1);
 }
+/*
+Add temporary experiments here. Run with
+cfapp php playground.php
+*/
 
-// Add temporary experiments here. Run with docker compose exec app php playground.php.
+prd('Hello World');

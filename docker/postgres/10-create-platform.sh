@@ -26,8 +26,6 @@ CREATE DATABASE :"platform_database"
     ENCODING 'UTF8';
 
 REVOKE ALL ON DATABASE :"platform_database" FROM PUBLIC;
-REVOKE CONNECT ON DATABASE postgres FROM PUBLIC;
-REVOKE CONNECT ON DATABASE template1 FROM PUBLIC;
 
 \connect :platform_database
 

@@ -8,7 +8,17 @@ Start Docker Desktop and open Bash in the project root. Paste this block once pe
 cfdev() {
     docker compose -f docker-compose.yaml -f docker-compose.dev.yaml "$@"
 }
+
+cfapp() {
+    cfdev exec app "$@"
+}
+
+cfartisan() {
+    cfapp php artisan "$@"
+}
 ```
+
+Run `cfartisan` to list Artisan commands or `cfartisan route:list` to list routes.
 
 [Daily use](#daily-use) · [First setup](#first-setup) · [Frontend](#frontend) · [Laravel](#laravel) · [Database](#database) · [Tests](#tests) · [Troubleshooting](#troubleshooting) · [Git](#git)
 
@@ -116,7 +126,7 @@ npm run build
 Run the CLI playground in the running local app container.
 
 ```bash
-cfdev exec app php playground.php
+cfapp php playground.php
 ```
 
 Add temporary PHP below the bootstrap in `playground.php`. Laravel is ready through `$app`. Use `prd($value, 'Label')` for labeled terminal output or `pr($value, 'Label')` to write the value, type and caller to `storage/logs/laravel.log` and return the value unchanged. Keep secrets out of logs and remove experiments before committing. Use the disposable project for storage and isolation checks.
@@ -124,31 +134,31 @@ Add temporary PHP below the bootstrap in `playground.php`. Laravel is ready thro
 Show the application environment.
 
 ```bash
-cfdev exec app php artisan about
+cfartisan about
 ```
 
 List application routes.
 
 ```bash
-cfdev exec app php artisan route:list --except-vendor
+cfartisan route:list --except-vendor
 ```
 
 Find panel routes.
 
 ```bash
-cfdev exec app php artisan route:list --path=admin
+cfartisan route:list --path=admin
 ```
 
 List available Artisan commands.
 
 ```bash
-cfdev exec app php artisan list
+cfartisan list
 ```
 
 Open a shell inside PHP. Type `exit` to return.
 
 ```bash
-cfdev exec app sh
+cfapp sh
 ```
 
 ## Database
@@ -158,13 +168,13 @@ The base service `postgres` owns the central registry. The development override 
 Check central migration status.
 
 ```bash
-cfdev exec app php artisan migrate:status --database=central
+cfartisan migrate:status --database=central
 ```
 
 Apply pending central migrations to the running development stack. Use the Core command for central setup. It pins the connection to `central` and the source to `plugins/islamdev/core/database/migrations/central`. Artisan rejects `--path` on this command. Laravel’s generic `migrate --path` still accepts arbitrary paths.
 
 ```bash
-cfdev exec app php artisan core:migrate-central
+cfartisan core:migrate-central
 ```
 
 List central tables using the application account.
@@ -216,11 +226,11 @@ cfdev up -d --build
 **Stale routes or views** — Clear only the affected cache.
 
 ```bash
-cfdev exec app php artisan route:clear
+cfartisan route:clear
 ```
 
 ```bash
-cfdev exec app php artisan view:clear
+cfartisan view:clear
 ```
 
 **Tenant host returns 404** — Expected while the platform-only host check is active.
